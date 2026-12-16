@@ -2,8 +2,8 @@
 
 ## Premier partage sur GitHub
 
-1. Créer un dépôt privé vide nommé `CyberSOC-AI` dans le compte ou l’organisation choisi par Mehdi.
-2. Depuis ce dossier, publier le commit initial avec `git remote add origin <url-du-depot>` puis `git push -u origin main`.
+1. Le dépôt GitHub de l’équipe est [elmehdielkhaldi-hub/DL_PROJECT](https://github.com/elmehdielkhaldi-hub/DL_PROJECT).
+2. Vérifier que `origin` pointe vers ce dépôt avec `git remote -v`. Les membres peuvent utiliser la commande de clonage du README après avoir accepté leur invitation.
 3. Dans les paramètres du dépôt, inviter Ayoub, Hammam et Amine avec leurs identifiants GitHub. Dans une organisation, attribuer le rôle **Write** si disponible.
 4. Protéger `main` si le plan GitHub le permet. Exiger une pull request, une revue croisée et le job `smoke` après sa première exécution. Si le plan ne permet pas cette règle, l’appliquer par convention d’équipe.
 5. Ouvrir un tableau GitHub Projects avec les états À faire, En cours, En revue et Terminé. Lier les issues aux PR et documenter la commande de vérification.

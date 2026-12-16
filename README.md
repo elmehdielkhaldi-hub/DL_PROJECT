@@ -7,8 +7,8 @@ Socle de développement local du prototype SOC de Mehdi, Ayoub, Hammam et Amine.
 Installer Git, GNU Make et Docker avec Compose v2. Sur Windows, utiliser WSL2 avec Docker Desktop démarré et l’intégration activée dans la distribution WSL. Pour travailler sous WSL, cloner de préférence dans le dossier Linux de la distribution. Sur macOS ou Linux, exécuter les mêmes commandes depuis le terminal. Vérifier l’accès au moteur avec `docker info`.
 
 ```bash
-git clone <url-du-depot>
-cd CyberSOC-AI
+git clone https://github.com/elmehdielkhaldi-hub/DL_PROJECT.git
+cd DL_PROJECT
 make setup
 ```
 
@@ -38,10 +38,12 @@ Le socle démarre sans profil. `rag`, `inference` et `llmops` permettent d’ajo
 | `make init-graph-db` | Charge les alertes et leur relation avec un poste fictif |
 | `make status` / `make logs` | Affiche l’état ou suit les journaux des services |
 | `make stop` | Arrête les services du projet |
-| `make update` | Reconstruit et redémarre le socle après `git pull` |
+| `make update` | Reconstruit et redémarre PostgreSQL, FastAPI et React après un `git pull` séparé |
 | `make demo` | Lance la démonstration des alertes synthétiques |
 
 Pour les processus dans Docker, utiliser les noms de service `postgres`, `chromadb`, `neo4j`, `inference` et `mlflow` avec leurs ports internes. Depuis le poste hôte, utiliser `127.0.0.1` et les ports du tableau. Les traces et métriques du modèle seront produites par les futurs composants. Les données de démonstration servent à vérifier que les services communiquent.
+
+FastAPI et les outils reçoivent les mêmes paramètres de connexion Neo4j. ChromaDB vérifie `/api/v2/heartbeat` avant l’initialisation et llama.cpp vérifie `/health` avant que `make start-inference` se termine. `MODEL_CONTEXT_SIZE` configure le contexte passé à llama.cpp dans `.env`.
 
 ## Modèle et données
 
@@ -52,7 +54,7 @@ Pour les processus dans Docker, utiliser les noms de service `postgres`, `chroma
 ## Points d’entrée de l’équipe
 
 - `frontend/src/` contient l’interface de départ.
-- `backend/app/contracts.py` définit les contrats d’alerte, de preuve RAG et d’analyse. Les futurs modules `rag/` et `agents/` du backend pourront les réutiliser. Toute évolution consommée par l’interface passe avec une mise à jour du contrat et des consommateurs.
+- `backend/app/contracts.py` définit les contrats d’alerte, de preuve RAG et d’analyse. Placer les modules utilisés par FastAPI sous `backend/app/` dans `rag/`, `agents/`, `inference/`, `security/` et `llmops/`. Le Dockerfile inclut déjà cette arborescence. Les scripts et résultats d’expérience versionnés et les notebooks d’entraînement se développent à la racine dans `models/`, `experiments/` et `notebooks/`. Toute évolution consommée par l’interface passe avec une mise à jour du contrat et des consommateurs.
 - `datasets/demo/` et `scripts/` contiennent les fixtures et l’automatisation locale.
 - `.github/` contient la CI et les modèles GitHub. Le [guide de collaboration](docs/collaboration.md) détaille la publication, les invitations, les branches et les premières tâches.
 

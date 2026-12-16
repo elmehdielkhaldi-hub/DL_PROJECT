@@ -82,36 +82,39 @@ Use the existing structure for today's work. The tree below describes the propos
 CyberSOC-AI/
 ├── .github/
 ├── backend/
+│   ├── app/
+│   │   ├── contracts.py
+│   │   ├── inference/
+│   │   ├── rag/
+│   │   │   ├── vector/
+│   │   │   ├── graph/
+│   │   │   └── hybrid/
+│   │   ├── agents/
+│   │   │   ├── triage/
+│   │   │   ├── investigation/
+│   │   │   ├── retrieval/
+│   │   │   ├── knowledge_graph/
+│   │   │   ├── threat_intelligence/
+│   │   │   └── response/
+│   │   ├── security/
+│   │   └── llmops/
+│   └── tests/
 ├── frontend/
 ├── models/
 │   ├── benchmark/
 │   ├── fine_tuning/
-│   └── inference/
+│   └── optimization/
 ├── datasets/
 │   ├── demo/
 │   ├── raw/
 │   ├── processed/
 │   └── evaluation/
-├── rag/
-│   ├── vector/
-│   ├── graph/
-│   └── hybrid/
-├── agents/
-│   ├── triage/
-│   ├── investigation/
-│   ├── retrieval/
-│   ├── knowledge_graph/
-│   ├── threat_intelligence/
-│   └── response/
-├── security/
-├── llmops/
 ├── experiments/
 ├── notebooks/
 ├── infrastructure/
 ├── configs/
 ├── scripts/
 ├── docs/
-├── tests/
 ├── AGENTS.md
 ├── README.md
 ├── Makefile
@@ -122,6 +125,8 @@ CyberSOC-AI/
 ```
 
 Inspect the actual repository before creating files. Do not duplicate existing modules or create parallel architectures.
+
+Place runtime modules imported by FastAPI under `backend/app/`, which is included in the backend image. Keep training and experimental code in the root `models/`, `experiments/`, and `notebooks/` directories. Extend the existing contracts in `backend/app/contracts.py` when consumers agree on the fields.
 
 Each component must have a clear responsibility and documented interfaces.
 
