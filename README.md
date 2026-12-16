@@ -54,6 +54,8 @@ FastAPI et les outils reçoivent les mêmes paramètres de connexion Neo4j. Chro
 
 **Microsoft GUIDE.** Lancer `make env`, récupérer l’archive sur Kaggle selon les conditions d’accès du dataset, puis la placer dans `.local/data/guide.zip`. Pour une archive autorisée accessible en HTTPS, renseigner `GUIDE_URL` et `GUIDE_SHA256` puis lancer `make download-data`. Un hash renseigné permet aussi de vérifier l’archive déposée manuellement. Le nettoyage et la construction des splits par incident relèvent de la phase données. [Microsoft GUIDE sur Kaggle](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction)
 
+Le téléchargement du modèle génère `.local/models/model-manifest.json` avec le dépôt, le commit, le nom du GGUF, son SHA-256 et sa taille. Comparer ces valeurs entre les postes avant un benchmark. Pour les expériences avec GUIDE, fixer également un `GUIDE_SHA256` commun.
+
 ## Points d’entrée de l’équipe
 
 - `frontend/src/` contient l’interface de départ.

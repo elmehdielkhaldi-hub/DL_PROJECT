@@ -119,7 +119,14 @@ def init_graph_db():
     print("Nœuds et relations de démonstration chargés dans Neo4j.")
 
 
-def download_data():
+def sha256_file(path: Path) -> str:
+    """Return a SHA-256 digest without loading the entire artifact into memory."""
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def download_data() -> None:
+    """Locate or fetch the GUIDE archive and verify its configured digest."""
     destination = LOCAL / "data" / "guide.zip"
     url = os.environ.get("GUIDE_URL", "")
     checksum = os.environ.get("GUIDE_SHA256", "").lower()
@@ -129,11 +136,7 @@ def download_data():
     if not re.fullmatch(r"[0-9a-f]{64}", checksum):
         raise ValueError("Renseigner GUIDE_SHA256 pour vérifier l’archive GUIDE.")
 
-    def digest(path):
-        with path.open("rb") as stream:
-            return hashlib.file_digest(stream, "sha256").hexdigest()
-
-    if destination.is_file() and digest(destination) == checksum:
+    if destination.is_file() and sha256_file(destination) == checksum:
         print("Archive GUIDE déjà présente et vérifiée.")
         return
     if urlparse(url).scheme != "https":
@@ -147,7 +150,7 @@ def download_data():
             if urlparse(response.geturl()).scheme != "https":
                 raise ValueError("La redirection finale doit utiliser HTTPS.")
             shutil.copyfileobj(response, output, length=1024 * 1024)
-        if digest(pending) != checksum:
+        if sha256_file(pending) != checksum:
             raise ValueError(
                 "Le SHA-256 de l’archive téléchargée ne correspond pas à GUIDE_SHA256."
             )
@@ -155,7 +158,9 @@ def download_data():
     print("Archive GUIDE téléchargée et vérifiée.")
 
 
-def download_model():
+def download_model() -> None:
+    """Publish a pinned Hugging Face GGUF and record the exact bytes served locally."""
+    from filelock import FileLock
     from huggingface_hub import hf_hub_download
 
     repo = os.environ.get("HF_MODEL_REPO", "")
@@ -171,8 +176,7 @@ def download_model():
         )
 
     models = LOCAL / "models"
-    # Le cache Hub gère les téléchargements concurrents. Le fichier servi est publié
-    # par renommage atomique après une copie complète dans le même répertoire.
+    models.mkdir(parents=True, exist_ok=True)
     source = Path(
         hf_hub_download(
             repo_id=repo,
@@ -187,17 +191,33 @@ def download_model():
     if header != b"GGUF":
         raise ValueError("Le fichier récupéré ne possède pas d’en-tête GGUF.")
     destination = models / "model.gguf"
-    if destination.is_file() and destination.samefile(source):
-        print("Modèle GGUF déjà disponible.")
-        return
-    with tempfile.TemporaryDirectory(dir=models) as directory:
-        pending = Path(directory) / "model.gguf"
-        # Le cache et le modèle local résident sous le même volume.
-        try:
-            os.link(source.resolve(), pending)
-        except OSError:
-            shutil.copyfile(source, pending)
-        pending.replace(destination)
+    manifest_path = models / "model-manifest.json"
+    manifest = {
+        "repo_id": repo,
+        "revision": revision,
+        "filename": filename,
+        "sha256": sha256_file(source),
+        "size_bytes": source.stat().st_size,
+    }
+    with (
+        FileLock(models / ".publish.lock"),
+        tempfile.TemporaryDirectory(dir=models) as directory,
+    ):
+        pending_model = Path(directory) / destination.name
+        pending_manifest = Path(directory) / manifest_path.name
+        pending_manifest.write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
+        if not (destination.is_file() and destination.samefile(source)):
+            # A hard link avoids copying large weights when both paths share a volume.
+            try:
+                os.link(source.resolve(), pending_model)
+            except OSError:
+                shutil.copyfile(source, pending_model)
+            # An interrupted publish must not leave a manifest for a previous model.
+            manifest_path.unlink(missing_ok=True)
+            pending_model.replace(destination)
+        pending_manifest.replace(manifest_path)
     print(f"Modèle prêt pour llama.cpp ({repo}@{revision}).")
 
 

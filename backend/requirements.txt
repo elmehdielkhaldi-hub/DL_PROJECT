@@ -4,3 +4,4 @@ uvicorn==0.34.3
 psycopg[binary]==3.2.9
 neo4j==5.28.2
 huggingface-hub==0.34.4
+filelock==4.6.1
