@@ -1,8 +1,11 @@
-.PHONY: help setup env build start start-rag start-inference start-llmops status logs stop update seed-demo init-db init-vector-db init-graph-db download-data download-model check demo
+.PHONY: help setup env build start start-rag start-inference start-llmops status logs stop update seed-demo init-db init-vector-db init-graph-db download-data download-model check demo test lint format
 
 COMPOSE = docker compose
 ALL = $(COMPOSE) --profile '*'
 TOOLS = $(COMPOSE) run --rm --build --no-deps tools python -m scripts.manage
+PYTHON ?= python3
+QUALITY_VENV = .local/quality-venv
+QUALITY_PYTHON = $(QUALITY_VENV)/bin/python
 
 # Les outils écrivent les fichiers locaux avec l’identité de l’utilisateur Linux/macOS.
 export LOCAL_UID := $(shell id -u)
@@ -17,6 +20,7 @@ help:
 	@echo "make download-model / start-inference  Prépare et lance le SLM CPU"
 	@echo "make download-data  Prépare l’archive GUIDE configurée dans .env"
 	@echo "make check / status / logs / stop / update / demo"
+	@echo "make test / lint / format  Vérifie ou formate Python sans conteneur"
 
 env:
 	@test -f .env || cp .env.example .env
@@ -79,3 +83,18 @@ update:
 	$(MAKE) start
 
 demo: setup
+
+$(QUALITY_VENV)/.installed: backend/requirements.txt backend/requirements-dev.txt
+	$(PYTHON) -m venv $(QUALITY_VENV)
+	$(QUALITY_PYTHON) -m pip install -r backend/requirements-dev.txt
+	@touch $@
+
+test: $(QUALITY_VENV)/.installed
+	$(QUALITY_PYTHON) -m pytest
+
+lint: $(QUALITY_VENV)/.installed
+	$(QUALITY_PYTHON) -m ruff check backend scripts
+	$(QUALITY_PYTHON) -m ruff format --check backend scripts
+
+format: $(QUALITY_VENV)/.installed
+	$(QUALITY_PYTHON) -m ruff format backend scripts

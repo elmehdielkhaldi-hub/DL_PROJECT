@@ -22,7 +22,10 @@ def seed_demo():
     from app.contracts import Alert
     from app.db import connect
 
-    alerts = [Alert.model_validate(item) for item in json.loads(FIXTURE.read_text(encoding="utf-8"))]
+    alerts = [
+        Alert.model_validate(item)
+        for item in json.loads(FIXTURE.read_text(encoding="utf-8"))
+    ]
     with connect() as conn, conn.cursor() as cursor:
         # Sérialise la création initiale si deux commandes seed sont lancées ensemble.
         cursor.execute("SELECT pg_advisory_xact_lock(430101)")
@@ -54,7 +57,9 @@ def seed_demo():
 def chroma_request(path, payload=None):
     base = os.environ["CHROMA_URL"].rstrip("/") + "/api/v2"
     content = None if payload is None else json.dumps(payload).encode("utf-8")
-    request = Request(base + path, data=content, headers={"Content-Type": "application/json"})
+    request = Request(
+        base + path, data=content, headers={"Content-Type": "application/json"}
+    )
     with urlopen(request, timeout=5) as response:
         body = response.read()
     return json.loads(body) if body else None
@@ -76,8 +81,11 @@ def init_vector_db():
     # Ce vecteur fixe vérifie le stockage. Le Vector RAG utilisera ses propres embeddings.
     chroma_request(
         f"{collections}/{result['id']}/upsert",
-        {"ids": ["demo-note"], "documents": ["Vérifier les journaux du poste de test."],
-         "embeddings": [[1.0, 0.0]]},
+        {
+            "ids": ["demo-note"],
+            "documents": ["Vérifier les journaux du poste de test."],
+            "embeddings": [[1.0, 0.0]],
+        },
     )
     print("Collection ChromaDB demo_smoke initialisée.")
 
@@ -86,9 +94,7 @@ def init_graph_db():
     from neo4j import GraphDatabase
 
     auth = (os.environ.get("NEO4J_USERNAME", "neo4j"), os.environ["NEO4J_PASSWORD"])
-    with GraphDatabase.driver(
-        os.environ["NEO4J_URI"], auth=auth
-    ) as driver:
+    with GraphDatabase.driver(os.environ["NEO4J_URI"], auth=auth) as driver:
         driver.execute_query(
             "CREATE CONSTRAINT demo_alert_id IF NOT EXISTS "
             "FOR (a:DemoAlert) REQUIRE a.id IS UNIQUE",
@@ -131,7 +137,9 @@ def download_data():
         print("Archive GUIDE déjà présente et vérifiée.")
         return
     if urlparse(url).scheme != "https":
-        raise ValueError("Fournir GUIDE_URL en HTTPS ou placer l’archive Kaggle dans .local/data/guide.zip.")
+        raise ValueError(
+            "Fournir GUIDE_URL en HTTPS ou placer l’archive Kaggle dans .local/data/guide.zip."
+        )
 
     with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
         pending = Path(directory) / destination.name
@@ -140,7 +148,9 @@ def download_data():
                 raise ValueError("La redirection finale doit utiliser HTTPS.")
             shutil.copyfileobj(response, output, length=1024 * 1024)
         if digest(pending) != checksum:
-            raise ValueError("Le SHA-256 de l’archive téléchargée ne correspond pas à GUIDE_SHA256.")
+            raise ValueError(
+                "Le SHA-256 de l’archive téléchargée ne correspond pas à GUIDE_SHA256."
+            )
         pending.replace(destination)
     print("Archive GUIDE téléchargée et vérifiée.")
 
@@ -151,19 +161,27 @@ def download_model():
     repo = os.environ.get("HF_MODEL_REPO", "")
     revision = os.environ.get("HF_MODEL_REVISION", "").lower()
     filename = os.environ.get("HF_MODEL_FILENAME", "")
-    if not repo or not re.fullmatch(r"[0-9a-f]{40}", revision) or not filename.lower().endswith(".gguf"):
-        raise ValueError("Renseigner HF_MODEL_REPO, un commit HF sur 40 caractères et HF_MODEL_FILENAME (.gguf).")
+    if (
+        not repo
+        or not re.fullmatch(r"[0-9a-f]{40}", revision)
+        or not filename.lower().endswith(".gguf")
+    ):
+        raise ValueError(
+            "Renseigner HF_MODEL_REPO, un commit HF sur 40 caractères et HF_MODEL_FILENAME (.gguf)."
+        )
 
     models = LOCAL / "models"
     # Le cache Hub gère les téléchargements concurrents. Le fichier servi est publié
     # par renommage atomique après une copie complète dans le même répertoire.
-    source = Path(hf_hub_download(
-        repo_id=repo,
-        revision=revision,
-        filename=filename,
-        cache_dir=LOCAL / "hf-cache",
-        token=os.environ.get("HF_TOKEN") or False,
-    ))
+    source = Path(
+        hf_hub_download(
+            repo_id=repo,
+            revision=revision,
+            filename=filename,
+            cache_dir=LOCAL / "hf-cache",
+            token=os.environ.get("HF_TOKEN") or False,
+        )
+    )
     with source.open("rb") as stream:
         header = stream.read(4)
     if header != b"GGUF":

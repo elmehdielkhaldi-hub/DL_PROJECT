@@ -40,6 +40,9 @@ Le socle démarre sans profil. `rag`, `inference` et `llmops` permettent d’ajo
 | `make stop` | Arrête les services du projet |
 | `make update` | Reconstruit et redémarre PostgreSQL, FastAPI et React après un `git pull` séparé |
 | `make demo` | Lance la démonstration des alertes synthétiques |
+| `make test` / `make lint` / `make format` | Teste, vérifie ou formate le code Python avec Pytest et Ruff |
+
+Les commandes de qualité utilisent Python 3.12 et installent les dépendances de développement dans `.local/quality-venv`. Sous Windows, lancer ces commandes depuis WSL2, comme les autres commandes Make.
 
 Pour les processus dans Docker, utiliser les noms de service `postgres`, `chromadb`, `neo4j`, `inference` et `mlflow` avec leurs ports internes. Depuis le poste hôte, utiliser `127.0.0.1` et les ports du tableau. Les traces et métriques du modèle seront produites par les futurs composants. Les données de démonstration servent à vérifier que les services communiquent.
 
