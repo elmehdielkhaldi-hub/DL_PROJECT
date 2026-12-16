@@ -248,7 +248,18 @@ Each major component should have usage examples and validation instructions.
 
 ## 8. Git and Collaboration
 
-The `main` branch must remain stable and reproducible.
+The `main` branch is the stable, shared baseline used by both working groups.
+
+| Branch | Responsibility |
+|---|---|
+| `main` | Reviewed and validated project baseline |
+| `Dev_MA` | Integration branch for Mehdi and Ayoub |
+| `Dev_HA` | Integration branch for Hammam and Amine |
+
+Initialize both integration branches from the same commit on `origin/main` after
+the shared interfaces and the Vite security fix land and GitHub Actions passes
+for that commit. Wait for explicit authorization before creating the remote
+branches.
 
 Use task-specific branches:
 
@@ -283,10 +294,12 @@ chore: update development dependencies
 
 Rules:
 
-- Never develop directly on main.
+- Start individual tasks from the up-to-date integration branch of the assigned pair.
+- Open task pull requests against that integration branch and request review before merging.
+- Open a pull request from the integration branch into `main` when its changes are ready for shared use. Keep direct commits off `main`.
+- Synchronize both integration branches regularly with reviewed changes from `main`. Use pull requests for the synchronization and preserve both groups' work.
 - Create one focused Conventional Commit per logical change when the user has explicitly authorized committing. Review the staged diff and include only files that belong to the task.
 - Keep published history traceable. The first infrastructure commit is the baseline for this workflow.
-- Use Pull Requests for integration.
 - Request review from another team member.
 - Resolve conflicts without discarding other members' work.
 - Never overwrite or revert unrelated changes.
