@@ -18,3 +18,31 @@ dist/
 kaggle.json
 /datasets/raw/
 /datasets/processed/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Experiments and logs
+mlruns/
+mlartifacts/
+*.log
+*.sqlite3
+*.db
+
+# Additional credentials
+*.key
+*.p12
+*.pfx
+
+# Training artifacts
+*.bin
+checkpoints/
+outputs/
