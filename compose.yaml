@@ -1,0 +1,133 @@
+services:
+  postgres:
+    image: postgres:16.11-alpine
+    environment: &postgres-env
+      POSTGRES_DB: ${POSTGRES_DB:-cybersoc}
+      POSTGRES_USER: ${POSTGRES_USER:-cybersoc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cybersoc_dev}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build: ./backend
+    environment:
+      <<: *postgres-env
+      POSTGRES_HOST: postgres
+      CHROMA_URL: http://chromadb:8000
+      NEO4J_URI: bolt://neo4j:7687
+      INFERENCE_URL: http://inference:8080/v1
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  chromadb:
+    image: chromadb/chroma:1.0.20
+    profiles: [rag]
+    ports:
+      - "127.0.0.1:${CHROMA_PORT:-8001}:8000"
+    volumes:
+      - chroma-data:/data
+    environment:
+      ANONYMIZED_TELEMETRY: "false"
+
+  neo4j:
+    image: neo4j:5.26.12-community
+    profiles: [rag]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-cybersoc_graph_dev}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    ports:
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-7474}:7474"
+      - "127.0.0.1:${NEO4J_BOLT_PORT:-7687}:7687"
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: [CMD-SHELL, 'cypher-shell -u neo4j -p "$${NEO4J_AUTH#*/}" "RETURN 1"']
+      interval: 10s
+      timeout: 10s
+      retries: 15
+
+  inference:
+    image: ${LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca}
+    profiles: [inference]
+    command: ["--model", "/models/model.gguf", "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "2048", "--parallel", "1", "--n-gpu-layers", "0"]
+    ports:
+      - "127.0.0.1:${INFERENCE_PORT:-8081}:8080"
+    volumes:
+      - ./.local/models:/models:ro
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.8.1
+    profiles: [llmops]
+    working_dir: /mlflow
+    command: [mlflow, server, --host, 0.0.0.0, --allowed-hosts, "localhost:*,127.0.0.1:*,mlflow:*", --backend-store-uri, "sqlite:////mlflow/tracking.db", --artifacts-destination, /mlflow/artifacts]
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  tools:
+    build: ./backend
+    profiles: [tools]
+    user: "${LOCAL_UID:-0}:${LOCAL_GID:-0}"
+    working_dir: /workspace
+    environment:
+      <<: *postgres-env
+      PYTHONPATH: /app
+      HOME: /tmp
+      POSTGRES_HOST: postgres
+      CHROMA_URL: http://chromadb:8000
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-cybersoc_graph_dev}
+      HF_MODEL_REPO: ${HF_MODEL_REPO:-}
+      HF_MODEL_REVISION: ${HF_MODEL_REVISION:-}
+      HF_MODEL_FILENAME: ${HF_MODEL_FILENAME:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+      GUIDE_URL: ${GUIDE_URL:-}
+      GUIDE_SHA256: ${GUIDE_SHA256:-}
+    volumes:
+      - ./scripts:/workspace/scripts:ro
+      - ./datasets/demo:/workspace/datasets/demo:ro
+      - ./.local:/workspace/.local
+
+volumes:
+  postgres-data:
+  chroma-data:
+  neo4j-data:
+  mlflow-data:

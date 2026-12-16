@@ -1,0 +1,15 @@
+name: Tâche projet
+description: Définir un livrable et son critère de validation
+body:
+  - type: textarea
+    id: deliverable
+    attributes:
+      label: Livrable et périmètre
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Critères de validation
+    validations:
+      required: true

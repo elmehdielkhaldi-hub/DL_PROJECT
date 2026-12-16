@@ -1,0 +1,34 @@
+name: Intégration locale
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier tous les profils Compose
+        run: docker compose --profile '*' config --quiet
+      - name: Construire et démarrer le socle
+        run: make setup
+      - name: Vérifier les alertes après deux initialisations
+        run: |
+          make seed-demo
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS http://127.0.0.1:3000/api/alerts |
+            python3 -c 'import json, sys; assert {a["id"] for a in json.load(sys.stdin)} == {"demo-001", "demo-002"}'
+      - name: Initialiser les bases RAG
+        run: make init-vector-db init-graph-db
+      - name: Afficher les journaux en cas d’échec
+        if: failure()
+        run: docker compose --profile '*' logs --tail=100
+      - name: Arrêter les services du runner
+        if: always()
+        run: make stop
