@@ -23,7 +23,7 @@ jobs:
           make seed-demo
           curl -fsS http://127.0.0.1:8000/health
           curl -fsS http://127.0.0.1:3000/api/alerts |
-            python3 -c 'import json, sys; assert {a["id"] for a in json.load(sys.stdin)} == {"demo-001", "demo-002"}'
+            python3 -c 'import json, sys; alerts = json.load(sys.stdin); assert sorted(a["id"] for a in alerts) == ["demo-001", "demo-002"]'
       - name: Initialiser les bases RAG
         run: make init-vector-db init-graph-db
       - name: Afficher les journaux en cas d’échec

@@ -85,8 +85,9 @@ def init_vector_db():
 def init_graph_db():
     from neo4j import GraphDatabase
 
+    auth = (os.environ.get("NEO4J_USERNAME", "neo4j"), os.environ["NEO4J_PASSWORD"])
     with GraphDatabase.driver(
-        os.environ["NEO4J_URI"], auth=("neo4j", os.environ["NEO4J_PASSWORD"])
+        os.environ["NEO4J_URI"], auth=auth
     ) as driver:
         driver.execute_query(
             "CREATE CONSTRAINT demo_alert_id IF NOT EXISTS "

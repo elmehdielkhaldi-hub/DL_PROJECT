@@ -38,7 +38,7 @@ start-rag: env
 
 start-inference: env
 	@test -s .local/models/model.gguf || { echo "Modèle absent. Lancer make download-model."; exit 1; }
-	$(COMPOSE) --profile inference up -d --force-recreate inference
+	$(COMPOSE) --profile inference up -d --force-recreate --wait --wait-timeout 300 inference
 
 start-llmops: env
 	$(COMPOSE) --profile llmops up -d --wait --wait-timeout 120 mlflow
@@ -54,7 +54,7 @@ seed-demo: env
 	$(TOOLS) seed-demo
 
 init-vector-db: env
-	$(COMPOSE) --profile rag up -d chromadb
+	$(COMPOSE) --profile rag up -d --wait --wait-timeout 120 chromadb
 	$(TOOLS) init-vector-db
 
 init-graph-db: env
