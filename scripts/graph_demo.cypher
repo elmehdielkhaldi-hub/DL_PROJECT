@@ -1,0 +1,20 @@
+// Synthetic example from docs/graph-schema.md. Keep GUIDE labels separate.
+MERGE (i:Y2Incident {id: '7-42'})
+MERGE (a:Y2Alert {id: '7-42:101'})
+MERGE (b:Y2Alert {id: '7-42:102'})
+MERGE (u:Y2User {id: '7:12'})
+MERGE (h:Y2Host {id: '7:34'})
+MERGE (ip:Y2IP {id: '7:56'})
+MERGE (t:Y2Technique {id: 'T1078'})
+MERGE (s:Y2Technique {id: 'T1110'})
+MERGE (i)-[:CONTAINS]->(a)
+MERGE (i)-[:CONTAINS]->(b)
+MERGE (a)-[:INVOLVES]->(u)
+MERGE (a)-[:INVOLVES]->(h)
+MERGE (b)-[:INVOLVES]->(h)
+MERGE (b)-[:INVOLVES]->(ip)
+MERGE (a)-[:USES]->(t)
+MERGE (a)-[:USES]->(s)
+WITH i
+MATCH path = (i)-[:CONTAINS]->(:Y2Alert)-[:INVOLVES|USES]->()
+RETURN path;
