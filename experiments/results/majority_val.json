@@ -1,0 +1,46 @@
+{
+  "incidents": 500,
+  "missing_predictions": 0,
+  "accuracy": 0.486,
+  "macro_precision": 0.162,
+  "macro_recall": 0.3333333333333333,
+  "macro_f1": 0.2180349932705249,
+  "json_valid_rate": 1.0,
+  "per_class": {
+    "BenignPositive": {
+      "precision": 0.486,
+      "recall": 1.0,
+      "f1": 0.6541049798115747
+    },
+    "FalsePositive": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "TruePositive": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "confusion_matrix": {
+    "BenignPositive": {
+      "BenignPositive": 243,
+      "FalsePositive": 0,
+      "TruePositive": 0,
+      "Invalid": 0
+    },
+    "FalsePositive": {
+      "BenignPositive": 150,
+      "FalsePositive": 0,
+      "TruePositive": 0,
+      "Invalid": 0
+    },
+    "TruePositive": {
+      "BenignPositive": 107,
+      "FalsePositive": 0,
+      "TruePositive": 0,
+      "Invalid": 0
+    }
+  }
+}
