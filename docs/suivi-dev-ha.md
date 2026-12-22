@@ -11,13 +11,13 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Dataset commun `guide_v1` | Fait, dans `Dev_HA` et sur Hugging Face |
 | Script d'évaluation commun | Fait en partie (mémoire et hallucination manquantes) |
 | Références simples | Faites |
-| Benchmark Phi | Fait, branche `feature/ha-phi-benchmark` (PR à confirmer) |
+| Benchmark Phi | Fait, dans `Dev_HA` |
 | Schéma du graphe | Fait, dans `Dev_HA` |
-| Import Neo4j | PR #4 vérifiée, fusion à confirmer |
-| Permissions et intégrité du RAG | Code et tests écrits, à relire et commiter |
+| Import Neo4j | Fait, dans `Dev_HA` |
+| Permissions et intégrité du RAG | Fait, dans `Dev_HA`, pas encore branché |
 | Benchmark Qwen | Aucun résultat reçu côté HA |
 
-`Dev_HA` n'est pas encore fusionnée dans `main`.
+Graph RAG (Y3) : recherche dans le graphe faite, dans `Dev_HA`. Évaluation de la pertinence (Recall@5, MRR) : à faire en Y4.
 
 ## 2. Dataset commun
 
@@ -98,7 +98,7 @@ Fichiers (branche `feature/ha-phi-benchmark`) : `models/benchmark/phi/phi_benchm
 
 ## 6. Permissions et intégrité du RAG
 
-Code écrit avec un assistant IA, **à relire avant de commiter**. Les 28 tests passent.
+Code écrit avec un assistant IA, relu en pull request. Les 28 tests passent.
 
 `backend/app/security/tools.py` :
 
@@ -139,13 +139,13 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
 | KV cache, batching, serving | Amine | 26-27 déc. |
 | Audit et tests d'attaque | Amine | 28 déc. |
-| Graph RAG et évaluation de la recherche | Ayoub | 22-24 déc. |
+| Évaluation de la recherche dans le graphe (Y4) | Ayoub | 22-24 déc. |
 | Agents Knowledge Graph et Investigation | Ayoub | 24-26 déc. |
 | Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
 
 ## 8. Ce que HA attend de MA
 
-1. Les résultats Qwen sur `val`, avec le même prompt et le même script.
+1. Les résultats Qwen sur `val` : voir `docs/protocole-comparaison-modeles.md`.
 2. Le choix commun Qwen ou Phi, puis le modèle fine-tuné.
 3. Le Vector RAG, pour la comparaison des quatre modes et l'Hybrid RAG.
 
