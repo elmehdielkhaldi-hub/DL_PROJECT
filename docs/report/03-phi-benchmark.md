@@ -1,0 +1,36 @@
+## 3. Benchmark de Phi-3.5-mini (modèle de base)
+
+### 3.1. Protocole
+- Modèle : `microsoft/Phi-3.5-mini-instruct`, version `2fe192450127e6a83f7441aef6e3ca586c338b77`, sans fine-tuning.
+- Données : les 500 incidents de `val` (guide_v1). `test` n'a pas été ouvert.
+- Prompt : `configs/prompts/triage_v1.json`, sans modification.
+- Génération : sans échantillonnage, 32 tokens maximum, un incident à la fois, un appel de chauffe.
+- Matériel : Tesla T4 (Kaggle), FP16, attention SDPA. Versions des bibliothèques non relevées.
+
+### 3.2. Résultats
+
+| Mesure | Phi-3.5-mini | Toujours BenignPositive | Règle détecteur |
+|---|---:|---:|---:|
+| Accuracy | 26,2 % | 48,6 % | 67,8 % |
+| Macro F1 | 0,208 | 0,218 | 0,652 |
+
+| Classe | Précision | Rappel | F1 |
+|---|---:|---:|---:|
+| BenignPositive | 0,583 | 0,115 | 0,192 |
+| FalsePositive | 0,400 | 0,040 | 0,073 |
+| TruePositive | 0,222 | 0,907 | 0,357 |
+
+Latence moyenne 1,41 s (médiane 1,39 s), premier token 0,15 s, 22,8 tokens/s, mémoire GPU maximale 7,32 Gio.
+La mémoire GPU a été mesurée dans le notebook avec `torch.cuda.max_memory_allocated`.
+
+![Matrice de confusion de Phi sur la validation](../images/03-phi-val.png)
+
+### 3.3. Analyse
+Le modèle de base prédit `TruePositive` pour 436 incidents sur 500, alors que 107 le sont réellement.
+Il reste sous les deux références simples. Aucune réponse n'est un JSON strict (0 %), mais un label
+reste lisible dans 499 cas sur 500. Sur les exemples de contrôle examinés, le modèle ajoute une
+explication après l'objet JSON.
+
+### 3.4. Limites
+Une seule exécution et un seul prompt, sur la validation. Ces résultats ne permettent pas de comparer
+Phi à Qwen tant que Qwen n'est pas mesuré avec le même protocole.
