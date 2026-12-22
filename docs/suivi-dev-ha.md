@@ -1,0 +1,159 @@
+# Suivi Dev_HA (Amine et Ayoub)
+
+État au **22 décembre 2026**. À lire par les quatre membres. Ce fichier explique ce qui est fait côté HA, comment le reproduire, ce qui reste et ce qu'il faut décider ensemble.
+
+Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`Dev_HA`). `AGENTS.md` et l'ancienne répartition indiquent d'autres binômes et sont à mettre à jour.
+
+## 1. En bref
+
+| Élément | État |
+|---|---|
+| Dataset commun `guide_v1` | Fait, dans `Dev_HA` et sur Hugging Face |
+| Script d'évaluation commun | Fait en partie (mémoire et hallucination manquantes) |
+| Références simples | Faites |
+| Benchmark Phi | Fait, branche `feature/ha-phi-benchmark` (PR à confirmer) |
+| Schéma du graphe | Fait, dans `Dev_HA` |
+| Import Neo4j | PR #4 vérifiée, fusion à confirmer |
+| Permissions et intégrité du RAG | Code et tests écrits, à relire et commiter |
+| Benchmark Qwen | Aucun résultat reçu côté HA |
+
+`Dev_HA` n'est pas encore fusionnée dans `main`.
+
+## 2. Dataset commun
+
+Échantillon de Microsoft GUIDE. Chaque incident est résumé en texte, **sans sa réponse**.
+
+| Fichier | Incidents | BenignPositive / FalsePositive / TruePositive | Usage |
+|---|---:|---|---|
+| `train.jsonl` | 6 000 | 2000 / 2000 / 2000 | fine-tuning |
+| `val.jsonl` | 500 | 243 / 150 / 107 | comparer Qwen et Phi |
+| `test.jsonl` | 500 | 237 / 149 / 114 | **à ouvrir une seule fois, à la fin** |
+| `smoke.jsonl` | 20 | 12 / 7 / 1 | tester le code |
+
+S'ajoutent `graph_evidence.csv` (108 727 lignes, pour Neo4j) et `manifest.json` (SHA-256).
+
+- Aucun incident n'est dans deux ensembles.
+- Les codes GUIDE qui signifient « valeur absente » sont vidés.
+- `IncidentGrade` (la réponse) n'est ni dans le texte ni dans le graphe.
+
+Télécharger (dépôt privé, il faut un compte invité dans l'organisation et un jeton de lecture) :
+
+```bash
+hf auth login
+hf download project1deeplearning/cybersoc-guide-triage --repo-type dataset --local-dir datasets/processed/guide_v1
+```
+
+Détails : `docs/dataset.md` et `docs/report/01-dataset.md`.
+
+**Limite importante.** Plusieurs incidents différents donnent le même résumé : 63,6 % des textes de `val` existent aussi dans `train`, et 6,2 % des textes distincts de `train` ont plusieurs classes. Un score parfait est impossible.
+
+## 3. Évaluation commune
+
+Même prompt pour tous : `configs/prompts/triage_v1.json` (température 0, 32 tokens maximum).
+
+```bash
+python models/benchmark/evaluate.py --gold val.jsonl --pred predictions.jsonl --out resultats.json
+```
+
+Une ligne par incident. Seuls `uid` et `raw_output` sont obligatoires :
+
+```json
+{"uid": "1-2", "raw_output": "{\"triage\": \"TruePositive\"}", "latency_s": 1.2, "ttft_s": 0.1, "new_tokens": 9}
+```
+
+Le script calcule accuracy, précision, rappel, F1 macro et par classe, matrice de confusion, JSON valide, latence, TTFT et tokens/s. Il **ne calcule pas encore** la mémoire GPU ni l'hallucination.
+
+Références sans modèle de langage, sur `val` :
+
+| Méthode | Accuracy | Macro F1 |
+|---|---:|---:|
+| Toujours répondre `BenignPositive` | 48,6 % | 0,218 |
+| Classe majoritaire du détecteur | 67,8 % | 0,652 |
+
+## 4. Benchmark Phi
+
+`microsoft/Phi-3.5-mini-instruct` (version `2fe192450127e6a83f7441aef6e3ca586c338b77`), modèle de base, Kaggle Tesla T4, FP16, attention SDPA, un incident à la fois.
+
+| Mesure | Résultat |
+|---|---:|
+| Accuracy | 26,2 % |
+| Macro F1 | 0,208 |
+| JSON strict | 0 % (label lisible dans 499 cas sur 500) |
+| Latence moyenne / premier token | 1,41 s / 0,15 s |
+| Débit | 22,8 tokens/s |
+| Mémoire GPU maximale | 7,32 Gio |
+
+Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. **Il fait moins bien que les deux références simples.** Cela ne dit rien sur Qwen, qui doit être mesuré avec le même protocole.
+
+Limites : une seule exécution, un seul prompt, versions des bibliothèques non relevées.
+
+Fichiers (branche `feature/ha-phi-benchmark`) : `models/benchmark/phi/phi_benchmark.ipynb`, `experiments/results/phi_val.json`, `docs/report/03-phi-benchmark.md`.
+
+## 5. Graphe de connaissances (Ayoub)
+
+- **Schéma** : `docs/graph-schema.md`, fusionné dans `Dev_HA`.
+- **Import** (PR #4, branche `feature/ha-graph-import`) : GUIDE, MITRE ATT&CK et CISA KEV/CWE vers Neo4j.
+- Comptages du `train` vérifiés par Amine sur le CSV : 6 000 incidents, 20 159 alertes, 8 435 comptes, 10 859 IP, 1 675 machines, 48 298 liens `INVOLVES`.
+- Liens `USES` : 18 286 importés contre 18 338 dans le CSV. Les 52 paires en moins portent des codes absents d'ATT&CK, conservés dans la propriété `technique_ids`.
+
+## 6. Permissions et intégrité du RAG
+
+Code écrit avec un assistant IA, **à relire avant de commiter**. Les 28 tests passent.
+
+`backend/app/security/tools.py` :
+
+- Actions autorisées : `isolate_host`, `disable_account`, `block_ip`, `open_ticket` (noms à valider ensemble).
+- Tout le reste est refusé : action inconnue, champ en trop, identifiant avec espace ou caractère de shell.
+- Le modèle propose (`propose`), l'analyste approuve (`approve`), puis l'exécution est **simulée** (`execute`). Une approbation ne sert qu'une fois.
+
+`backend/app/security/rag_integrity.py` :
+
+- Un manifeste liste les documents relus, leur source et leur SHA-256.
+- `load_document` refuse un document inconnu, modifié, absent, hors du dossier ou de source non autorisée.
+
+```bash
+pytest -q backend/tests/test_security_tools.py backend/tests/test_rag_integrity.py
+```
+
+**À brancher** : MA doit passer ses documents Vector RAG par `load_document` avant indexation, et l'agent Response doit passer par `ActionGate.propose`. Exemple :
+
+```python
+manifest = load_manifest(Path("manifest.json"))
+document = load_document(Path("knowledge"), "mitre/T1059.md", manifest)
+# indexer document.content
+
+gate = ActionGate()
+request_id = gate.propose(sortie_du_modele)
+gate.approve(request_id, "nom de l'analyste")   # route humaine uniquement
+result = gate.execute(request_id)
+```
+
+Limites : demandes gardées en mémoire, analyste non authentifié, et un document déjà malveillant au moment de créer le manifeste n'est pas détecté.
+
+## 7. Ce qu'il reste côté HA
+
+| Tâche | Qui | Date prévue |
+|---|---|---|
+| Mémoire et hallucination dans le script d'évaluation | Amine | avant le benchmark final |
+| Agent Threat Intelligence | Amine | 24-25 déc. |
+| Comparaison base / fine-tuned | Amine | dès réception du modèle |
+| KV cache, batching, serving | Amine | 26-27 déc. |
+| Audit et tests d'attaque | Amine | 28 déc. |
+| Graph RAG et évaluation de la recherche | Ayoub | 22-24 déc. |
+| Agents Knowledge Graph et Investigation | Ayoub | 24-26 déc. |
+| Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
+
+## 8. Ce que HA attend de MA
+
+1. Les résultats Qwen sur `val`, avec le même prompt et le même script.
+2. Le choix commun Qwen ou Phi, puis le modèle fine-tuné.
+3. Le Vector RAG, pour la comparaison des quatre modes et l'Hybrid RAG.
+
+## 9. Décisions à prendre à quatre
+
+- **Contrats partagés** (`contracts.py`) : ajouter `threat_intel` à `Evidence.kind`, les champs de l'alerte (incident, techniques MITRE, comptes, IP) et une classe pour l'action proposée.
+- Qui assemble LangGraph et qui fait l'exécution simulée.
+- Qui assemble le README et qui monte la démo.
+- Confirmer avec le professeur l'équipe de 4 (le cahier des charges demande 5) et le fine-tuning d'un seul modèle.
+
+Remise : **1er janvier 2027** (GitHub, rapport Markdown, démo de 5 minutes maximum).
