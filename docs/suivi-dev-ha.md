@@ -77,7 +77,7 @@ Références sans modèle de langage, sur `val` :
 | Mesure | Résultat |
 |---|---:|
 | Accuracy | 26,2 % |
-| Macro F1 | 0,208 |
+| Macro F1 | 0,207 |
 | JSON strict | 0 % (label lisible dans 499 cas sur 500) |
 | Latence moyenne / premier token | 1,41 s / 0,15 s |
 | Débit | 22,8 tokens/s |
