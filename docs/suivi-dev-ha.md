@@ -17,7 +17,7 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Permissions et intégrité du RAG | Fait, dans `Dev_HA`, pas encore branché |
 | Benchmark Qwen | Aucun résultat reçu côté HA |
 
-Graph RAG (Y3) : recherche dans le graphe faite, dans `Dev_HA`. Évaluation de la pertinence (Recall@5, MRR) : à faire en Y4.
+La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
 
 ## 2. Dataset commun
 
@@ -139,8 +139,7 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
 | KV cache, batching, serving | Amine | 26-27 déc. |
 | Audit et tests d'attaque | Amine | 28 déc. |
-| Évaluation de la recherche dans le graphe (Y4) | Ayoub | 22-24 déc. |
-| Agents Knowledge Graph et Investigation | Ayoub | 24-26 déc. |
+| Agent Investigation et intégration des agents avec MA | Ayoub | 24-26 déc. |
 | Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
 
 ## 8. Ce que HA attend de MA
