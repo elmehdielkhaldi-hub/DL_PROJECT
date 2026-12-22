@@ -37,7 +37,10 @@ mesure non faite est notée « non mesurée ».
 
 ## Étapes
 
-1. Récupérer `main` dans `Dev_MA` par pull request, puis créer `feature/ma-qwen-benchmark`.
+1. Le notebook Phi, `triage_v1.json` et `evaluate.py` sont dans `Dev_HA`, pas encore dans `main` ni dans `Dev_MA`. Dans l'ordre :
+   - HA les envoie dans `main` par une pull request depuis `Dev_HA` ;
+   - après cette fusion, MA synchronise `main` vers `Dev_MA` par pull request ;
+   - MA crée ensuite `feature/ma-qwen-benchmark` depuis `Dev_MA`.
 2. Avoir un accès en lecture à `project1deeplearning/cybersoc-guide-triage` sur Hugging Face.
 3. Copier le notebook Phi vers `models/benchmark/qwen/qwen_benchmark.ipynb` et changer :
    - `MODEL` : le modèle Qwen choisi (proposé : `Qwen/Qwen2.5-3B-Instruct`, licence `qwen-research`) ;
@@ -82,7 +85,9 @@ Format d'une prédiction, une ligne par incident (`uid` et `raw_output` obligato
 
 - Décider sur `val` uniquement. `test` reste fermé jusqu'à la comparaison base / fine-tuned.
 - Critère principal : le macro F1. Regarder ensuite la mémoire et la latence.
-- Avec 500 incidents, un écart d'accuracy d'environ 4 points ou moins ne permet pas de conclure.
+- Avec 500 incidents, l'incertitude sur une accuracy est de l'ordre de quatre points. C'est un ordre de grandeur, pas un seuil de décision.
+- Les deux modèles répondent aux mêmes incidents. Pour juger leur écart d'accuracy, comparer par `uid` : les incidents que seul Phi classe bien, et ceux que seul Qwen classe bien (test exact de McNemar sur ces deux nombres).
+- Réponses brutes de Phi pour cette comparaison : `predictions/phi_val.jsonl` sur Hugging Face.
 - Écrire le choix et sa raison dans le README.
 
 ## Pull request
