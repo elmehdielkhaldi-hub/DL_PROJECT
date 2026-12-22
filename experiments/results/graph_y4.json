@@ -1,0 +1,391 @@
+{
+  "summary": {
+    "questions": 15,
+    "recall_at_5": 0.9333333333333333,
+    "mrr": 0.9,
+    "mrr_at_5": 0.9
+  },
+  "by_category": {
+    "host": {
+      "questions": 3,
+      "recall_at_5": 0.9166666666666666,
+      "mrr": 1.0,
+      "mrr_at_5": 1.0
+    },
+    "ip": {
+      "questions": 3,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "mrr_at_5": 1.0
+    },
+    "mitigation": {
+      "questions": 3,
+      "recall_at_5": 0.8333333333333334,
+      "mrr": 0.5,
+      "mrr_at_5": 0.5
+    },
+    "tactic": {
+      "questions": 3,
+      "recall_at_5": 0.9166666666666666,
+      "mrr": 1.0,
+      "mrr_at_5": 1.0
+    },
+    "user": {
+      "questions": 3,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "mrr_at_5": 1.0
+    }
+  },
+  "cases": [
+    {
+      "case_id": "user-01",
+      "category": "user",
+      "alert_id": "36-939:614798",
+      "query": "Quelles autres alertes partagent un compte avec cette alerte ?",
+      "expected_source_ids": [
+        "guide:alert:36-939:733670"
+      ],
+      "top_5": [
+        "guide:alert:36-939:733670",
+        "guide:alert:36-325001:262315",
+        "guide:alert:36-379669:419461",
+        "guide:alert:36-379734:419772",
+        "guide:alert:36-380008:421128"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "guide:alert:36-939:733670",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "user-02",
+      "category": "user",
+      "alert_id": "263-16268:512096",
+      "query": "Retrouve les alertes liées au même utilisateur.",
+      "expected_source_ids": [
+        "guide:alert:263-26697:165029",
+        "guide:alert:263-95174:522015"
+      ],
+      "top_5": [
+        "guide:alert:263-26697:165029",
+        "guide:alert:263-95174:522015",
+        "attack:T1078:TA0001",
+        "attack:T1078:M1013",
+        "attack:T1078:TA0003"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "guide:alert:263-26697:165029",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "user-03",
+      "category": "user",
+      "alert_id": "1-481:107458",
+      "query": "Quelles autres alertes ont au moins un compte en commun avec celle-ci ?",
+      "expected_source_ids": [
+        "guide:alert:1-481:108426",
+        "guide:alert:1-481:160323",
+        "guide:alert:1-481:164025",
+        "guide:alert:1-481:183402"
+      ],
+      "top_5": [
+        "guide:alert:1-481:108426",
+        "guide:alert:1-481:160323",
+        "guide:alert:1-481:164025",
+        "guide:alert:1-481:183402",
+        "guide:alert:1-481:103020"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "guide:alert:1-481:108426",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "ip-01",
+      "category": "ip",
+      "alert_id": "1652-66747:1633344",
+      "query": "Quelle autre alerte partage une adresse IP avec cette alerte ?",
+      "expected_source_ids": [
+        "guide:alert:1652-66747:1158429"
+      ],
+      "top_5": [
+        "guide:alert:1652-66747:1158429"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "guide:alert:1652-66747:1158429",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "ip-02",
+      "category": "ip",
+      "alert_id": "11-427174:1000741",
+      "query": "Quelles alertes retrouve-t-on autour des mêmes adresses IP ?",
+      "expected_source_ids": [
+        "guide:alert:11-427092:1016729",
+        "guide:alert:11-427368:811280"
+      ],
+      "top_5": [
+        "guide:alert:11-427092:1016729",
+        "guide:alert:11-427368:811280",
+        "attack:T1078:TA0001",
+        "attack:T1078:M1013",
+        "attack:T1078:TA0003"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "guide:alert:11-427092:1016729",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "ip-03",
+      "category": "ip",
+      "alert_id": "32-829:472643",
+      "query": "Liste les autres alertes associées à au moins une IP commune.",
+      "expected_source_ids": [
+        "guide:alert:32-216878:55100",
+        "guide:alert:32-829:200335",
+        "guide:alert:32-829:38536",
+        "guide:alert:32-829:55773"
+      ],
+      "top_5": [
+        "guide:alert:32-829:200335",
+        "guide:alert:32-216878:55100",
+        "guide:alert:32-829:38536",
+        "guide:alert:32-829:55773"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "guide:alert:32-829:200335",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "host-01",
+      "category": "host",
+      "alert_id": "834-1907:426803",
+      "query": "Quelle autre alerte concerne la même machine ?",
+      "expected_source_ids": [
+        "guide:alert:834-1907:700703"
+      ],
+      "top_5": [
+        "guide:alert:834-1907:700703",
+        "attack:T1007:TA0007",
+        "attack:T1047:M1018",
+        "attack:T1016:TA0007",
+        "attack:T1047:M1026"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "guide:alert:834-1907:700703",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "host-02",
+      "category": "host",
+      "alert_id": "507-58263:599600",
+      "query": "Quelles autres alertes concernent un appareil commun ?",
+      "expected_source_ids": [
+        "guide:alert:507-58263:599564",
+        "guide:alert:507-58263:634006"
+      ],
+      "top_5": [
+        "guide:alert:507-58263:599564",
+        "attack:T1059.001:TA0002",
+        "attack:T1059.001:M1026",
+        "guide:alert:507-58263:634006",
+        "attack:T1059.001:M1038"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "guide:alert:507-58263:599564",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "host-03",
+      "category": "host",
+      "alert_id": "580-14075:1101134",
+      "query": "Retrouve les alertes qui partagent au moins une machine avec cette alerte.",
+      "expected_source_ids": [
+        "guide:alert:580-14075:1436454",
+        "guide:alert:580-14075:152751",
+        "guide:alert:580-14075:19474",
+        "guide:alert:580-14075:418377"
+      ],
+      "top_5": [
+        "guide:alert:580-14075:152751",
+        "guide:alert:580-14075:19474",
+        "attack:T1047:TA0002",
+        "attack:T1047:M1018",
+        "guide:alert:580-14075:418377"
+      ],
+      "missing_at_5": [
+        "guide:alert:580-14075:1436454"
+      ],
+      "recall_at_5": 0.75,
+      "first_rank": 1,
+      "first_hit": "guide:alert:580-14075:152751",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "tactic-01",
+      "category": "tactic",
+      "alert_id": "45-30285:60242",
+      "query": "À quelle tactique MITRE est associée la technique de cette alerte ?",
+      "expected_source_ids": [
+        "attack:T1566:TA0001"
+      ],
+      "top_5": [
+        "attack:T1566:TA0001",
+        "guide:alert:45-103053:1466447",
+        "attack:T1566:M1017",
+        "guide:alert:45-138499:1470193",
+        "attack:T1566:M1021"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "attack:T1566:TA0001",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "tactic-02",
+      "category": "tactic",
+      "alert_id": "321-12064:216402",
+      "query": "Quels objectifs ATT&CK sont associés à la technique signalée ?",
+      "expected_source_ids": [
+        "attack:T1497.002:TA0005",
+        "attack:T1497.002:TA0007"
+      ],
+      "top_5": [
+        "attack:T1497.002:TA0005",
+        "attack:T1497.002:TA0007"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 1,
+      "first_hit": "attack:T1497.002:TA0005",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "tactic-03",
+      "category": "tactic",
+      "alert_id": "5-278:227170",
+      "query": "Quelles tactiques correspondent à la technique annotée dans GUIDE ?",
+      "expected_source_ids": [
+        "attack:T1078.004:TA0001",
+        "attack:T1078.004:TA0003",
+        "attack:T1078.004:TA0004",
+        "attack:T1078.004:TA0005"
+      ],
+      "top_5": [
+        "attack:T1078.004:TA0001",
+        "guide:alert:5-278:101877",
+        "attack:T1078.004:TA0003",
+        "attack:T1078.004:M1015",
+        "attack:T1078.004:TA0004"
+      ],
+      "missing_at_5": [
+        "attack:T1078.004:TA0005"
+      ],
+      "recall_at_5": 0.75,
+      "first_rank": 1,
+      "first_hit": "attack:T1078.004:TA0001",
+      "rr": 1.0,
+      "rr_at_5": 1.0
+    },
+    {
+      "case_id": "mitigation-01",
+      "category": "mitigation",
+      "alert_id": "29-162893:1083920",
+      "query": "Quelle mesure MITRE est associée à la technique de cette alerte ?",
+      "expected_source_ids": [
+        "attack:T1218.011:M1050"
+      ],
+      "top_5": [
+        "attack:T1218.011:TA0005",
+        "attack:T1218.011:M1050"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 2,
+      "first_hit": "attack:T1218.011:M1050",
+      "rr": 0.5,
+      "rr_at_5": 0.5
+    },
+    {
+      "case_id": "mitigation-02",
+      "category": "mitigation",
+      "alert_id": "238-1095:1593244",
+      "query": "Quelles protections ATT&CK répertorie-t-il pour la technique observée ?",
+      "expected_source_ids": [
+        "attack:T1071:M1031",
+        "attack:T1071:M1037"
+      ],
+      "top_5": [
+        "attack:T1071:TA0011",
+        "attack:T1071:M1031",
+        "guide:alert:238-1095:1088255",
+        "attack:T1071:M1037",
+        "guide:alert:238-1095:1088980"
+      ],
+      "missing_at_5": [],
+      "recall_at_5": 1.0,
+      "first_rank": 2,
+      "first_hit": "attack:T1071:M1031",
+      "rr": 0.5,
+      "rr_at_5": 0.5
+    },
+    {
+      "case_id": "mitigation-03",
+      "category": "mitigation",
+      "alert_id": "1063-75298:669646",
+      "query": "Liste les mesures de protection associées à cette technique dans ATT&CK.",
+      "expected_source_ids": [
+        "attack:T1539:M1017",
+        "attack:T1539:M1021",
+        "attack:T1539:M1032",
+        "attack:T1539:M1047",
+        "attack:T1539:M1051",
+        "attack:T1539:M1054"
+      ],
+      "top_5": [
+        "attack:T1539:TA0006",
+        "attack:T1539:M1017",
+        "guide:alert:1063-75298:1536315",
+        "attack:T1539:M1021",
+        "attack:T1539:M1032"
+      ],
+      "missing_at_5": [
+        "attack:T1539:M1047",
+        "attack:T1539:M1051",
+        "attack:T1539:M1054"
+      ],
+      "recall_at_5": 0.5,
+      "first_rank": 2,
+      "first_hit": "attack:T1539:M1017",
+      "rr": 0.5,
+      "rr_at_5": 0.5
+    }
+  ]
+}
