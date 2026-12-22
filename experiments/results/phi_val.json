@@ -1,0 +1,55 @@
+{
+  "incidents": 500,
+  "missing_predictions": 0,
+  "accuracy": 0.262,
+  "macro_precision": 0.40193679918450564,
+  "macro_recall": 0.3539227978411087,
+  "macro_f1": 0.20748051224784153,
+  "json_valid_rate": 0.0,
+  "per_class": {
+    "BenignPositive": {
+      "precision": 0.5833333333333334,
+      "recall": 0.11522633744855967,
+      "f1": 0.1924398625429553
+    },
+    "FalsePositive": {
+      "precision": 0.4,
+      "recall": 0.04,
+      "f1": 0.07272727272727272
+    },
+    "TruePositive": {
+      "precision": 0.22247706422018348,
+      "recall": 0.9065420560747663,
+      "f1": 0.35727440147329653
+    }
+  },
+  "confusion_matrix": {
+    "BenignPositive": {
+      "BenignPositive": 28,
+      "FalsePositive": 6,
+      "TruePositive": 208,
+      "Invalid": 1
+    },
+    "FalsePositive": {
+      "BenignPositive": 13,
+      "FalsePositive": 6,
+      "TruePositive": 131,
+      "Invalid": 0
+    },
+    "TruePositive": {
+      "BenignPositive": 7,
+      "FalsePositive": 3,
+      "TruePositive": 97,
+      "Invalid": 0
+    }
+  },
+  "latency_s": {
+    "mean": 1.406185217103999,
+    "median": 1.394050087499977
+  },
+  "ttft_s": {
+    "mean": 0.1496282974560023,
+    "median": 0.14444960150001407
+  },
+  "tokens_per_s": 22.75660390307839
+}
