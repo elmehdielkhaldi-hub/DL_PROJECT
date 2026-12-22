@@ -11,13 +11,13 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Dataset commun `guide_v1` | Fait, dans `Dev_HA` et sur Hugging Face |
 | Script d'évaluation commun | Fait en partie (mémoire et hallucination manquantes) |
 | Références simples | Faites |
-| Benchmark Phi | Fait, branche `feature/ha-phi-benchmark` (PR à confirmer) |
+| Benchmark Phi | Fait, dans `Dev_HA` |
 | Schéma du graphe | Fait, dans `Dev_HA` |
-| Import Neo4j | PR #4 vérifiée, fusion à confirmer |
-| Permissions et intégrité du RAG | Code et tests écrits, à relire et commiter |
+| Import Neo4j | Fait, dans `Dev_HA` |
+| Permissions et intégrité du RAG | Fait, dans `Dev_HA`, pas encore branché |
 | Benchmark Qwen | Aucun résultat reçu côté HA |
 
-`Dev_HA` n'est pas encore fusionnée dans `main`.
+Graph RAG (Y3) : en cours, Ayoub.
 
 ## 2. Dataset commun
 
@@ -98,7 +98,7 @@ Fichiers (branche `feature/ha-phi-benchmark`) : `models/benchmark/phi/phi_benchm
 
 ## 6. Permissions et intégrité du RAG
 
-Code écrit avec un assistant IA, **à relire avant de commiter**. Les 28 tests passent.
+Code écrit avec un assistant IA, relu en pull request. Les 28 tests passent.
 
 `backend/app/security/tools.py` :
 
@@ -145,7 +145,7 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 
 ## 8. Ce que HA attend de MA
 
-1. Les résultats Qwen sur `val`, avec le même prompt et le même script.
+1. Les résultats Qwen sur `val` : voir `docs/protocole-comparaison-modeles.md`.
 2. Le choix commun Qwen ou Phi, puis le modèle fine-tuné.
 3. Le Vector RAG, pour la comparaison des quatre modes et l'Hybrid RAG.
 
