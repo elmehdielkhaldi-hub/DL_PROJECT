@@ -3,16 +3,19 @@
 ### 3.1. Protocole
 - Modèle : `microsoft/Phi-3.5-mini-instruct`, version `2fe192450127e6a83f7441aef6e3ca586c338b77`, sans fine-tuning.
 - Données : les 500 incidents de `val` (guide_v1). `test` n'a pas été ouvert.
+- Révision du dataset : `d8fa231cf1f0ac40230582742d737c03956efb91`, seul envoi de données de l'historique Hugging Face, antérieur à l'exécution.
 - Prompt : `configs/prompts/triage_v1.json`, sans modification.
 - Génération : sans échantillonnage, 32 tokens maximum, un incident à la fois, un appel de chauffe.
-- Matériel : Tesla T4 (Kaggle), FP16, attention SDPA. Versions des bibliothèques non relevées.
+- Matériel : Tesla T4 (Kaggle), FP16, attention SDPA. Versions des bibliothèques non relevées pendant l'exécution :
+  elles ne sont pas connues avec certitude. Le notebook les affiche désormais.
+- Prérequis Kaggle : GPU T4, accès Internet, secret `HF_TOKEN` (jeton de lecture).
 
 ### 3.2. Résultats
 
 | Mesure | Phi-3.5-mini | Toujours BenignPositive | Règle détecteur |
 |---|---:|---:|---:|
 | Accuracy | 26,2 % | 48,6 % | 67,8 % |
-| Macro F1 | 0,208 | 0,218 | 0,652 |
+| Macro F1 | 0,207 | 0,218 | 0,652 |
 
 | Classe | Précision | Rappel | F1 |
 |---|---:|---:|---:|
