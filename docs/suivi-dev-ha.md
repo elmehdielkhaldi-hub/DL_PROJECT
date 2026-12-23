@@ -9,7 +9,7 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Élément | État |
 |---|---|
 | Dataset commun `guide_v1` | Fait, dans `Dev_HA` et sur Hugging Face |
-| Script d'évaluation commun | Fait en partie (mémoire et hallucination manquantes) |
+| Script d'évaluation commun (A2) | Fait, hallucination et mémoire GPU comprises |
 | Références simples | Faites |
 | Benchmark Phi | Fait, dans `Dev_HA` |
 | Schéma du graphe | Fait, dans `Dev_HA` |
@@ -67,7 +67,7 @@ Une ligne par incident. Seuls `uid` et `raw_output` sont obligatoires :
 {"uid": "1-2", "raw_output": "{\"triage\": \"TruePositive\"}", "latency_s": 1.2, "ttft_s": 0.1, "new_tokens": 9}
 ```
 
-Le script calcule accuracy, précision, rappel, F1 macro et par classe, matrice de confusion, JSON valide, latence, TTFT et tokens/s. Il **ne calcule pas encore** la mémoire GPU ni l'hallucination.
+Le script calcule accuracy, précision, rappel, F1 macro et par classe, matrice de confusion, JSON valide, latence, TTFT, tokens/s et hallucination (réponses qui citent une technique, une CVE, un nombre ou un nom absent de l'incident). La mémoire GPU se mesure dans le notebook et se transmet avec `--vram-peak-gib`.
 
 Références sans modèle de langage, sur `val` :
 
@@ -88,6 +88,7 @@ Références sans modèle de langage, sur `val` :
 | Latence moyenne / premier token | 1,41 s / 0,15 s |
 | Débit | 22,8 tokens/s |
 | Mémoire GPU maximale | 7,32 Gio |
+| Hallucination | 0 sur 151 réponses vérifiables |
 
 Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. **Il fait moins bien que les deux références simples.** Cela ne dit rien sur Qwen, qui doit être mesuré avec le même protocole.
 
@@ -140,7 +141,6 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 
 | Tâche | Qui | Date prévue |
 |---|---|---|
-| Mémoire et hallucination dans le script d'évaluation | Amine | avant le benchmark final |
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
 | Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
 | Audit et tests d'attaque | Amine | 28 déc. |

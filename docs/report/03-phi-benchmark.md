@@ -28,12 +28,25 @@ La mémoire GPU a été mesurée dans le notebook avec `torch.cuda.max_memory_al
 
 ![Matrice de confusion de Phi sur la validation](../images/03-phi-val.png)
 
-### 3.3. Analyse
+### 3.3. Hallucination
+
+Une réponse est comptée si elle cite un fait **absent de son incident** : technique MITRE, CVE, nombre ou nom technique. Le script `evaluate.py` fait cette vérification sans modèle de langage.
+
+| Mesure | Phi-3.5-mini |
+|---|---:|
+| Réponses contenant au moins un fait vérifiable | 151 sur 500 |
+| Réponses avec un fait absent de l'incident | 0 |
+
+**Contrôle de la mesure :** en comparant chaque réponse à un autre incident tiré au hasard, le script signale en moyenne 112 des 151 réponses (de 103 à 117 sur 20 tirages). Il détecte donc bien les faits qui ne correspondent pas.
+
+Ce zéro ne veut pas dire que Phi raisonne bien. Ses réponses sont coupées à 32 tokens et citent surtout une catégorie recopiée de l'incident. Une mauvaise conclusion tirée de faits exacts n'est pas détectée : elle apparaît dans l'accuracy.
+
+### 3.4. Analyse
 Le modèle de base prédit `TruePositive` pour 436 incidents sur 500, alors que 107 le sont réellement.
 Il reste sous les deux références simples. Aucune réponse n'est un JSON strict (0 %), mais un label
 reste lisible dans 499 cas sur 500. Sur les exemples de contrôle examinés, le modèle ajoute une
 explication après l'objet JSON.
 
-### 3.4. Limites
+### 3.5. Limites
 Une seule exécution et un seul prompt, sur la validation. Ces résultats ne permettent pas de comparer
 Phi à Qwen tant que Qwen n'est pas mesuré avec le même protocole.

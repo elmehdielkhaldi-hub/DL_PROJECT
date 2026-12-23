@@ -2,7 +2,7 @@
 
 import pytest
 
-from models.benchmark.evaluate import evaluate, parse_output
+from models.benchmark.evaluate import check_facts, evaluate, parse_output
 
 GOLD = [
     {"uid": "a", "label": "TruePositive"},
@@ -46,3 +46,54 @@ def test_missing_and_wrong_answers_count_as_errors() -> None:
 def test_predictions_from_another_split_are_rejected() -> None:
     with pytest.raises(ValueError, match="do not belong"):
         evaluate(GOLD, [{"uid": "z", "raw_output": ""}])
+
+
+SOURCE = """Alerts: 2. Duration: 0.0 hours.
+Categories: InitialAccess x2
+MITRE techniques: T1566.002 x1
+Entities: CloudLogonRequest x12"""
+
+
+@pytest.mark.parametrize(
+    ("answer", "facts", "unsupported"),
+    [
+        ('{"triage": "TruePositive"}', 0, []),
+        ("It shows InitialAccess and T1566.002, with 12 entities.", 3, []),
+        ("The parent technique is T1566.", 1, []),
+        ("The technique is T1078.", 1, ["T1078"]),
+        ("CVE-2021-44228 was used.", 1, ["CVE-2021-44228"]),
+        ("There are 3 alerts.", 1, ["3.0"]),
+        ("A duration of 0 hours.", 1, []),
+        ('It involves "cloudlogonrequest" and "Ransomware".', 2, ["Ransomware"]),
+        ("LateralMovement was seen.", 1, ["LateralMovement"]),
+        ("There are 12 entities and 30", 1, []),
+        ("This looks malicious.", 0, []),
+    ],
+)
+def test_check_facts(answer: str, facts: int, unsupported: list[str]) -> None:
+    assert check_facts(answer, SOURCE) == (facts, unsupported)
+
+
+def test_hallucination_and_memory_are_reported() -> None:
+    gold = [{**item, "text": SOURCE} for item in GOLD]
+    predictions = [
+        {"uid": "a", "raw_output": '{"triage": "TruePositive"} See T1078.'},
+        {"uid": "b", "raw_output": '{"triage": "TruePositive"} See T1566.'},
+        {"uid": "c", "raw_output": '{"triage": "BenignPositive"}'},
+    ]
+    result = evaluate(gold, predictions, vram_peak_gib=7.32)
+    assert result["hallucination"] == {
+        "answers_with_checkable_facts": 2,
+        "answers_with_unsupported_facts": 1,
+        "rate_all_answers": 0.25,
+        "rate_checkable_answers": 0.5,
+        "unsupported_facts": {"a": ["T1078"]},
+    }
+    assert result["vram_peak_gib"] == 7.32
+
+
+def test_unmeasured_values_are_not_invented() -> None:
+    result = evaluate(GOLD, [])
+    assert "hallucination" not in result and "vram_peak_gib" not in result
+    gold = [{**item, "text": SOURCE} for item in GOLD]
+    assert evaluate(gold, [])["hallucination"]["rate_checkable_answers"] is None
