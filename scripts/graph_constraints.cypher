@@ -1,0 +1,12 @@
+// One unique id per label. Reapplying this file preserves existing data.
+CREATE CONSTRAINT graph_incident_id IF NOT EXISTS FOR (n:Incident) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_alert_id IF NOT EXISTS FOR (n:Alert) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_user_id IF NOT EXISTS FOR (n:User) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_host_id IF NOT EXISTS FOR (n:Host) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_ip_id IF NOT EXISTS FOR (n:IP) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_technique_id IF NOT EXISTS FOR (n:Technique) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_tactic_id IF NOT EXISTS FOR (n:Tactic) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_mitigation_id IF NOT EXISTS FOR (n:Mitigation) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_malware_id IF NOT EXISTS FOR (n:Malware) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_cve_id IF NOT EXISTS FOR (n:CVE) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT graph_cwe_id IF NOT EXISTS FOR (n:CWE) REQUIRE n.id IS UNIQUE;
