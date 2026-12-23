@@ -16,11 +16,14 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Import Neo4j | Fait, dans `Dev_HA` |
 | Permissions et intégrité du RAG | Fait, dans `Dev_HA`. Intégrité utilisée par l'agent Threat Intelligence, permissions pas encore branchées |
 | Agent Threat Intelligence (A5) | Fait, en pull request vers `Dev_HA` |
+| KV cache, batching, prefix caching (A7) | Fait avec Phi, à relancer sur le modèle final |
 | Benchmark Qwen | Aucun résultat reçu côté HA |
 
 La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
 
 L'[agent Threat Intelligence A5](report/08-threat-intelligence.md) ajoute les groupes, les logiciels malveillants et les failles exploitées liés à une alerte, à partir de copies locales vérifiées. Guide : [threat-intelligence-agent.md](threat-intelligence-agent.md).
+
+Les [mesures de vitesse A7](report/09-serving.md) montrent un temps divisé par 3,8 avec le KV cache pour 32 tokens. **Le benchmark de qualité doit rester à un incident à la fois** : le batching change certaines réponses.
 
 ## 2. Dataset commun
 
@@ -139,7 +142,7 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 |---|---|---|
 | Mémoire et hallucination dans le script d'évaluation | Amine | avant le benchmark final |
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
-| KV cache, batching, serving | Amine | 26-27 déc. |
+| Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
 | Audit et tests d'attaque | Amine | 28 déc. |
 | Agent Investigation et intégration des agents avec MA | Ayoub | 24-26 déc. |
 | Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
