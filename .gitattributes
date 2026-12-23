@@ -1,3 +1,5 @@
 * text=auto
 *.sh text eol=lf
 Makefile text eol=lf
+# Checksummed files: keep identical bytes on every system
+backend/app/threat_intel/data/*.json text eol=lf
