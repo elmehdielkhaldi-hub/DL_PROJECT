@@ -26,6 +26,7 @@ pytest -q backend/tests/test_security_tools.py backend/tests/test_rag_integrity.
 
 - Les demandes sont gardées en mémoire : elles sont perdues au redémarrage.
 - L'identité de l'analyste n'est pas encore authentifiée.
-- Ces modules ne sont pas encore appelés par un agent, une route ou l'indexation RAG.
+- L'intégrité protège déjà les sources de l'[agent Threat Intelligence](08-threat-intelligence.md).
+  Les actions de réponse et l'indexation RAG ne sont pas encore branchées.
 - L'empreinte détecte une modification après relecture, pas un document déjà
   malveillant au moment où le manifeste est créé.
