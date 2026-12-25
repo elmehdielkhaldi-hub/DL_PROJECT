@@ -30,7 +30,7 @@ La mémoire GPU a été mesurée dans le notebook avec `torch.cuda.max_memory_al
 
 ### 3.3. Hallucination
 
-Une réponse est comptée si elle cite un fait **absent de son incident** : technique MITRE, CVE, nombre ou nom technique. Le script `evaluate.py` fait cette vérification sans modèle de langage.
+Une réponse est comptée si elle cite un fait **absent de son incident** : technique MITRE, CVE, nombre ou nom technique. Le script `evaluate.py` fait cette vérification sans modèle de langage. Les chiffres d'un code MITRE ou CVE ne comptent pas comme une quantité. Un code complet est vérifié même en fin de réponse, alors qu'un mot coupé par la limite de tokens est ignoré.
 
 | Mesure | Phi-3.5-mini |
 |---|---:|

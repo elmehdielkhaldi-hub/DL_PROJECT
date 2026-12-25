@@ -69,16 +69,31 @@ def cited_facts(text: str) -> tuple[set[str], set[str], set[str]]:
 def check_facts(raw: str, source: str) -> tuple[int, list[str]]:
     """Count the checkable facts in an answer and list those absent from the incident.
 
-    The JSON answer is ignored. So is a last word without punctuation, which may be
-    cut by the token limit. A parent technique is supported by its sub-technique.
+    The JSON answer is ignored. A last word without closing punctuation may be cut by
+    the token limit: only a complete ID is kept from it, unless it is the beginning of
+    a longer CVE of the incident. A parent technique is supported by its sub-technique.
     """
     text = re.sub(r"\{[^{}]*\}", " ", raw).rstrip()
-    if not text.endswith((".", "!", "?")):
-        text = re.sub(r"\S+$", "", text)
+    source_ids = {item.upper() for item in _ID.findall(source)}
+    last_ids: set[str] = set()
+    if text and not text.endswith((".", "!", "?", ";", ":", ")", "]", '"')):
+        text, last = re.fullmatch(r"(.*?)(\S+)", text, re.DOTALL).groups()
+        last_ids = {
+            item.upper()
+            for item in _ID.findall(last)
+            if not any(
+                known.startswith(item.upper()) and known != item.upper()
+                for known in source_ids
+                if known.startswith("CVE-")
+            )
+        }
     ids, numbers, names = cited_facts(text)
-    source_ids, _, _ = cited_facts(source)
+    ids |= last_ids
     source_ids |= {item.split(".")[0] for item in source_ids}
-    source_numbers = {str(float(n)) for n in re.findall(r"\d+(?:\.\d+)?", source)}
+    # Digits inside a technique or CVE ID are not quantities.
+    source_numbers = {
+        str(float(n)) for n in re.findall(r"\d+(?:\.\d+)?", _ID.sub(" ", source))
+    }
     unsupported = sorted(ids - source_ids) + sorted(numbers - source_numbers)
     unsupported += sorted(n for n in names if n.casefold() not in source.casefold())
     return len(ids) + len(numbers) + len(names), unsupported

@@ -97,3 +97,40 @@ def test_unmeasured_values_are_not_invented() -> None:
     assert "hallucination" not in result and "vram_peak_gib" not in result
     gold = [{**item, "text": SOURCE} for item in GOLD]
     assert evaluate(gold, [])["hallucination"]["rate_checkable_answers"] is None
+
+
+CVE_SOURCE = "Alerts: 2. Vulnerability CVE-2024-12345. Technique T1566.002."
+
+
+@pytest.mark.parametrize("number", ["12345", "2024", "1566"])
+def test_digits_of_an_identifier_do_not_support_a_number(number: str) -> None:
+    assert check_facts(f"There are {number} alerts.", CVE_SOURCE) == (
+        1,
+        [f"{number}.0"],
+    )
+    assert check_facts("There are 2 alerts.", CVE_SOURCE) == (1, [])
+
+
+@pytest.mark.parametrize(
+    ("answer", "facts", "unsupported"),
+    [
+        # Complete identifiers are checked, even without final punctuation.
+        ("Technique T9999", 1, ["T9999"]),
+        ("Technique (T9999", 1, ["T9999"]),
+        ("Technique T1566.002", 1, []),
+        ("See CVE-2024-12345", 1, []),
+        ("See CVE-2023-9999", 1, ["CVE-2023-9999"]),
+        ('It involves "Ransomware"', 1, ["Ransomware"]),
+        # Fragments cut by the token limit are not held against the answer.
+        ("Technique T156", 0, []),
+        ("Technique T1566.0", 1, []),
+        ("See CVE-2024-1234", 0, []),
+        ("There are 2 alerts and 30", 1, []),
+        ("It involves Ransom", 0, []),
+        ("", 0, []),
+    ],
+)
+def test_last_word_without_punctuation(
+    answer: str, facts: int, unsupported: list[str]
+) -> None:
+    assert check_facts(answer, CVE_SOURCE) == (facts, unsupported)
