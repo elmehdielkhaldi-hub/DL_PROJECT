@@ -16,6 +16,7 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 | Les contrôles arrêtent-ils un modèle trompé ? | 21 attaques synthétiques sur 25 bloquées, 1 retenue pour un humain, 3 passées |
 | Qwen fait-il mieux que Phi ? | Oui pour le triage, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
 | Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 résumés inédits : de 0,255 à 0,427 |
+| Le modèle fine-tuné bat-il une règle simple ? | Non. Sur `test`, la règle du détecteur obtient un macro F1 de 0,668, contre 0,583 |
 | Quel mode de RAG est le meilleur ? | **À COMPLÉTER (MA et HA)** |
 
 ## 2. Architecture
@@ -74,13 +75,13 @@ Le protocole prévu compare Phi et Qwen sur `val`, puis garde `test` pour compar
 
 | Essai | Partition | Incidents par lot | Précision | État |
 |---|---|---:|---|---|
-| Règles simples | `val` | sans objet | sans objet | Fait |
+| Règles simples | `val` et `test` | sans objet | sans objet | Fait |
 | Phi-3.5-mini de base | `val` | 1 | FP16 | Fait |
 | Qwen2.5-3B de base | `val` | 1 | FP16 | Fait |
 | Qwen2.5-3B de base | `test` | 8 | 4 bits (NF4) | Fait par MA |
 | Qwen2.5-3B fine-tuné (QLoRA) | `test` | 8 | 4 bits (NF4) | Fait par MA |
 
-Deux comparaisons sont valables : **Phi, Qwen de base et les règles simples sur `val`**, et **Qwen de base avec Qwen fine-tuné sur `test`**. Les scores d'une partition ne se comparent pas à ceux de l'autre.
+Deux comparaisons sont valables : **Phi, Qwen de base et les règles simples sur `val`**, et **Qwen de base, Qwen fine-tuné et les règles simples sur `test`**. Les scores d'une partition ne se comparent pas à ceux de l'autre.
 
 ### 4.2. Phi et Qwen sur `val`
 
@@ -109,26 +110,32 @@ Détails : [benchmark Phi](report/03-phi-benchmark.md), [benchmark Qwen et compa
 
 ### 4.3. Qwen de base et Qwen fine-tuné sur `test`
 
-Résultats du binôme MA ([PR #16](https://github.com/elmehdielkhaldi-hub/DL_PROJECT/pull/16)). 500 incidents, par lots de 8, en 4 bits. Le modèle a été fine-tuné avec QLoRA (rang 16) pendant une époque sur les 6 000 incidents de `train`.
+Résultats de Qwen mesurés par le binôme MA ([PR #16](https://github.com/elmehdielkhaldi-hub/DL_PROJECT/pull/16)), règle du détecteur mesurée par HA. 500 incidents, par lots de 8, en 4 bits. Le modèle a été fine-tuné avec QLoRA (rang 16) pendant une époque sur les 6 000 incidents de `train`.
 
-| Mesure | Qwen de base | Qwen fine-tuné |
-|---|---:|---:|
-| Macro F1 | 0,247 | 0,583 |
-| Accuracy | 26,4 % | 58,4 % |
-| Rappel de `TruePositive` | 15,8 % | 69,3 % |
-| JSON conforme | 100 % | 100 % |
-| Débit | 4,61 incidents/s | 2,92 incidents/s |
+| Mesure | Qwen de base | Qwen fine-tuné | Règle du détecteur |
+|---|---:|---:|---:|
+| Macro F1 | 0,247 | 0,583 | **0,668** |
+| Accuracy | 26,4 % | 58,4 % | **68,6 %** |
+| Rappel de `TruePositive` | 15,8 % | **69,3 %** | 56,1 % |
+| JSON conforme | 100 % | 100 % | sans objet |
+| Débit | 4,61 incidents/s | 2,92 incidents/s | sans objet |
 
-**Sous-ensemble : 194 résumés inédits.** Beaucoup de résumés de `test` existent déjà dans `train` ou `val`. Ces 194 incidents, inclus dans les 500, sont ceux dont le résumé est nouveau. Ils montrent mieux si le modèle généralise.
+**Sous-ensemble : 194 résumés inédits.** Beaucoup de résumés de `test` existent déjà dans `train` ou `val`. Ces 194 incidents, inclus dans les 500, sont ceux dont le résumé est nouveau. Ils montrent mieux si une méthode généralise.
 
-| Mesure sur les 194 résumés inédits | Qwen de base | Qwen fine-tuné |
-|---|---:|---:|
-| Macro F1 | 0,255 | 0,427 |
-| Rappel de `FalsePositive` | 61,5 % (24 sur 39) | 15,4 % (6 sur 39) |
+| Mesure sur les 194 résumés inédits | Qwen de base | Qwen fine-tuné | Règle du détecteur |
+|---|---:|---:|---:|
+| Macro F1 | 0,255 | 0,427 | **0,639** |
+| Rappel de `FalsePositive` | **61,5 %** (24 sur 39) | 15,4 % (6 sur 39) | 51,3 % (20 sur 39) |
 
-Le fine-tuning améliore nettement le triage, mais le gain est plus faible sur les résumés inédits, où le modèle ne reconnaît presque plus les `FalsePositive`.
+La règle du détecteur n'utilise aucun modèle de langage : elle donne à chaque incident la classe la plus fréquente de son détecteur dans `train`. Elle a été écrite avant tous les essais de modèles et n'a pas été modifiée pour `test`.
 
-**À COMPLÉTER :** les règles simples sur `test`, pour savoir si le modèle fine-tuné les dépasse. Le score de 0,652 vient de `val` et ne peut pas être comparé directement à 0,583.
+**Ce qu'il faut retenir :**
+
+- Le fine-tuning améliore nettement Qwen.
+- **Qwen fine-tuné reste pourtant en dessous de la règle simple**, et l'écart grandit sur les résumés inédits. Il ne doit pas décider seul du triage.
+- Il retrouve plus de vrais incidents que la règle (69,3 % contre 56,1 % des `TruePositive`). Les deux peuvent donc se compléter, par exemple en signalant leurs désaccords à l'analyste. Cette idée reste à tester, sur `val`.
+
+Cette comparaison porte sur les scores globaux. Une comparaison incident par incident demande les prédictions détaillées de MA.
 
 `test` a maintenant été utilisé. Il ne doit plus servir à choisir un modèle, un prompt ou un réglage.
 

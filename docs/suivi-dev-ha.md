@@ -21,7 +21,7 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | KV cache, batching, prefix caching (A7) | Fait avec Phi, à relancer sur le modèle final |
 | Journal d'audit et tests d'attaque (A8) | Fait hors workflow : 21 attaques bloquées sur 25. À refaire avec le modèle final |
 | Benchmark Qwen de base sur `val` | Fait côté HA : macro F1 0,309, contre 0,207 pour Phi ([rapport](report/05-qwen-benchmark.md)) |
-| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16 |
+| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16. **Macro F1 de 0,583, sous la règle du détecteur (0,668)** : voir la section 4.3 du [rapport final](rapport-final.md) |
 
 La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
 

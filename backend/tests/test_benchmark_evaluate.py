@@ -2,7 +2,12 @@
 
 import pytest
 
-from models.benchmark.evaluate import check_facts, evaluate, parse_output
+from models.benchmark.evaluate import (
+    check_facts,
+    evaluate,
+    evaluate_unseen,
+    parse_output,
+)
 
 GOLD = [
     {"uid": "a", "label": "TruePositive"},
@@ -139,3 +144,16 @@ def test_last_word_without_punctuation(
 def test_duplicate_incidents_are_rejected() -> None:
     with pytest.raises(ValueError, match="same uid"):
         evaluate([*GOLD, GOLD[0]], [])
+
+
+def test_unseen_summaries_ignore_case_and_spacing() -> None:
+    texts = {"a": "Alerts:  1\nHost", "b": "New", "c": "Other", "d": "alerts: 1 HOST"}
+    gold = [{**item, "text": texts[item["uid"]]} for item in GOLD]
+    predictions = [
+        {"uid": item["uid"], "raw_output": '{"triage": "TruePositive"}'}
+        for item in GOLD
+    ]
+    result = evaluate_unseen(gold, predictions, [{"text": "alerts: 1 host"}])
+    assert result["incidents"] == 2
+    assert result["missing_predictions"] == 0
+    assert result["accuracy"] == 0.5
