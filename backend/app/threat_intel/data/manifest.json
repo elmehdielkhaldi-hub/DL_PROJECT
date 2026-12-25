@@ -1,0 +1,12 @@
+{
+ "documents": {
+  "attack.json": {
+   "source": "mitre_attack",
+   "sha256": "9f1082a5a921bf4076448359b15a37460cb8f9da95608d90a433816dae57f03d"
+  },
+  "kev.json": {
+   "source": "cisa_kev",
+   "sha256": "ae37ec4639033848dd6370a22084f44f8a60287b7bcdb24439cbc9962b086ba2"
+  }
+ }
+}

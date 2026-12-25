@@ -43,6 +43,13 @@
       "Invalid": 0
     }
   },
+  "hallucination": {
+    "answers_with_checkable_facts": 151,
+    "answers_with_unsupported_facts": 0,
+    "rate_all_answers": 0.0,
+    "rate_checkable_answers": 0.0,
+    "unsupported_facts": {}
+  },
   "latency_s": {
     "mean": 1.406185217103999,
     "median": 1.394050087499977
@@ -51,5 +58,6 @@
     "mean": 0.1496282974560023,
     "median": 0.14444960150001407
   },
-  "tokens_per_s": 22.75660390307839
+  "tokens_per_s": 22.75660390307839,
+  "vram_peak_gib": 7.32
 }

@@ -1,23 +1,35 @@
 # Suivi Dev_HA (Amine et Ayoub)
 
-État au **22 décembre 2026**. À lire par les quatre membres. Ce fichier explique ce qui est fait côté HA, comment le reproduire, ce qui reste et ce qu'il faut décider ensemble.
+État au **25 décembre 2026**. À lire par les quatre membres. Ce fichier explique ce qui est fait côté HA, comment le reproduire, ce qui reste et ce qu'il faut décider ensemble.
 
 Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`Dev_HA`). `AGENTS.md` et l'ancienne répartition indiquent d'autres binômes et sont à mettre à jour.
+
+**Rapport final :** le brouillon est dans [rapport-final.md](rapport-final.md). Chacun remplit ses parties « À COMPLÉTER » avec des résultats mesurés.
 
 ## 1. En bref
 
 | Élément | État |
 |---|---|
 | Dataset commun `guide_v1` | Fait, dans `Dev_HA` et sur Hugging Face |
-| Script d'évaluation commun | Fait en partie (mémoire et hallucination manquantes) |
+| Script d'évaluation commun (A2) | Fait, hallucination et mémoire GPU comprises |
 | Références simples | Faites |
 | Benchmark Phi | Fait, dans `Dev_HA` |
 | Schéma du graphe | Fait, dans `Dev_HA` |
 | Import Neo4j | Fait, dans `Dev_HA` |
-| Permissions et intégrité du RAG | Fait, dans `Dev_HA`, pas encore branché |
-| Benchmark Qwen | Aucun résultat reçu côté HA |
+| Permissions et intégrité du RAG | Fait, dans `Dev_HA`. Intégrité utilisée par l'agent Threat Intelligence, permissions pas encore branchées |
+| Agent Threat Intelligence (A5) | Fait, en pull request vers `Dev_HA` |
+| KV cache, batching, prefix caching (A7) | Fait avec Phi, à relancer sur le modèle final |
+| Journal d'audit et tests d'attaque (A8) | Fait hors workflow : 21 attaques bloquées sur 25. À refaire avec le modèle final |
+| Benchmark Qwen de base sur `val` | Fait côté HA : macro F1 0,309, contre 0,207 pour Phi ([rapport](report/05-qwen-benchmark.md)) |
+| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16 |
 
 La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
+
+L'[agent Threat Intelligence A5](report/08-threat-intelligence.md) ajoute les groupes, les logiciels malveillants et les failles exploitées liés à une alerte, à partir de copies locales vérifiées. Guide : [threat-intelligence-agent.md](threat-intelligence-agent.md).
+
+Les [mesures de vitesse A7](report/09-serving.md) montrent un temps divisé par 3,8 avec le KV cache pour 32 tokens. **Le benchmark de qualité doit rester à un incident à la fois** : le batching change certaines réponses.
+
+Les [tests de sécurité A8](report/10-tests-securite.md) ajoutent `AuditedGate` (journal) et `check_assessment` (contrôle de la réponse). **L'agent Response doit utiliser `AuditedGate`**, et tout agent qui affiche une analyse du modèle doit passer par `check_assessment`. Ce contrôle exige du JSON strict.
 
 ## 2. Dataset commun
 
@@ -61,7 +73,7 @@ Une ligne par incident. Seuls `uid` et `raw_output` sont obligatoires :
 {"uid": "1-2", "raw_output": "{\"triage\": \"TruePositive\"}", "latency_s": 1.2, "ttft_s": 0.1, "new_tokens": 9}
 ```
 
-Le script calcule accuracy, précision, rappel, F1 macro et par classe, matrice de confusion, JSON valide, latence, TTFT et tokens/s. Il **ne calcule pas encore** la mémoire GPU ni l'hallucination.
+Le script calcule accuracy, précision, rappel, F1 macro et par classe, matrice de confusion, JSON valide, latence, TTFT, tokens/s et hallucination (réponses qui citent une technique, une CVE, un nombre ou un nom absent de l'incident). La mémoire GPU se mesure dans le notebook et se transmet avec `--vram-peak-gib`.
 
 Références sans modèle de langage, sur `val` :
 
@@ -82,8 +94,9 @@ Références sans modèle de langage, sur `val` :
 | Latence moyenne / premier token | 1,41 s / 0,15 s |
 | Débit | 22,8 tokens/s |
 | Mémoire GPU maximale | 7,32 Gio |
+| Hallucination | 0 sur 151 réponses vérifiables |
 
-Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. **Il fait moins bien que les deux références simples.** Cela ne dit rien sur Qwen, qui doit être mesuré avec le même protocole.
+Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. **Il fait moins bien que les deux références simples.** Qwen, mesuré avec le même protocole, fait mieux : [comparaison](report/05-qwen-benchmark.md).
 
 Limites : une seule exécution, un seul prompt, versions des bibliothèques non relevées.
 
@@ -134,18 +147,16 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 
 | Tâche | Qui | Date prévue |
 |---|---|---|
-| Mémoire et hallucination dans le script d'évaluation | Amine | avant le benchmark final |
-| Agent Threat Intelligence | Amine | 24-25 déc. |
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
-| KV cache, batching, serving | Amine | 26-27 déc. |
-| Audit et tests d'attaque | Amine | 28 déc. |
+| Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
+| Tester la résistance du modèle final aux injections | Amine | dès réception du modèle |
 | Agent Investigation et intégration des agents avec MA | Ayoub | 24-26 déc. |
 | Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
 
 ## 8. Ce que HA attend de MA
 
-1. Les résultats Qwen sur `val` : voir `docs/protocole-comparaison-modeles.md`.
-2. Le choix commun Qwen ou Phi, puis le modèle fine-tuné.
+1. La fusion de la PR #16 et ses résultats détaillés dans `experiments/results/`.
+2. L'adaptateur Qwen fine-tuné sur Hugging Face, avec sa révision.
 3. Le Vector RAG, pour la comparaison des quatre modes et l'Hybrid RAG.
 
 ## 9. Décisions à prendre à quatre

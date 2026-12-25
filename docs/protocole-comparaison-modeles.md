@@ -1,5 +1,7 @@
 # Comparer Qwen et Phi : protocole et consignes
 
+> **Fait le 25 décembre 2026 par HA.** Qwen de base est mesuré sur `val` : [résultats et comparaison](report/05-qwen-benchmark.md). Ce document reste la référence pour mesurer un autre modèle.
+
 Pour Mehdi, Hammam et leur assistant IA. Phi est déjà mesuré : Qwen doit l'être **dans les mêmes conditions**.
 
 ## Consigne à copier dans votre assistant IA
@@ -33,7 +35,7 @@ mesure non faite est notée « non mesurée ».
 | Latence moyenne / premier token | 1,41 s / 0,15 s | |
 | Tokens/s | 22,8 | |
 | Mémoire GPU maximale | 7,32 Gio | |
-| Hallucination | non mesurée | |
+| Hallucination (fait absent de l'incident) | 0 sur 151 réponses vérifiables | |
 
 ## Étapes
 
@@ -55,10 +57,13 @@ mesure non faite est notée « non mesurée ».
 python models/benchmark/evaluate.py \
   --gold datasets/processed/guide_v1/val.jsonl \
   --pred outputs/qwen/qwen_val.jsonl \
-  --out experiments/results/qwen_val.json
+  --out experiments/results/qwen_val.json \
+  --vram-peak-gib VALEUR
 ```
 
-7. Déposer les réponses brutes sur Hugging Face, pour le calcul de l'hallucination (droit d'écriture requis) :
+   Remplacer `VALEUR` par la valeur `vram_peak_gb` affichée par le notebook. Le script calcule aussi l'hallucination. Ses autres scores n'ont pas changé depuis la première version.
+
+7. Déposer les réponses brutes sur Hugging Face, pour vérifier les scores et comparer les modèles incident par incident (droit d'écriture requis) :
 
 ```bash
 hf upload project1deeplearning/cybersoc-guide-triage outputs/qwen/qwen_val.jsonl predictions/qwen_val.jsonl --repo-type dataset
@@ -87,8 +92,36 @@ Format d'une prédiction, une ligne par incident (`uid` et `raw_output` obligato
 - Critère principal : le macro F1. Regarder ensuite la mémoire et la latence.
 - Avec 500 incidents, l'incertitude sur une accuracy est de l'ordre de quatre points. C'est un ordre de grandeur, pas un seuil de décision.
 - Les deux modèles répondent aux mêmes incidents. Pour juger leur écart d'accuracy, comparer par `uid` : les incidents que seul Phi classe bien, et ceux que seul Qwen classe bien (test exact de McNemar sur ces deux nombres).
-- Réponses brutes de Phi pour cette comparaison : `predictions/phi_val.jsonl` sur Hugging Face.
+- `compare.py` fait ce calcul. Il donne aussi le résultat avec un seul vote par résumé distinct, car beaucoup de résumés se répètent.
 - Écrire le choix et sa raison dans le README.
+
+## Prédictions de référence
+
+Les réponses brutes, avec leur `uid`, sont dans le dépôt privé `project1deeplearning/cybersoc-guide-triage` sur Hugging Face, révision `2fc20796991d6fb9e69dd3c4db76db03d763cd47`. Elles ne vont pas dans Git.
+
+| Fichier | Contenu | SHA-256 |
+|---|---|---|
+| `predictions/phi_val.jsonl` | Phi | `fef1ae9eeb089c6809085aa1e3120d2d00064e985d995e4c9bb5d09fc8cde3fb` |
+| `predictions/qwen_val.jsonl` | Qwen, pénalité 1,0 | `72724c226b7b55a524ec5e51f642bb2a20cfe000340718a9e8b89968eb599288` |
+| `predictions/qwen_val_default_penalty.jsonl` | Qwen, pénalité 1,05 | `59b1d12b80f5d5c7a35b8e5d0bdcf352fce12b704e15e08b0ddfabaee305f980` |
+
+Télécharger, vérifier les empreintes, puis refaire les deux comparaisons :
+
+```bash
+hf download project1deeplearning/cybersoc-guide-triage --repo-type dataset \
+  --revision 2fc20796991d6fb9e69dd3c4db76db03d763cd47 --include "predictions/*.jsonl" --local-dir outputs/hf
+sha256sum outputs/hf/predictions/*.jsonl
+
+P=outputs/hf/predictions
+GOLD=datasets/processed/guide_v1/val.jsonl
+# 64 succès propres à Phi, 151 propres à Qwen
+python models/benchmark/compare.py --gold $GOLD --a $P/phi_val.jsonl --b $P/qwen_val.jsonl --names phi qwen
+# Les deux réglages de Qwen : même matrice de confusion
+python models/benchmark/evaluate.py --gold $GOLD --pred $P/qwen_val.jsonl
+python models/benchmark/evaluate.py --gold $GOLD --pred $P/qwen_val_default_penalty.jsonl
+```
+
+Les fichiers ont des fins de ligne LF. Un téléchargement depuis Kaggle sous Windows peut les convertir en CRLF, ce qui change l'empreinte mais pas les scores.
 
 ## Pull request
 
