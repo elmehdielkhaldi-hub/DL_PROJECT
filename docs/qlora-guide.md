@@ -78,10 +78,13 @@ Importer le [notebook de benchmark](../notebooks/benchmark_qwen_base_vs_qlora.ip
 | Rappel FalsePositive sur les 194 résumés inédits | 61,54 % | 15,38 % |
 | Débit de génération, incidents/s | 4,61 | 2,92 |
 
-Le F1 macro gagne 33,60 points sur le test complet et 17,15 points sur le sous-ensemble inédit. Sur ce sous-ensemble, QLoRA retrouve 6 des 39 incidents FalsePositive, contre 24 pour Qwen de base. Les métriques ont été recalculées à partir des 500 prédictions, et les empreintes des trois fichiers de l’adaptateur ont été vérifiées. Les exports détaillés sont conservés localement dans `outputs/benchmark_qwen/`, qui est ignoré par Git.
+Le F1 macro gagne 33,60 points sur le test complet et 17,15 points sur le sous-ensemble inédit. Sur ce sous-ensemble, QLoRA retrouve 6 des 39 incidents FalsePositive, contre 24 pour Qwen de base. Les métriques ont été recalculées à partir des 500 prédictions, et les empreintes des trois fichiers de l’adaptateur ont été vérifiées. Le [rapport agrégé](../experiments/results/qwen_qlora_test.json) est versionné. Les exports détaillés sont conservés localement dans `outputs/benchmark_qwen/`, qui est ignoré par Git.
+
+### Comparaison des modèles sur la validation
+
+La comparaison de Qwen de base et Phi sur les 500 incidents de validation GUIDE a été réalisée par le binôme HA et intégrée à `Dev_HA`. Qwen obtient un F1 macro de 0,309 et Phi de 0,207. Le jeu de test sert à l’évaluation finale Base/QLoRA. [Benchmark Qwen/Phi sur `val`](https://github.com/elmehdielkhaldi-hub/DL_PROJECT/pull/17)
 
 ### Étapes restantes
 
-- Évaluer Phi sur les mêmes incidents de test avec le même prompt et des paramètres d’inférence comparables. Le résultat Phi versionné dans `experiments/results/phi_val.json` porte sur la validation.
 - Valider en équipe le compromis entre qualité de triage par classe et débit, puis publier l’adaptateur et sa configuration dans un dépôt Hugging Face privé avec une révision explicite.
 - Intégrer le modèle retenu à l’interface commune d’inférence du backend.
