@@ -14,7 +14,7 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 | Le graphe retrouve-t-il les bonnes preuves ? | Recall@5 moyen de 93,3 % et MRR de 0,90, sur 15 questions ciblées |
 | Quelle optimisation accélère le plus un incident ? | Le KV cache : temps divisé par 3,8 pour 32 tokens |
 | Les contrôles arrêtent-ils un modèle trompé ? | 21 attaques synthétiques sur 25 bloquées, 1 retenue pour un humain, 3 passées |
-| Qwen fait-il mieux que Phi ? | Oui, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
+| Qwen fait-il mieux que Phi ? | Oui pour le triage, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
 | Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 résumés inédits : de 0,255 à 0,427 |
 | Quel mode de RAG est le meilleur ? | **À COMPLÉTER (MA et HA)** |
 
@@ -99,7 +99,7 @@ Deux comparaisons sont valables : **Phi, Qwen de base et les règles simples sur
 
 ![Matrices de confusion de Phi et de Qwen](images/05-phi-qwen-val.png)
 
-**Qwen est retenu.** Sur les mêmes incidents, il est le seul à bien répondre 151 fois, contre 64 pour Phi (test exact de McNemar, p ≈ 3 × 10⁻⁹). Il est aussi plus rapide, surtout parce qu'il s'arrête après le JSON.
+**Qwen est retenu comme modèle de base pour poursuivre les essais de triage.** Ses capacités d'investigation restent à évaluer séparément. Sur les mêmes incidents, il est le seul à bien répondre 151 fois, contre 64 pour Phi. Comme beaucoup de résumés se répètent, nous avons aussi compté chaque résumé distinct une seule fois : Qwen fait mieux sur 97, Phi sur 43 (test du signe exact, p ≈ 6 × 10⁻⁶). Il est aussi plus rapide, surtout parce qu'il s'arrête après le JSON.
 
 Les deux modèles restent sous la règle du détecteur. Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. Qwen ne retrouve aucun des 150 `FalsePositive`.
 

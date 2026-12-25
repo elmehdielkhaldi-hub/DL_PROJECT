@@ -38,3 +38,23 @@ def test_compare_counts_each_kind_of_agreement() -> None:
 def test_compare_rejects_a_missing_answer() -> None:
     with pytest.raises(ValueError, match="one answer per incident"):
         compare(GOLD, answers("a"), answers("a")[:3], ("x", "y"))
+
+
+def test_compare_rejects_a_duplicate_incident() -> None:
+    gold = [*GOLD, {"uid": "a", "label": "FalsePositive"}]
+    with pytest.raises(ValueError, match="same uid"):
+        compare(gold, answers("a"), answers("a"), ("x", "y"))
+
+
+def test_repeated_summary_counts_once() -> None:
+    texts = {"a": "same", "b": "same", "c": "same", "d": "other"}
+    gold = [{**item, "text": texts[item["uid"]]} for item in GOLD]
+    result = compare(gold, answers("d"), answers("abc"), ("x", "y"))
+    assert (result["only_x_right"], result["only_y_right"]) == (1, 3)
+    assert result["by_summary"] == {
+        "distinct_summaries": 2,
+        "x_better": 1,
+        "y_better": 1,
+        "ties": 0,
+        "sign_test_exact_p": 1.0,
+    }

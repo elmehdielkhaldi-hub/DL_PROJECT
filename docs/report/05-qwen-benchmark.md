@@ -39,7 +39,17 @@ Le contrôle automatique des faits ne s'applique pas à Qwen : ses réponses con
 | Bien classés par Qwen seulement | 151 |
 | Mal classés par les deux | 218 |
 
-Le test exact de McNemar donne p ≈ 3 × 10⁻⁹. L'écart d'accuracy de 17,4 points n'est donc pas expliqué par le hasard de l'échantillon.
+L'écart d'accuracy est de 17,4 points. Le test exact de McNemar donne p ≈ 3 × 10⁻⁹, **une valeur à lire avec prudence** : ce test suppose des observations indépendantes. Or les 500 incidents n'ont que 292 résumés distincts, un même résumé revient jusqu'à 60 fois, et chaque modèle donne toujours la même réponse à un même résumé.
+
+Nous avons donc refait la comparaison avec **un seul vote par résumé distinct** :
+
+| Résumés distincts | Nombre |
+|---|---:|
+| Phi a plus de bonnes réponses | 43 |
+| Qwen a plus de bonnes réponses | 97 |
+| Égalité | 152 |
+
+Le test du signe exact donne p ≈ 6 × 10⁻⁶. L'avantage de Qwen se maintient donc sur `val`. La taille de l'écart dépend en revanche de la fréquence des résumés répétés, et rien ne garantit la même différence sur d'autres données.
 
 ## Analyse
 
@@ -47,17 +57,17 @@ Le test exact de McNemar donne p ≈ 3 × 10⁻⁹. L'écart d'accuracy de 17,4 
 - Phi retrouve plus de `TruePositive` (97 sur 107, contre 42 pour Qwen), mais parce qu'il donne cette réponse presque partout.
 - Qwen est environ 3 fois plus rapide par incident, surtout parce qu'il s'arrête après le JSON : 9 ou 10 tokens, contre 32 pour Phi. Son débit en tokens/s est un peu plus faible.
 
-**Choix du modèle :** Qwen. Il a le meilleur macro F1 sur `val`, respecte le format demandé et utilise moins de mémoire. Le fine-tuning reste nécessaire.
+**Portée du choix :** Qwen est retenu comme **modèle de base pour poursuivre les essais de triage**. Il a le meilleur macro F1 sur `val`, respecte le format demandé et utilise moins de mémoire. Il n'est pas utilisable tel quel, puisqu'il ne retrouve aucun `FalsePositive`. Ses capacités d'investigation, pour l'agent Y6, ne sont pas mesurées ici et restent à évaluer séparément.
 
 ## Limites
 
 - Une seule exécution par réglage et un seul prompt.
-- Certains incidents ont le même résumé. Les 500 réponses ne sont donc pas toutes indépendantes, ce que le test de McNemar suppose.
+- Les résumés répétés limitent l'indépendance des observations. Le test par résumé distinct réduit ce problème, sans le supprimer si des résumés différents se ressemblent.
 - Qwen2.5-3B est distribué sous licence `qwen-research`, à respecter avant toute publication du modèle.
 
 ## Reproduire
 
-Notebook : `models/benchmark/qwen/qwen_benchmark.ipynb`, avec un GPU T4, Internet et le secret `HF_TOKEN` (lecture). Placer `qwen_val.jsonl` dans `outputs/qwen/`, puis :
+Notebook : `models/benchmark/qwen/qwen_benchmark.ipynb`, avec un GPU T4, Internet et le secret `HF_TOKEN` (lecture). Les réponses brutes déjà mesurées sont sur Hugging Face : [emplacement et empreintes](../protocole-comparaison-modeles.md#prédictions-de-référence). Placer `qwen_val.jsonl` dans `outputs/qwen/`, puis :
 
 ```bash
 python models/benchmark/evaluate.py --gold datasets/processed/guide_v1/val.jsonl \

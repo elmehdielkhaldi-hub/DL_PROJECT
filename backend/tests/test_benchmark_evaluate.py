@@ -134,3 +134,8 @@ def test_last_word_without_punctuation(
     answer: str, facts: int, unsupported: list[str]
 ) -> None:
     assert check_facts(answer, CVE_SOURCE) == (facts, unsupported)
+
+
+def test_duplicate_incidents_are_rejected() -> None:
+    with pytest.raises(ValueError, match="same uid"):
+        evaluate([*GOLD, GOLD[0]], [])
