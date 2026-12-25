@@ -1,8 +1,10 @@
 # Suivi Dev_HA (Amine et Ayoub)
 
-État au **23 décembre 2026**. À lire par les quatre membres. Ce fichier explique ce qui est fait côté HA, comment le reproduire, ce qui reste et ce qu'il faut décider ensemble.
+État au **24 décembre 2026**. À lire par les quatre membres. Ce fichier explique ce qui est fait côté HA, comment le reproduire, ce qui reste et ce qu'il faut décider ensemble.
 
 Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`Dev_HA`). `AGENTS.md` et l'ancienne répartition indiquent d'autres binômes et sont à mettre à jour.
+
+**Rapport final :** le brouillon est dans [rapport-final.md](rapport-final.md). Chacun remplit ses parties « À COMPLÉTER » avec des résultats mesurés.
 
 ## 1. En bref
 
