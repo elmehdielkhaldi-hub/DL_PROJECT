@@ -1,5 +1,7 @@
 # Comparer Qwen et Phi : protocole et consignes
 
+> **Fait le 25 décembre 2026 par HA.** Qwen de base est mesuré sur `val` : [résultats et comparaison](report/05-qwen-benchmark.md). Ce document reste la référence pour mesurer un autre modèle.
+
 Pour Mehdi, Hammam et leur assistant IA. Phi est déjà mesuré : Qwen doit l'être **dans les mêmes conditions**.
 
 ## Consigne à copier dans votre assistant IA
