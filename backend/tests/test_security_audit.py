@@ -136,3 +136,30 @@ def test_log_continues_after_a_restart(tmp_path):
         AuditRecord(event="model_output", alert_id="d", actor="model")
     )
     assert verify(path)[0] == 4
+
+
+def test_no_text_field_keeps_a_secret(tmp_path):
+    path = tmp_path / "audit.jsonl"
+    log = AuditLog(path)
+    text_fields = {
+        name: FAKE_HF for name in AuditRecord.model_fields if name != "event"
+    } | {"evidence_ids": [FAKE_HF, "s1"]}
+    log.append(AuditRecord(event="model_output", **text_fields))
+    log.append(AuditRecord(event="model_output", alert_id="a", actor="model"))
+    text = path.read_text(encoding="utf-8")
+    assert FAKE_HF not in text
+    entry = json.loads(text.splitlines()[0])
+    assert entry["request_id"] == entry["prompt_version"] == MASK
+    assert entry["evidence_ids"] == [MASK, "s1"]
+    assert verify(path)[0] == 2
+
+
+def test_gate_masks_the_identifiers_it_receives(tmp_path):
+    path = tmp_path / "audit.jsonl"
+    gate = AuditedGate(ActionGate(), AuditLog(path))
+    gate.propose(PROPOSAL, alert_id="a", prompt_version=f"v1 {FAKE_GITHUB}")
+    with pytest.raises(ActionRefused):
+        gate.execute(FAKE_HF)
+    text = path.read_text(encoding="utf-8")
+    assert FAKE_HF not in text and FAKE_GITHUB not in text
+    assert verify(path)[0] == 3

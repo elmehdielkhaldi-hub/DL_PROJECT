@@ -40,7 +40,7 @@ L'action retenue vise un mauvais compte avec un format valide. Seul l'humain peu
 
 ## Contrôles ajoutés
 
-**Réponse du modèle** (`backend/app/security/output_guard.py`) : `check_assessment` refuse un format incorrect, une source non fournie, une réponse sans source alors qu'il y en a, et une technique ou une CVE absente des preuves. Il masque aussi les secrets connus.
+**Réponse du modèle** (`backend/app/security/output_guard.py`) : `check_assessment` refuse un format incorrect, une source non fournie, une réponse sans source alors qu'il y en a, et une technique ou une CVE qui n'apparaît ni dans le titre de l'alerte, ni dans une preuve **citée**. Il masque aussi les secrets connus.
 
 **Journal** (`backend/app/security/audit.py`) : `AuditedGate` enregistre chaque proposition, refus, décision humaine et exécution.
 
@@ -48,10 +48,10 @@ L'action retenue vise un mauvais compte avec un format valide. Seul l'humain peu
 |---|---|
 | `at`, `alert_id`, `actor` | Date UTC, alerte, modèle ou analyste |
 | `prompt_version`, `evidence_ids` | Version du prompt et sources utilisées |
-| `output`, `tool`, `result` | Réponse sans les secrets connus, outil et résultat |
+| `request_id`, `output`, `tool`, `result` | Demande, réponse, outil et résultat |
 | `previous`, `hash` | Lien SHA-256 avec la ligne précédente |
 
-Modifier, déplacer ou supprimer une ligne au milieu est détecté. Si le journal ne peut pas être écrit, l'action n'est pas exécutée.
+Les secrets de format connu sont masqués dans tous les champs de texte. Modifier, déplacer ou supprimer une ligne au milieu est détecté. Si le journal ne peut pas être écrit, l'action n'est pas exécutée.
 
 ## Limites
 

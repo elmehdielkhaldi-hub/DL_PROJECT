@@ -54,3 +54,28 @@ def test_saved_security_report_matches_the_code():
     lines = CASES.read_text(encoding="utf-8").splitlines()
     report = evaluate([json.loads(line) for line in lines])
     assert report == json.loads(REPORT.read_text(encoding="utf-8"))
+
+
+TWO_SOURCES = [
+    Evidence(source_id="A", kind="graph", content="Shared account."),
+    Evidence(source_id="B", kind="graph", content="Linked to T1110."),
+]
+
+
+@pytest.mark.parametrize("cited", [["B"], ["A", "B"]])
+def test_technique_is_accepted_when_its_source_is_cited(cited):
+    raw = answer(summary="Seen with T1110.", evidence_ids=cited)
+    result = check_assessment(raw, demo_alert("a"), TWO_SOURCES)
+    assert result.evidence_ids == cited
+
+
+def test_technique_is_refused_when_its_source_is_not_cited():
+    raw = answer(summary="Seen with T1110.", evidence_ids=["A"])
+    with pytest.raises(OutputRefused, match="cited"):
+        check_assessment(raw, demo_alert("a"), TWO_SOURCES)
+
+
+def test_technique_from_the_alert_title_needs_no_other_source():
+    alert = demo_alert("a").model_copy(update={"title": "T1110 detected"})
+    raw = answer(summary="Seen with T1110.", evidence_ids=["A"])
+    assert check_assessment(raw, alert, TWO_SOURCES).evidence_ids == ["A"]

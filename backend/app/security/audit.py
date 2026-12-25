@@ -46,7 +46,7 @@ def redact(text: str) -> str:
 
 
 class AuditRecord(BaseModel):
-    """One event. `output` is redacted before it is written."""
+    """One event. Every text field is redacted before it is written."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -85,10 +85,12 @@ class AuditLog:
 
     def append(self, record: AuditRecord) -> None:
         data = record.model_dump(exclude_none=True)
-        for name in ("alert_id", "actor", "tool", "output", "result"):
-            if name in data:
-                data[name] = redact(data[name])[:_MAX_OUTPUT]
-        data["evidence_ids"] = [redact(item) for item in data["evidence_ids"]]
+        # Every text field is masked, so a field added later is covered too.
+        for name, value in data.items():
+            if isinstance(value, str):
+                data[name] = redact(value)[:_MAX_OUTPUT]
+            else:
+                data[name] = [redact(item) for item in value]
         with self._lock:
             entry = {
                 "at": datetime.now(UTC).isoformat(),
