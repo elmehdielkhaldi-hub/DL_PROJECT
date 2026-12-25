@@ -17,6 +17,7 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Permissions et intégrité du RAG | Fait, dans `Dev_HA`. Intégrité utilisée par l'agent Threat Intelligence, permissions pas encore branchées |
 | Agent Threat Intelligence (A5) | Fait, en pull request vers `Dev_HA` |
 | KV cache, batching, prefix caching (A7) | Fait avec Phi, à relancer sur le modèle final |
+| Journal d'audit et tests d'attaque (A8) | Fait hors workflow : 21 attaques bloquées sur 25. À refaire avec le modèle final |
 | Benchmark Qwen | Aucun résultat reçu côté HA |
 
 La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
@@ -24,6 +25,8 @@ La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluat
 L'[agent Threat Intelligence A5](report/08-threat-intelligence.md) ajoute les groupes, les logiciels malveillants et les failles exploitées liés à une alerte, à partir de copies locales vérifiées. Guide : [threat-intelligence-agent.md](threat-intelligence-agent.md).
 
 Les [mesures de vitesse A7](report/09-serving.md) montrent un temps divisé par 3,8 avec le KV cache pour 32 tokens. **Le benchmark de qualité doit rester à un incident à la fois** : le batching change certaines réponses.
+
+Les [tests de sécurité A8](report/10-tests-securite.md) ajoutent `AuditedGate` (journal) et `check_assessment` (contrôle de la réponse). **L'agent Response doit utiliser `AuditedGate`**, et tout agent qui affiche une analyse du modèle doit passer par `check_assessment`. Ce contrôle exige du JSON strict.
 
 ## 2. Dataset commun
 
@@ -143,7 +146,7 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 |---|---|---|
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
 | Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
-| Audit et tests d'attaque | Amine | 28 déc. |
+| Tester la résistance du modèle final aux injections | Amine | dès réception du modèle |
 | Agent Investigation et intégration des agents avec MA | Ayoub | 24-26 déc. |
 | Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
 

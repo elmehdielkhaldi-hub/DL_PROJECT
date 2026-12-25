@@ -14,6 +14,8 @@
 - Sources autorisées : `mitre_attack`, `nvd`, `cwe`, `cisa_kev`, `nist`, `internal`.
 - Un document modifié (SHA-256 différent), inconnu, absent ou hors du dossier est refusé.
 
+Le journal d'audit, le contrôle des réponses et les tests d'attaque sont dans le [rapport A8](10-tests-securite.md).
+
 ## Tests
 
 ```bash
