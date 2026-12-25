@@ -33,7 +33,7 @@ mesure non faite est notée « non mesurée ».
 | Latence moyenne / premier token | 1,41 s / 0,15 s | |
 | Tokens/s | 22,8 | |
 | Mémoire GPU maximale | 7,32 Gio | |
-| Hallucination | non mesurée | |
+| Hallucination (fait absent de l'incident) | 0 sur 151 réponses vérifiables | |
 
 ## Étapes
 
@@ -55,10 +55,13 @@ mesure non faite est notée « non mesurée ».
 python models/benchmark/evaluate.py \
   --gold datasets/processed/guide_v1/val.jsonl \
   --pred outputs/qwen/qwen_val.jsonl \
-  --out experiments/results/qwen_val.json
+  --out experiments/results/qwen_val.json \
+  --vram-peak-gib VALEUR
 ```
 
-7. Déposer les réponses brutes sur Hugging Face, pour le calcul de l'hallucination (droit d'écriture requis) :
+   Remplacer `VALEUR` par la valeur `vram_peak_gb` affichée par le notebook. Le script calcule aussi l'hallucination. Ses autres scores n'ont pas changé depuis la première version.
+
+7. Déposer les réponses brutes sur Hugging Face, pour vérifier les scores et comparer les modèles incident par incident (droit d'écriture requis) :
 
 ```bash
 hf upload project1deeplearning/cybersoc-guide-triage outputs/qwen/qwen_val.jsonl predictions/qwen_val.jsonl --repo-type dataset

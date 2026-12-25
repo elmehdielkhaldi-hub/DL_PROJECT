@@ -9,18 +9,21 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Élément | État |
 |---|---|
 | Dataset commun `guide_v1` | Fait, dans `Dev_HA` et sur Hugging Face |
-| Script d'évaluation commun | Fait en partie (mémoire et hallucination manquantes) |
+| Script d'évaluation commun (A2) | Fait, hallucination et mémoire GPU comprises |
 | Références simples | Faites |
 | Benchmark Phi | Fait, dans `Dev_HA` |
 | Schéma du graphe | Fait, dans `Dev_HA` |
 | Import Neo4j | Fait, dans `Dev_HA` |
 | Permissions et intégrité du RAG | Fait, dans `Dev_HA`. Intégrité utilisée par l'agent Threat Intelligence, permissions pas encore branchées |
 | Agent Threat Intelligence (A5) | Fait, en pull request vers `Dev_HA` |
+| KV cache, batching, prefix caching (A7) | Fait avec Phi, à relancer sur le modèle final |
 | Benchmark Qwen | Aucun résultat reçu côté HA |
 
 La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
 
 L'[agent Threat Intelligence A5](report/08-threat-intelligence.md) ajoute les groupes, les logiciels malveillants et les failles exploitées liés à une alerte, à partir de copies locales vérifiées. Guide : [threat-intelligence-agent.md](threat-intelligence-agent.md).
+
+Les [mesures de vitesse A7](report/09-serving.md) montrent un temps divisé par 3,8 avec le KV cache pour 32 tokens. **Le benchmark de qualité doit rester à un incident à la fois** : le batching change certaines réponses.
 
 ## 2. Dataset commun
 
@@ -64,7 +67,7 @@ Une ligne par incident. Seuls `uid` et `raw_output` sont obligatoires :
 {"uid": "1-2", "raw_output": "{\"triage\": \"TruePositive\"}", "latency_s": 1.2, "ttft_s": 0.1, "new_tokens": 9}
 ```
 
-Le script calcule accuracy, précision, rappel, F1 macro et par classe, matrice de confusion, JSON valide, latence, TTFT et tokens/s. Il **ne calcule pas encore** la mémoire GPU ni l'hallucination.
+Le script calcule accuracy, précision, rappel, F1 macro et par classe, matrice de confusion, JSON valide, latence, TTFT, tokens/s et hallucination (réponses qui citent une technique, une CVE, un nombre ou un nom absent de l'incident). La mémoire GPU se mesure dans le notebook et se transmet avec `--vram-peak-gib`.
 
 Références sans modèle de langage, sur `val` :
 
@@ -85,6 +88,7 @@ Références sans modèle de langage, sur `val` :
 | Latence moyenne / premier token | 1,41 s / 0,15 s |
 | Débit | 22,8 tokens/s |
 | Mémoire GPU maximale | 7,32 Gio |
+| Hallucination | 0 sur 151 réponses vérifiables |
 
 Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. **Il fait moins bien que les deux références simples.** Cela ne dit rien sur Qwen, qui doit être mesuré avec le même protocole.
 
@@ -137,9 +141,8 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 
 | Tâche | Qui | Date prévue |
 |---|---|---|
-| Mémoire et hallucination dans le script d'évaluation | Amine | avant le benchmark final |
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
-| KV cache, batching, serving | Amine | 26-27 déc. |
+| Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
 | Audit et tests d'attaque | Amine | 28 déc. |
 | Agent Investigation et intégration des agents avec MA | Ayoub | 24-26 déc. |
 | Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
