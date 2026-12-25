@@ -1,6 +1,6 @@
 # Suivi Dev_HA (Amine et Ayoub)
 
-État au **24 décembre 2026**. À lire par les quatre membres. Ce fichier explique ce qui est fait côté HA, comment le reproduire, ce qui reste et ce qu'il faut décider ensemble.
+État au **25 décembre 2026**. À lire par les quatre membres. Ce fichier explique ce qui est fait côté HA, comment le reproduire, ce qui reste et ce qu'il faut décider ensemble.
 
 Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`Dev_HA`). `AGENTS.md` et l'ancienne répartition indiquent d'autres binômes et sont à mettre à jour.
 
@@ -20,7 +20,8 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Agent Threat Intelligence (A5) | Fait, en pull request vers `Dev_HA` |
 | KV cache, batching, prefix caching (A7) | Fait avec Phi, à relancer sur le modèle final |
 | Journal d'audit et tests d'attaque (A8) | Fait hors workflow : 21 attaques bloquées sur 25. À refaire avec le modèle final |
-| Benchmark Qwen | Aucun résultat reçu côté HA |
+| Benchmark Qwen de base sur `val` | Fait côté HA : macro F1 0,309, contre 0,207 pour Phi ([rapport](report/05-qwen-benchmark.md)) |
+| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16 |
 
 La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
 
@@ -95,7 +96,7 @@ Références sans modèle de langage, sur `val` :
 | Mémoire GPU maximale | 7,32 Gio |
 | Hallucination | 0 sur 151 réponses vérifiables |
 
-Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. **Il fait moins bien que les deux références simples.** Cela ne dit rien sur Qwen, qui doit être mesuré avec le même protocole.
+Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. **Il fait moins bien que les deux références simples.** Qwen, mesuré avec le même protocole, fait mieux : [comparaison](report/05-qwen-benchmark.md).
 
 Limites : une seule exécution, un seul prompt, versions des bibliothèques non relevées.
 
@@ -154,8 +155,8 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 
 ## 8. Ce que HA attend de MA
 
-1. Les résultats Qwen sur `val` : voir `docs/protocole-comparaison-modeles.md`.
-2. Le choix commun Qwen ou Phi, puis le modèle fine-tuné.
+1. La fusion de la PR #16 et ses résultats détaillés dans `experiments/results/`.
+2. L'adaptateur Qwen fine-tuné sur Hugging Face, avec sa révision.
 3. Le Vector RAG, pour la comparaison des quatre modes et l'Hybrid RAG.
 
 ## 9. Décisions à prendre à quatre

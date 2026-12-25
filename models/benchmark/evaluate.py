@@ -126,6 +126,8 @@ def evaluate(
 ) -> dict:
     """Compare predictions with the labels. A missing answer counts as an error."""
     truth = {item["uid"]: item["label"] for item in gold}
+    if len(truth) != len(gold):
+        raise ValueError("Several incidents use the same uid.")
     by_uid = {item["uid"]: item for item in predictions}
     if len(by_uid) != len(predictions):
         raise ValueError("Several predictions use the same uid.")

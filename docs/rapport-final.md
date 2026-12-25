@@ -14,7 +14,7 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 | Le graphe retrouve-t-il les bonnes preuves ? | Recall@5 moyen de 93,3 % et MRR de 0,90, sur 15 questions ciblées |
 | Quelle optimisation accélère le plus un incident ? | Le KV cache : temps divisé par 3,8 pour 32 tokens |
 | Les contrôles arrêtent-ils un modèle trompé ? | 21 attaques synthétiques sur 25 bloquées, 1 retenue pour un humain, 3 passées |
-| Qwen fait-il mieux que Phi ? | **À COMPLÉTER** : les essais actuels n'utilisent pas le même protocole |
+| Qwen fait-il mieux que Phi ? | Oui pour le triage, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
 | Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 résumés inédits : de 0,255 à 0,427 |
 | Quel mode de RAG est le meilleur ? | **À COMPLÉTER (MA et HA)** |
 
@@ -76,11 +76,11 @@ Le protocole prévu compare Phi et Qwen sur `val`, puis garde `test` pour compar
 |---|---|---:|---|---|
 | Règles simples | `val` | sans objet | sans objet | Fait |
 | Phi-3.5-mini de base | `val` | 1 | FP16 | Fait |
-| Qwen2.5-3B de base, protocole commun | `val` | 1 | FP16 | **À COMPLÉTER** |
+| Qwen2.5-3B de base | `val` | 1 | FP16 | Fait |
 | Qwen2.5-3B de base | `test` | 8 | 4 bits (NF4) | Fait par MA |
 | Qwen2.5-3B fine-tuné (QLoRA) | `test` | 8 | 4 bits (NF4) | Fait par MA |
 
-Deux comparaisons sont donc valables : Phi avec les règles simples sur `val`, et Qwen de base avec Qwen fine-tuné sur `test`. **Phi et Qwen ne peuvent pas encore être comparés directement** : la partition, la taille de lot et la précision changent.
+Deux comparaisons sont valables : **Phi, Qwen de base et les règles simples sur `val`**, et **Qwen de base avec Qwen fine-tuné sur `test`**. Les scores d'une partition ne se comparent pas à ceux de l'autre.
 
 ### 4.2. Phi et Qwen sur `val`
 
@@ -88,22 +88,24 @@ Deux comparaisons sont donc valables : Phi avec les règles simples sur `val`, e
 
 | Mesure | Règle du détecteur | Phi-3.5-mini | Qwen2.5-3B |
 |---|---:|---:|---:|
-| Accuracy | 67,8 % | 26,2 % | **À COMPLÉTER** |
-| Macro F1 | 0,652 | 0,207 | **À COMPLÉTER** |
-| JSON strict | sans objet | 0 % | **À COMPLÉTER** |
-| Contrôle automatique des faits | sans objet | 0 réponse avec un fait absent de l'incident, sur 151 vérifiables | **À COMPLÉTER** |
-| Latence moyenne | sans objet | 1,41 s | **À COMPLÉTER** |
-| Premier token | sans objet | 0,15 s | **À COMPLÉTER** |
-| Débit | sans objet | 22,8 tokens/s | **À COMPLÉTER** |
-| Mémoire GPU maximale | sans objet | 7,32 Gio | **À COMPLÉTER** |
+| Accuracy | 67,8 % | 26,2 % | 43,6 % |
+| Macro F1 | 0,652 | 0,207 | 0,309 |
+| JSON strict | sans objet | 0 % | 100 % |
+| Contrôle automatique des faits | sans objet | 0 réponse avec un fait absent de l'incident, sur 151 vérifiables | Aucun fait à vérifier : JSON seul |
+| Latence moyenne | sans objet | 1,41 s | 0,48 s |
+| Premier token | sans objet | 0,15 s | 0,10 s |
+| Débit | sans objet | 22,8 tokens/s | 19,9 tokens/s |
+| Mémoire GPU maximale | sans objet | 7,32 Gio | 5,92 Gio |
 
-![Matrice de confusion de Phi](images/03-phi-val.png)
+![Matrices de confusion de Phi et de Qwen](images/05-phi-qwen-val.png)
 
-Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont.
+**Qwen est retenu comme modèle de base pour poursuivre les essais de triage.** Ses capacités d'investigation restent à évaluer séparément. Sur les mêmes incidents, il est le seul à bien répondre 151 fois, contre 64 pour Phi. Comme beaucoup de résumés se répètent, nous avons aussi compté chaque résumé distinct une seule fois : Qwen fait mieux sur 97, Phi sur 43 (test du signe exact, p ≈ 6 × 10⁻⁶). Il est aussi plus rapide, surtout parce qu'il s'arrête après le JSON.
+
+Les deux modèles restent sous la règle du détecteur. Phi répond `TruePositive` pour 436 incidents sur 500, alors que 107 le sont. Qwen ne retrouve aucun des 150 `FalsePositive`.
 
 Le contrôle automatique cherche les techniques, CVE, nombres et noms cités qui n'existent pas dans l'incident. **Ce n'est pas un taux d'hallucination général** : 349 réponses sur 500 ne contiennent aucun fait vérifiable, et une mauvaise conclusion tirée de faits exacts n'est pas détectée. Le résultat a été recalculé après la correction du contrôle dans la PR #13 et n'a pas changé.
 
-Détails : [benchmark Phi](report/03-phi-benchmark.md) et [protocole commun](protocole-comparaison-modeles.md).
+Détails : [benchmark Phi](report/03-phi-benchmark.md), [benchmark Qwen et comparaison](report/05-qwen-benchmark.md) et [protocole commun](protocole-comparaison-modeles.md).
 
 ### 4.3. Qwen de base et Qwen fine-tuné sur `test`
 
@@ -231,7 +233,7 @@ ruff check .
 - Les résumés GUIDE sont courts et anonymisés : le modèle apprend à classer, pas à enquêter.
 - Avec 500 incidents, l'incertitude sur l'accuracy est de l'ordre de 4 points.
 - Chaque mesure de modèle vient d'une seule exécution, avec un seul prompt.
-- Les essais de Phi et de Qwen n'utilisent pas encore la même partition, la même taille de lot ni la même précision (section 4.1).
+- Phi et Qwen de base sont comparés sur `val`, Qwen de base et fine-tuné sur `test`, avec des réglages différents (section 4.1).
 - Le contrôle automatique des faits ne mesure pas toutes les hallucinations.
 - Les questions du graphe et les attaques ont été écrites par l'équipe. Leurs scores ne prédisent pas le comportement en production.
 - Les actions de réponse sont simulées. L'analyste n'est pas encore authentifié.
@@ -240,7 +242,7 @@ ruff check .
 
 | Expérience demandée | État |
 |---|---|
-| Qwen ou Phi | Phi fait sur `val`. Qwen sur `val` **À COMPLÉTER** |
+| Qwen ou Phi | Fait sur `val` |
 | Base ou fine-tuné | Fait pour Qwen sur `test` |
 | Sans RAG, Vector, Graph ou Hybrid | Recherche Graph faite, reste **À COMPLÉTER** |
 | FP16, INT8 ou INT4 | **À COMPLÉTER** |
