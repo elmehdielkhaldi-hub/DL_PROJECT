@@ -8,7 +8,7 @@ Sur une alerte GUIDE, l’agent peut-il proposer une hypothèse prudente et retr
 
 Les [15 cas de référence](../../experiments/evaluation/investigation_v1.jsonl) proviennent de GUIDE v1, partition train. Ils couvrent cinq familles avec trois cas chacune. Ces cas déjà utilisés en Y4 servent à vérifier le système sur la base indexée. Ils ne permettent pas d’estimer sa qualité sur des incidents inédits.
 
-Le graphe LangGraph enchaîne Knowledge Graph, Threat Intelligence, chronologie et investigation. Il reçoit l’identifiant de l’alerte, ses dates et ses techniques. Le titre de démonstration est « Demo ». Le modèle reçoit l’identifiant, le titre, les faits, les liens et la chronologie. Les questions ciblées de Y4 et les corrigés restent hors du prompt. Les observations peuvent être postérieures à l’alerte principale. Il s’agit d’une analyse rétrospective.
+Le graphe LangGraph enchaîne Knowledge Graph, Threat Intelligence, chronologie et investigation. Il reçoit l’identifiant de l’alerte, ses dates et ses techniques. Pendant la série mesurée avec `investigation_v1`, le modèle recevait l’identifiant, le titre fixe « Demo », les faits, les liens et la chronologie. La version `investigation_v2` exclut le titre. Les questions ciblées de Y4 et les corrigés restent hors du prompt. Les observations peuvent être postérieures à l’alerte principale. Il s’agit d’une analyse rétrospective.
 
 Les sources ciblées regroupent 37 références de Y4 et six fiches de Threat Intelligence. Dans le contrôle Y6.5, les 15 intervalles principaux et les 17 corrélations remontées sur 21 concordent avec le CSV. Au total, 33 références sur 43 figurent dans les faits. Une preuve supplémentaire peut être pertinente pour une investigation ouverte.
 
@@ -66,6 +66,8 @@ Avant un usage opérationnel, conserver la validation humaine, vérifier les ter
 
 ## Reproduction
 
+Les résultats publiés correspondent au commit `718ea0e`. Les commandes ci-dessous sur la branche corrigée lancent une série distincte avec `investigation_v2`. La série initiale ne mesure pas l’effet du retrait du titre.
+
 Dans PowerShell à la racine du dépôt, avec Ollama lancé sur le port 11434, Neo4j alimenté et les catalogues disponibles localement, exécuter les commandes suivantes.
 
 ```powershell
@@ -75,6 +77,6 @@ ollama pull qwen2.5:3b-instruct-q4_K_M
 .venv\Scripts\python.exe backend/evaluate_investigation.py --summary
 ```
 
-Les données détaillées restent dans `.local/y66/<digest>/investigation_v1/`. Ne pas publier ce dossier. Le script reprend les cas manquants et les erreurs techniques, en conservant les refus. Pour une nouvelle mesure indépendante, archiver la série locale avant de relancer le script. L’option `--output chemin.json` écrit les indicateurs dans un fichier inédit.
+Les données détaillées restent dans `.local/y66/<digest>/<version_du_prompt>/`. Ne pas publier ce dossier. Le script reprend les cas manquants et les erreurs techniques, en conservant les refus. Pour une nouvelle mesure indépendante, archiver la série locale avant de relancer le script. L’option `--output chemin.json` écrit les indicateurs dans un fichier inédit.
 
 Voir le [guide de l’agent](../investigation-agent.md) et les [contrôles synthétiques séparés](../investigation-evaluation.md).

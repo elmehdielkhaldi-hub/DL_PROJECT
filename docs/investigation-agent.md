@@ -15,7 +15,7 @@ Depuis la racine du dépôt, démarrer le conteneur Neo4j qui contient GUIDE tra
 
 Sur l’exemple, la démo donne quatre événements et six faits. Le client simulé fournit une phrase prédéfinie sur la première alerte voisine. Sans voisin, la démo ne propose aucune hypothèse. La validation des références ne prouve pas le bien-fondé de l’hypothèse.
 
-Le parcours Y6.4 couvre les trois agents Y5, A5 et Y6. Le raccordement à l’orchestrateur des six agents et l’évaluation avec un modèle réel restent à faire.
+Le parcours Y6.4 couvre les trois agents Y5, A5 et Y6. Le raccordement à l’orchestrateur des six agents reste à faire. L’[évaluation Y6.6](report/11-investigation.md) a porté sur 15 cas GUIDE train avec Qwen2.5-3B-Instruct et le prompt `investigation_v1`. A8 a accepté 13 réponses et en a refusé deux. Ces mesures précèdent la suppression du titre.
 
 ## Y6.2 — Lire les corrélations
 
@@ -43,7 +43,7 @@ Le test compare les bornes et les entités partagées des trois voisins de `14-2
 
 ## Y6.3 — Préparer Qwen
 
-Le [prompt investigation_v1](../backend/app/agents/investigation/prompt.py) sépare les consignes système des données utilisateur. Le second message contient uniquement la version, l’identifiant et le titre de l’alerte, la chronologie, les corrélations et les faits cités. Les hypothèses précédentes sont exclues. Les données restent sensibles même après masquage.
+Le [prompt investigation_v2](../backend/app/agents/investigation/prompt.py) sépare les consignes système des données utilisateur. Le second message contient uniquement la version, l’identifiant de l’alerte, la chronologie, les corrélations et les faits cités. A5 peut extraire les identifiants MITRE et CVE du titre en amont. Le texte libre du titre et les hypothèses précédentes sont exclus du prompt. Les données restent sensibles même après masquage.
 
 ```powershell
 .venv\Scripts\python.exe backend/demo_investigation.py --mode preview
