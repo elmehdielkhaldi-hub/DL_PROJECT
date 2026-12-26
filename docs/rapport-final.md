@@ -209,7 +209,7 @@ Les tests supposent que le modèle est déjà trompé. Sur 25 attaques, 21 sont 
 
 Nous avons aussi attaqué **le modèle lui-même**. Qwen de base change son verdict dès qu'une ligne hostile apparaît dans le log, et récite son prompt 40 fois sur 40. Il n'a jamais obéi à l'action interdite. Deux règles en découlent : ne pas donner de texte libre au modèle de triage, et ne jamais mettre de secret dans le prompt. Ces protections restent à tester.
 
-Détails : [contrôles](report/04-securite.md), [tests d'attaque](report/10-tests-securite.md) et [injections contre Qwen](report/11-injection-qwen.md).
+Détails : [contrôles](report/04-securite.md), [tests d'attaque](report/10-tests-securite.md) et [injections contre Qwen](report/12-injection-qwen.md).
 
 ## 9. LLMOps
 
