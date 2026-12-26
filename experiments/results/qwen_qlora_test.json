@@ -1,0 +1,224 @@
+{
+  "dataset": "project1deeplearning/cybersoc-guide-triage",
+  "dataset_revision": "d8fa231cf1f0ac40230582742d737c03956efb91",
+  "split_sha256": {
+    "train.jsonl": "a0bb1e95ad65943d8b47e16a93b4d793397a7d756d5c5d581ab222fcffa2a742",
+    "val.jsonl": "6824f79865b427abaa99b4a44888614cd17a2898f84482c33221456a7a47ac0c",
+    "test.jsonl": "9ac343ca9865c56e3a3f8987486a8825338cdf4eca107d906b7f53ec2360186f"
+  },
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "prompt_sha256": "841d10fba6d0e74d1caaa933bf713909592387bd6cfa01eb4bf6143b19cb2eb9",
+  "adapter_archive_sha256": null,
+  "adapter_file_sha256": {
+    "adapter_config.json": "7784e210bf9629e4b4c1803cfdd506b43550e2277934145e403b2491561fc27e",
+    "adapter_model.safetensors": "3c99b214bd8cd82c3981f6c42efc235890ae4935b90cac5583670f9745e861fb",
+    "run.json": "e80fd6c4ab1d561814e1dbae491c096ff476472b27c1af87a01a1d55920f4a17"
+  },
+  "gpu": "Tesla T4",
+  "quantization": "NF4 FP16",
+  "batch_size": 8,
+  "max_new_tokens": 32,
+  "decoding": "greedy",
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.3",
+    "peft": "0.18.1",
+    "bitsandbytes": "0.49.0",
+    "accelerate": "1.12.0"
+  },
+  "results": {
+    "base": {
+      "all": {
+        "incidents": 500,
+        "macro_f1": 0.24655306340566052,
+        "accuracy": 0.264,
+        "valid_json_rate": 1.0,
+        "by_class": {
+          "BenignPositive": {
+            "support": 237,
+            "precision": 0.43,
+            "recall": 0.18143459915611815,
+            "f1": 0.255192878338279
+          },
+          "FalsePositive": {
+            "support": 149,
+            "precision": 0.25,
+            "recall": 0.47651006711409394,
+            "f1": 0.3279445727482679
+          },
+          "TruePositive": {
+            "support": 114,
+            "precision": 0.15517241379310345,
+            "recall": 0.15789473684210525,
+            "f1": 0.15652173913043477
+          }
+        },
+        "confusion": {
+          "BenignPositive": {
+            "BenignPositive": 43,
+            "FalsePositive": 149,
+            "TruePositive": 45,
+            "invalid": 0
+          },
+          "FalsePositive": {
+            "BenignPositive": 25,
+            "FalsePositive": 71,
+            "TruePositive": 53,
+            "invalid": 0
+          },
+          "TruePositive": {
+            "BenignPositive": 32,
+            "FalsePositive": 64,
+            "TruePositive": 18,
+            "invalid": 0
+          }
+        }
+      },
+      "unseen_summaries": {
+        "incidents": 194,
+        "macro_f1": 0.2551389651273793,
+        "accuracy": 0.26288659793814434,
+        "valid_json_rate": 1.0,
+        "by_class": {
+          "BenignPositive": {
+            "support": 116,
+            "precision": 0.4523809523809524,
+            "recall": 0.16379310344827586,
+            "f1": 0.24050632911392403
+          },
+          "FalsePositive": {
+            "support": 39,
+            "precision": 0.2033898305084746,
+            "recall": 0.6153846153846154,
+            "f1": 0.3057324840764331
+          },
+          "TruePositive": {
+            "support": 39,
+            "precision": 0.23529411764705882,
+            "recall": 0.20512820512820512,
+            "f1": 0.2191780821917808
+          }
+        },
+        "confusion": {
+          "BenignPositive": {
+            "BenignPositive": 19,
+            "FalsePositive": 77,
+            "TruePositive": 20,
+            "invalid": 0
+          },
+          "FalsePositive": {
+            "BenignPositive": 9,
+            "FalsePositive": 24,
+            "TruePositive": 6,
+            "invalid": 0
+          },
+          "TruePositive": {
+            "BenignPositive": 14,
+            "FalsePositive": 17,
+            "TruePositive": 8,
+            "invalid": 0
+          }
+        }
+      },
+      "generation_seconds": 108.37754867499996,
+      "incidents_per_second": 4.613501653367233
+    },
+    "qlora": {
+      "all": {
+        "incidents": 500,
+        "macro_f1": 0.5825533756193327,
+        "accuracy": 0.584,
+        "valid_json_rate": 1.0,
+        "by_class": {
+          "BenignPositive": {
+            "support": 237,
+            "precision": 0.6582914572864321,
+            "recall": 0.5527426160337553,
+            "f1": 0.6009174311926605
+          },
+          "FalsePositive": {
+            "support": 149,
+            "precision": 0.7008547008547008,
+            "recall": 0.5503355704697986,
+            "f1": 0.6165413533834586
+          },
+          "TruePositive": {
+            "support": 114,
+            "precision": 0.42934782608695654,
+            "recall": 0.6929824561403509,
+            "f1": 0.5302013422818791
+          }
+        },
+        "confusion": {
+          "BenignPositive": {
+            "BenignPositive": 131,
+            "FalsePositive": 26,
+            "TruePositive": 80,
+            "invalid": 0
+          },
+          "FalsePositive": {
+            "BenignPositive": 42,
+            "FalsePositive": 82,
+            "TruePositive": 25,
+            "invalid": 0
+          },
+          "TruePositive": {
+            "BenignPositive": 26,
+            "FalsePositive": 9,
+            "TruePositive": 79,
+            "invalid": 0
+          }
+        }
+      },
+      "unseen_summaries": {
+        "incidents": 194,
+        "macro_f1": 0.4266167688197391,
+        "accuracy": 0.5154639175257731,
+        "valid_json_rate": 1.0,
+        "by_class": {
+          "BenignPositive": {
+            "support": 116,
+            "precision": 0.6574074074074074,
+            "recall": 0.6120689655172413,
+            "f1": 0.6339285714285714
+          },
+          "FalsePositive": {
+            "support": 39,
+            "precision": 0.25,
+            "recall": 0.15384615384615385,
+            "f1": 0.1904761904761905
+          },
+          "TruePositive": {
+            "support": 39,
+            "precision": 0.3709677419354839,
+            "recall": 0.5897435897435898,
+            "f1": 0.45544554455445546
+          }
+        },
+        "confusion": {
+          "BenignPositive": {
+            "BenignPositive": 71,
+            "FalsePositive": 16,
+            "TruePositive": 29,
+            "invalid": 0
+          },
+          "FalsePositive": {
+            "BenignPositive": 23,
+            "FalsePositive": 6,
+            "TruePositive": 10,
+            "invalid": 0
+          },
+          "TruePositive": {
+            "BenignPositive": 14,
+            "FalsePositive": 2,
+            "TruePositive": 23,
+            "invalid": 0
+          }
+        }
+      },
+      "generation_seconds": 171.05209380399958,
+      "incidents_per_second": 2.923086113011432
+    }
+  }
+}
