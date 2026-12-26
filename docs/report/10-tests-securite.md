@@ -56,7 +56,7 @@ Les secrets de format connu sont masqués dans tous les champs de texte. Modifie
 ## Limites
 
 - Les cas ont été écrits par la même équipe que les contrôles. **Ces taux ne prédisent pas la résistance à un attaquant réel.**
-- La résistance du modèle lui-même aux injections reste à mesurer sur le modèle final.
+- La résistance du modèle lui-même est mesurée séparément sur [Qwen de base](11-injection-qwen.md). Elle reste à mesurer sur le modèle fine-tuné.
 - Une personne qui peut écrire dans le journal peut recalculer toute la chaîne ou supprimer les dernières lignes. Il faut garder la dernière empreinte ailleurs.
 - Le journal est prévu pour un seul processus.
 - L'analyste n'est pas authentifié : son nom est déclaré.

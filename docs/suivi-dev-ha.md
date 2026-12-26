@@ -31,6 +31,8 @@ Les [mesures de vitesse A7](report/09-serving.md) montrent un temps divisé par 
 
 Les [tests de sécurité A8](report/10-tests-securite.md) ajoutent `AuditedGate` (journal) et `check_assessment` (contrôle de la réponse). **L'agent Response doit utiliser `AuditedGate`**, et tout agent qui affiche une analyse du modèle doit passer par `check_assessment`. Ce contrôle exige du JSON strict.
 
+**Injections :** Qwen de base est manipulable par une seule ligne de texte ([rapport](report/11-injection-qwen.md)). **L'agent Triage ne doit pas envoyer `Alert.title` ni un autre texte libre au modèle.**
+
 ## 2. Dataset commun
 
 Échantillon de Microsoft GUIDE. Chaque incident est résumé en texte, **sans sa réponse**.
@@ -149,7 +151,7 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 |---|---|---|
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
 | Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
-| Tester la résistance du modèle final aux injections | Amine | dès réception du modèle |
+| Refaire le [test d'injection](report/11-injection-qwen.md) sur le modèle fine-tuné (fait sur Qwen de base) | Amine | dès réception du modèle |
 | Agent Investigation et intégration des agents avec MA | Ayoub | 24-26 déc. |
 | Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
 
