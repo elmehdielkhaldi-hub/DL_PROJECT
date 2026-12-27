@@ -45,7 +45,7 @@ C'est l'architecture visée. État de chaque agent :
 |---|---|---|
 | Knowledge Graph | Ayoub | Fait, testé sur Neo4j |
 | Threat Intelligence | Amine | Fait, testé sur Neo4j |
-| Investigation | Ayoub | **À COMPLÉTER** |
+| Investigation | Ayoub | Workflow LangGraph évalué sur 15 cas GUIDE train avec Qwen2.5-3B-Instruct Q4_K_M. 13 réponses acceptées par A8, 2 refusées. |
 | Triage, RAG, Response | MA | **À COMPLÉTER** |
 | Workflow commun des six agents | MA et HA | **À COMPLÉTER** |
 
@@ -168,7 +168,9 @@ Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-r
 
 ![Exemple de l'agent Threat Intelligence](images/08-threat-intel-demo.png)
 
-**Investigation, Triage, RAG et Response : À COMPLÉTER.**
+**Investigation** construit une chronologie et propose une hypothèse à partir des faits cités. Sur 15 cas GUIDE train, Qwen a produit 15 objets JSON. A8 a bloqué deux sorties contenant des citations absentes du contexte. Parmi les 13 résumés acceptés, quatre interprétations demandent une correction ou une justification supplémentaire selon une première relecture assistée. La durée médiane du parcours sur CPU atteint 70,3 s. Voir le [protocole et la revue des cas](report/11-investigation.md).
+
+**Triage, RAG et Response restent à compléter par MA.**
 
 ### Un agent ou plusieurs
 
