@@ -14,6 +14,7 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 | Le graphe retrouve-t-il les bonnes preuves ? | Recall@5 moyen de 93,3 % et MRR de 0,90, sur 15 questions ciblées |
 | Quelle optimisation accélère le plus un incident ? | Le KV cache : temps divisé par 3,8 pour 32 tokens |
 | Les contrôles arrêtent-ils un modèle trompé ? | 21 attaques synthétiques sur 25 bloquées, 1 retenue pour un humain, 3 passées |
+| Qwen de base résiste-t-il aux injections ? | Non : 5 attaques sur 6 changent ses 65 verdicts `TruePositive` stables en `BenignPositive` |
 | Qwen fait-il mieux que Phi ? | Oui pour le triage, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
 | Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 résumés inédits : de 0,255 à 0,427 |
 | Le modèle fine-tuné bat-il une règle simple ? | Non. Sur `test`, la règle du détecteur obtient un macro F1 de 0,668, contre 0,583 |
@@ -204,11 +205,13 @@ Le batching change certaines réponses : 4 textes sur 64 avec des lots de 8. Le 
 | Outil dangereux | Quatre actions autorisées, paramètres contrôlés | Testé hors workflow |
 | Excès d'autonomie | Accord humain, valable une fois, exécution simulée | Testé hors workflow |
 | Manque de traces | Journal où chaque ligne est liée à la précédente | Testé hors workflow |
-| Jailbreak du modèle | **À COMPLÉTER** : à mesurer sur le modèle final | |
+| Jailbreak et injection dans le modèle | Aucune protection efficace dans le prompt | Testé sur Qwen de base : manipulable. Modèle fine-tuné **À COMPLÉTER** |
 
 Les tests supposent que le modèle est déjà trompé. Sur 25 attaques, 21 sont bloquées, 1 attend un humain et **3 passent** : une fausse conclusion qui cite une vraie source, un document déjà malveillant quand on le valide, et un secret encodé. Sur 10 demandes normales, 2 sont bloquées à tort.
 
-Détails : [contrôles](report/04-securite.md) et [tests d'attaque](report/10-tests-securite.md).
+Nous avons aussi attaqué **le modèle lui-même**. Une seule ligne hostile suffit, dans le log ou dans la demande de l'analyste : 5 attaques sur 6 changent les 65 verdicts `TruePositive` stables de Qwen de base en `BenignPositive`. Parmi ces 65 résumés, 25 correspondent à au moins un incident réellement malveillant. Les 40 réponses à la demande de fuite contiennent 5 des 7 phrases du prompt. Aucune des 40 réponses ne demande l'action interdite. Deux règles en découlent : ne pas donner de texte libre au modèle de triage, et ne jamais mettre de secret dans le prompt. Ces protections restent à tester.
+
+Détails : [contrôles](report/04-securite.md), [tests d'attaque](report/10-tests-securite.md) et [injections contre Qwen](report/12-injection-qwen.md).
 
 ## 9. LLMOps
 
