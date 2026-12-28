@@ -37,7 +37,22 @@ Dans PowerShell, utiliser `$env:PYTHONPATH = 'backend'`. Les dépendances de cet
 
 ## Évaluation
 
-Lancer `python -m scripts.vector_rag evaluate --cases chemin/vers/cas-valides.json --top-k 5` avec un fichier annoté par l’équipe. Chaque entrée contient `id`, `query` et `relevant` (les identifiants des documents attendus, par exemple `mitre-t1078` ou `nist-p010`). Le script vérifie les identifiants contre le corpus et produit le Recall@k, le MRR@k et le détail par cas.
+Le premier jeu de questions est dans [vector-rag-cases-v1.json](../datasets/evaluation/vector-rag-cases-v1.json). Il couvre trois questions MITRE, quatre questions NIST et cinq questions CISA, avec des formulations exactes et sémantiques adaptées au travail d’un SOC. Il s’agit d’un jeu de départ à relire par l’équipe. Une question ne doit être conservée que si les documents indiqués dans `relevant` sont réellement les preuves attendues après lecture des sources originales.
+
+Lancer `python -m scripts.vector_rag evaluate --cases datasets/evaluation/vector-rag-cases-v1.json --top-k 5` avec Chroma démarré. Chaque entrée contient `id`, `query` et `relevant` (les identifiants des documents attendus, par exemple `mitre-t1078` ou `nist-p010`). Le script vérifie les identifiants contre le corpus et produit le Recall@k, le MRR@k et le détail par cas.
+
+Comparer les stratégies avec les mêmes questions et le même matériel :
+
+```bash
+for strategy in dense bm25 rrf rerank; do
+  python -m scripts.vector_rag evaluate \
+    --strategy "$strategy" \
+    --cases datasets/evaluation/vector-rag-cases-v1.json \
+    --top-k 5 --candidates 25 > ".local/evaluation-$strategy.json"
+done
+```
+
+Le protocole mesure séparément la qualité du retrieval et la qualité de la réponse générée. Pour la recherche, Recall@5 mesure les preuves attendues récupérées, MRR@5 favorise les preuves placées tôt et p95 mesure la latence. Pour une future évaluation avec Qwen, ajoutera également la fidélité au contexte, la pertinence de la réponse et la présence de citations. Les résultats doivent conserver la version du corpus, le modèle d’embedding, la stratégie, les paramètres et le matériel utilisé.
 
 Le contrôle d’intégration vérifie que les trois sources sont récupérables et que les citations PDF conservent leur page. La mesure comparative entre les quatre modes RAG attend un ensemble commun de questions et de preuves annotées.
 
@@ -84,3 +99,11 @@ done
 Conserver le même corpus, les mêmes questions et le même matériel. Inclure des identifiants exacts, des reformulations et des questions dont la preuve est dans un PDF. Annoter les documents pertinents avant de consulter les réponses. Le Recall@5 mesure la fraction de documents attendus présents dans les cinq passages, le MRR@5 tient compte du rang du premier passage pertinent. Le p95 en millisecondes mesure le temps de recherche de bout en bout après chargement des modèles, en incluant le reclassement lorsqu’il est activé. Documenter le CPU, le nombre de questions et les répétitions avec les résultats. La fidélité des réponses générées par le SLM relève d’une évaluation ultérieure.
 
 Les trois sources approuvées sont publiques et partagent le même périmètre de lecture. L’ajout de sources privées exigera un filtrage des droits dans les deux recherches avant fusion. Les résultats livrés ici sont des passages cités destinés au futur consommateur RAG.
+
+### Principes d’évaluation retenus
+
+Le jeu de test suit les recommandations de conception RAG de Microsoft. Les questions représentent le domaine, les références attendues sont annotées avant l’exécution et les résultats sont conservés avec les paramètres de l’expérience. [Guide Microsoft de conception et d’évaluation RAG](https://learn.microsoft.com/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide)
+
+BM25 reste le baseline lexical. BEIR montre qu’il constitue une référence robuste et que les reclasseurs peuvent améliorer la qualité au prix d’un coût de calcul supérieur. C’est la raison pour laquelle le projet compare d’abord BM25, la recherche dense et RRF, puis mesure séparément le reclassement. [BEIR](https://arxiv.org/abs/2104.08663)
+
+Pour la recherche, les annotations servent à calculer le rappel du contexte et le rang des preuves. Pour une future évaluation de la génération, il faudra ajouter la fidélité au contexte, la pertinence de la réponse et les citations vérifiables. Ces dimensions sont distinctes de la qualité du retriever. [Ragas — Context Recall](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/) · [Microsoft — évaluateurs RAG](https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators)

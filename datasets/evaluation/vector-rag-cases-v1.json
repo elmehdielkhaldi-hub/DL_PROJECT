@@ -1,0 +1,62 @@
+[
+  {
+    "id": "mitre-valid-accounts",
+    "query": "Which MITRE ATT&CK technique covers the use of valid accounts for unauthorized access?",
+    "relevant": ["mitre-t1078"]
+  },
+  {
+    "id": "mitre-recovery-inhibition",
+    "query": "Which ATT&CK technique describes deleting or disabling recovery options to prevent restoration?",
+    "relevant": ["mitre-t1490"]
+  },
+  {
+    "id": "mitre-credential-access",
+    "query": "What ATT&CK technique is associated with credential dumping?",
+    "relevant": ["mitre-t1003"]
+  },
+  {
+    "id": "nist-incident-definition",
+    "query": "How does NIST define a cybersecurity incident?",
+    "relevant": ["nist-p010"]
+  },
+  {
+    "id": "nist-response-functions",
+    "query": "Which CSF 2.0 Functions are involved in cybersecurity incident response?",
+    "relevant": ["nist-p009"]
+  },
+  {
+    "id": "nist-containment",
+    "query": "What is the purpose of containment during incident response?",
+    "relevant": ["nist-p040"]
+  },
+  {
+    "id": "nist-recovery-backups",
+    "query": "What should an organization verify before using backups and other restoration assets?",
+    "relevant": ["nist-p042"]
+  },
+  {
+    "id": "cisa-ransomware-guide",
+    "query": "What does the CISA StopRansomware guide recommend for ransomware preparedness?",
+    "relevant": ["cisa-p001"]
+  },
+  {
+    "id": "cisa-offline-backups",
+    "query": "What backup practice helps an organization recover from ransomware?",
+    "relevant": ["cisa-p004"]
+  },
+  {
+    "id": "cisa-phishing",
+    "query": "What guidance does the ransomware guide provide about phishing?",
+    "relevant": ["cisa-p009"]
+  },
+  {
+    "id": "cisa-preserve-evidence",
+    "query": "How should an organization preserve evidence during a ransomware incident?",
+    "relevant": ["cisa-p021"]
+  },
+  {
+    "id": "cisa-indicators",
+    "query": "Which incident response activities help identify indicators of compromise in a ransomware case?",
+    "relevant": ["cisa-p025"]
+  }
+]
