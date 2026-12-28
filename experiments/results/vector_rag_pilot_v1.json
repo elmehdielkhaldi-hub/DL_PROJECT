@@ -1,0 +1,22 @@
+{
+  "status": "pilot_pending_annotation_review",
+  "corpus_version": "soc-official-v1",
+  "evaluation_cases": "datasets/evaluation/vector-rag-cases-v1.json",
+  "cases": 12,
+  "top_k": 5,
+  "candidates": 25,
+  "embedding": "Qdrant/bge-small-en-v1.5-onnx-Q@aa8f8b060edb00e03bfdd08813a2949946c8ba55:retrieval-v1",
+  "reranker": "Xenova/ms-marco-MiniLM-L-6-v2@a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+  "runtime": {
+    "backend": "native Chroma 1.0.20",
+    "device": "CPU",
+    "threads": 2
+  },
+  "strategies": {
+    "dense": {"recall_at_5": 0.5833, "mrr_at_5": 0.5417, "p95_latency_ms": 56.05},
+    "bm25": {"recall_at_5": 0.5000, "mrr_at_5": 0.3889, "p95_latency_ms": 160.18},
+    "rrf": {"recall_at_5": 0.6667, "mrr_at_5": 0.4958, "p95_latency_ms": 77.02},
+    "rerank": {"recall_at_5": 0.6667, "mrr_at_5": 0.5833, "p95_latency_ms": 6661.07}
+  },
+  "interpretation": "RRF retrieved the largest fraction of annotated documents. Reranking tied its recall and produced the highest MRR, with substantially higher CPU latency. The case labels must be reviewed before selecting a production default."
+}

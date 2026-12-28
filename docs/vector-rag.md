@@ -58,6 +58,8 @@ Le contrôle d’intégration vérifie que les trois sources sont récupérables
 
 Le contrôle local avec ChromaDB 1.0.20 a indexé 785 documents en 3 231 passages. Une seconde exécution a réutilisé la collection complète. Pour les trois requêtes ciblées, le premier résultat était respectivement la fiche MITRE T1078, la page physique 11 du PDF NIST et la page physique 4 du PDF CISA. Ces requêtes valident le chemin de recherche et les citations.
 
+Le premier pilote sur les 12 questions est enregistré dans [vector_rag_pilot_v1.json](../experiments/results/vector_rag_pilot_v1.json). RRF a obtenu le meilleur Recall@5, à 0,6667. Le reclassement a obtenu le meilleur MRR@5, à 0,5833, avec une latence p95 de 6 661 ms sur deux threads CPU. Ces chiffres décrivent une exécution locale avec le jeu de questions actuel. Le statut reste `pilot_pending_annotation_review` jusqu’à la validation des documents pertinents par l’équipe.
+
 ## Recherche documentaire dense, lexicale et reclassement
 
 Ces variantes utilisent les mêmes passages et renvoient le contrat `RetrievalResult` en mode `vector`. Le Hybrid RAG du projet désigne la combinaison ultérieure de preuves documentaires avec les relations de Neo4j. Les quatre stratégies ci-dessous permettent au binôme MA de mesurer la contribution de chaque étape documentaire.
