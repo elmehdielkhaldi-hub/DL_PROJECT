@@ -177,6 +177,8 @@ Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-r
 
 **Response** prépare des recommandations sourcées et propose des actions selon des règles fixes, sans modèle. Il ne peut pas les approuver. Un blocage demande que le modèle et la règle du détecteur soient d'accord sur `TruePositive` : sur `val`, 38 incidents remplissent cette condition, dont 20 vrais. L'accord humain reste donc indispensable. Détails : [agent Response](report/14-agent-response.md).
 
+![Plan de réponse sur une alerte GUIDE, avec Neo4j. L'avis du modèle est simulé](images/14-response-demo.png)
+
 **L'agent RAG reste à compléter par MA.**
 
 ### Un agent ou plusieurs

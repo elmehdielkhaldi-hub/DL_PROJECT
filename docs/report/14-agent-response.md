@@ -18,6 +18,12 @@ Réalisé par HA (Amine), alors qu'il était prévu côté MA.
 - Les recommandations viennent des preuves reçues : failles CISA KEV, alertes liées et mesures MITRE ATT&CK. Chacune cite sa source, sauf la raison du triage et le rappel de vérifier les journaux.
 - Chaque proposition passe par `AuditedGate` : identifiants contrôlés, journal vérifiable, accord valable une seule fois.
 
+## Exemple avec Neo4j
+
+![Plan de réponse sur une alerte GUIDE, avec Neo4j](../images/14-response-demo.png)
+
+Cinq agents s'enchaînent sur l'alerte `507-58263:599600`, dans le script de démonstration : Triage, Knowledge Graph, Threat Intelligence, Investigation et Response. Le compte `507:702` et la machine `507:107` sont partagés avec deux autres alertes. **L'avis du modèle est simulé**, et l'alerte vient de `train` : cet exemple montre le parcours, pas la qualité du triage.
+
 ## Résultats sur `val`
 
 500 incidents, avec les réponses enregistrées de **Qwen de base**. Les liens entre alertes n'existent que pour `train` : nous comptons donc les incidents qui *autorisent* un blocage, pas les blocages eux-mêmes.
