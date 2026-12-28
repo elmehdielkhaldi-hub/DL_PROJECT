@@ -14,7 +14,9 @@ Réalisé par HA (Amine), alors qu'il était prévu côté MA.
 | Priorité `medium` ou `high` | `open_ticket` |
 | Modèle **et** règle du détecteur d'accord sur `TruePositive` | Ticket, plus `disable_account`, `isolate_host` ou `block_ip` |
 
-- Un blocage vise seulement un compte, une machine ou une IP **partagé avec une autre alerte**, et cite cette alerte. Un seul par type : celui qui relie le plus d'alertes.
+- Un blocage vise seulement un compte, une machine ou une IP **partagé avec une autre alerte**, et cite cette alerte. Un seul par type : celui qui relie le plus d'alertes, compté sur **toutes** les entités partagées, lues dans Neo4j. Sans cette lecture, aucun blocage n'est proposé.
+- Les deux avis sont relus : un statut `agreement` avec un avis absent ou différent ne permet aucun blocage. L'alerte ne peut pas se citer elle-même.
+- Le ticket désigne l'incident (`7-42`). Le journal garde l'alerte complète (`7-42:101`).
 - Les recommandations viennent des preuves reçues : failles CISA KEV, alertes liées et mesures MITRE ATT&CK. Chacune cite sa source, sauf la raison du triage et le rappel de vérifier les journaux.
 - Chaque proposition passe par `AuditedGate` : identifiants contrôlés, journal vérifiable, accord valable une seule fois.
 
@@ -26,16 +28,16 @@ Cinq agents s'enchaînent sur l'alerte `507-58263:599600`, dans le script de dé
 
 ## Résultats sur `val`
 
-500 incidents, avec les réponses enregistrées de **Qwen de base**. Les liens entre alertes n'existent que pour `train` : nous comptons donc les incidents qui *autorisent* un blocage, pas les blocages eux-mêmes.
+500 incidents, avec les réponses enregistrées de **Qwen de base**. Les liens entre alertes n'existent que pour `train` : nous comptons donc les incidents qui remplissent le critère de triage préalable au blocage. **Le nombre de blocages réellement proposés reste inconnu.**
 
 | Étape | Incidents | Vrais `TruePositive` |
 |---|---:|---:|
 | Ticket | 334 | 84 |
-| Blocage autorisé avec deux avis d'accord (règle choisie) | 38 | 20 (53 %) |
-| Blocage autorisé avec la classe proposée seule (règle écartée) | 131 | 58 (44 %) |
+| Critère de blocage : deux avis d'accord (règle choisie) | 38 | 20 (53 %) |
+| Critère de blocage : classe proposée seule (règle écartée) | 131 | 58 (44 %) |
 
-- Demander deux avis évite 55 blocages injustifiés (18 au lieu de 73), mais ne couvre que 20 des 107 vrais incidents. Les autres reçoivent surtout un ticket.
-- **Près d'un blocage autorisé sur deux viserait un incident sans attaque réelle.** L'accord humain est donc indispensable.
+- Sur la validation, exiger les deux avis réduit de 73 à 18 le nombre d'incidents sans attaque réelle qui satisfont le critère de triage préalable au blocage. En contrepartie, seulement 20 des 107 vrais incidents le remplissent.
+- **Près de la moitié des incidents qui remplissent ce critère (18 sur 38) ne sont pas de vraies attaques.** L'accord humain est donc indispensable.
 - 23 vrais incidents ne reçoivent aucun ticket, car leur priorité est `low`.
 
 ## Limites
@@ -60,12 +62,12 @@ python backend/demo_response.py --approve "Amine"
 
 L'avis du modèle est simulé par défaut. `--mode local` utilise un serveur llama.cpp.
 
-Dans le workflow commun, placer Response après Triage et Investigation. Il lit `triage`, `graph_evidence`, `threat_evidence` et `shared_links`, puis écrit `response` :
+Dans le workflow commun, placer Response après Triage et Investigation. Il lit `triage`, `graph_evidence` et `threat_evidence`, puis écrit `response`. Avec `driver`, le workflow lit d'abord les entités partagées dans Neo4j (`shared_entities`) :
 
 ```python
 gate = AuditedGate(ActionGate(), AuditLog(path))   # gardé par l'API
 agent = ResponseAgent(gate.propose)
-plan = (await build_response(agent).ainvoke(state))["response"]
+plan = (await build_response(agent, driver=driver).ainvoke(state))["response"]
 gate.approve(plan.pending_actions[0].request_id, "analyste")   # route humaine uniquement
 ```
 

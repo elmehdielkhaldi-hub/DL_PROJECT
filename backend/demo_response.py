@@ -44,7 +44,12 @@ def offline_links(alert_id: str) -> dict:
         raise SystemExit("This alert is not a Y6 reference. Start Neo4j instead.")
     links = {c["related_id"]: c["link"] for c in case["expected_correlations"]}
     return {
-        "shared_links": {key: [link] for key, link in links.items()},
+        # One example is the complete list only when a single entity is shared.
+        "shared_entities": {
+            key: {link["kind"]: [link["example_id"]]}
+            for key, link in links.items()
+            if link["shared_count"] == 1
+        },
         "graph_evidence": [
             neighbor_evidence(
                 alert_id,
@@ -56,7 +61,7 @@ def offline_links(alert_id: str) -> dict:
     }
 
 
-async def investigate(state: dict) -> dict:
+async def respond_with_graph(agent: ResponseAgent, state: dict) -> dict:
     async with local_driver() as driver:
         state["threat_indicators"] = await alert_techniques(driver, state["alert"].id)
         workflow = build_investigation(
@@ -65,7 +70,9 @@ async def investigate(state: dict) -> dict:
             InvestigationAgent(),
             driver=driver,
         )
-        return await workflow.ainvoke(state)
+        # The investigation workflow drops the fields it does not know, like triage.
+        state |= await workflow.ainvoke(state)
+        return await build_response(agent, driver=driver).ainvoke(state)
 
 
 async def main() -> None:
@@ -91,15 +98,15 @@ async def main() -> None:
     state = {"alert": alert, "incident_summary": summary}
     triage = build_triage(TriageAgent(DetectorRule.load(), client=client))
     grade = (await triage.ainvoke(state))["triage"]
-    found = (
-        {"alert": alert, **offline_links(alert.id)}
-        if args.offline
-        else await investigate({"alert": alert})
-    )
-
     gate = AuditedGate(ActionGate(), AuditLog(AUDIT))
-    response = build_response(ResponseAgent(gate.propose))
-    plan = (await response.ainvoke({**found, "triage": grade}))["response"]
+    agent = ResponseAgent(gate.propose)
+    state = {"alert": alert, "triage": grade}
+    if args.offline:
+        state |= offline_links(alert.id)
+        result = await build_response(agent).ainvoke(state)
+    else:
+        result = await respond_with_graph(agent, state)
+    plan = result["response"]
 
     print(f"Alerte {alert.id} : {grade.grade}, priorité {grade.priority}")
     print("\nRecommandations")

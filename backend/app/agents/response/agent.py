@@ -7,17 +7,17 @@ from typing import NotRequired, Protocol, TypedDict
 from pydantic import BaseModel, TypeAdapter
 
 from app.agents.investigation import InvestigationState
-from app.agents.investigation.timeline import SharedLink
 from app.agents.triage import Triage
 from app.contracts import Alert, Evidence
 from app.security.audit import redact
 from app.security.tools import ActionRefused
 from app.threat_intel import ThreatEvidence
 
+from .entities import SharedEntities
 from .policy import VERSION, Proposal, Recommendation, recommend, select_actions
 
 logger = logging.getLogger(__name__)
-_LINKS = TypeAdapter(dict[str, list[SharedLink]])
+_SHARED = TypeAdapter(SharedEntities)
 
 
 class Propose(Protocol):
@@ -49,7 +49,12 @@ class ResponseState(InvestigationState):
     """Local extension until the teams integrate the shared workflow."""
 
     triage: NotRequired[Triage]
+    shared_entities: NotRequired[SharedEntities]
     response: NotRequired[ResponsePlan]
+
+
+class EntitiesUpdate(TypedDict):
+    shared_entities: SharedEntities
 
 
 class ResponseUpdate(TypedDict):
@@ -73,16 +78,16 @@ class ResponseAgent:
             for item in state.get("threat_evidence", [])
         ]
         known = {item.source_id for item in evidence}
-        # Contain an entity only if the plan can cite the alert that shares it.
-        links = {
-            neighbor: items
-            for neighbor, items in _LINKS.validate_python(
-                state.get("shared_links", {})
+        # Contain an entity only if the plan can cite another alert that shares it.
+        shared = {
+            neighbor: entities
+            for neighbor, entities in _SHARED.validate_python(
+                state.get("shared_entities", {})
             ).items()
-            if f"guide:alert:{neighbor}" in known
+            if neighbor != alert.id and f"guide:alert:{neighbor}" in known
         }
         pending, refused = [], []
-        for item in select_actions(alert, triage, links):
+        for item in select_actions(alert, triage, shared):
             try:
                 request_id = self.propose(
                     {"action": item.action, "parameters": item.parameters},

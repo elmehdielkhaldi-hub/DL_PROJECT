@@ -1,12 +1,13 @@
 """Fixed response policy. No model chooses, writes or triggers an action."""
 
-from collections import Counter
+from collections import defaultdict
 
 from pydantic import BaseModel, Field
 
-from app.agents.investigation.timeline import SharedLink
 from app.agents.triage import Triage
 from app.contracts import Alert, Evidence
+
+from .entities import SharedEntities
 
 VERSION = "response_policy_v1"
 MAX_PER_KIND = 5
@@ -31,8 +32,13 @@ class Proposal(BaseModel):
 
 
 def confirmed_attack(triage: Triage) -> bool:
-    """Containment needs two independent opinions, because it disturbs real users."""
-    return triage.status == "agreement" and triage.grade == "TruePositive"
+    """Containment needs both opinions, because it disturbs real users.
+
+    The two grades are read again: a wrong status alone must never allow it.
+    """
+    return triage.status == "agreement" and (
+        triage.grade == triage.model_grade == triage.rule_grade == "TruePositive"
+    )
 
 
 def recommend(triage: Triage, evidence: list[Evidence]) -> list[Recommendation]:
@@ -64,43 +70,44 @@ def recommend(triage: Triage, evidence: list[Evidence]) -> list[Recommendation]:
     return items
 
 
+def incident_id(alert_id: str) -> str:
+    """Return `7-42` for the GUIDE alert `7-42:101`, or the whole ID without a colon."""
+    return alert_id.partition(":")[0]
+
+
 def select_actions(
-    alert: Alert, triage: Triage, links: dict[str, list[SharedLink]]
+    alert: Alert, triage: Triage, shared: SharedEntities
 ) -> list[Proposal]:
     """Open a ticket unless the priority is low, then contain confirmed attacks only.
 
     For each kind, only the entity shared with the most related alerts is proposed.
-    `links` maps a related alert ID to the entities it shares with this alert.
     """
     if triage.priority == "low":
         return []
     proposals = [
         Proposal(
             action="open_ticket",
-            parameters={"incident_id": alert.id},
+            parameters={"incident_id": incident_id(alert.id)},
             reason=f"Priorité {triage.priority}.",
         )
     ]
     if not confirmed_attack(triage):
         return proposals
     for kind, (action, parameter) in CONTAINMENT.items():
-        related = {
-            (link.example_id, neighbor)
-            for neighbor, items in links.items()
-            for link in items
-            if link.kind == kind
-        }
-        if not related:
+        neighbors = defaultdict(set)
+        for neighbor, entities in shared.items():
+            for entity in entities.get(kind, []):
+                neighbors[entity].add(neighbor)
+        if not neighbors:
             continue
-        counts = Counter(entity for entity, _ in related)
-        entity = min(counts, key=lambda key: (-counts[key], key))
-        neighbors = sorted(n for key, n in related if key == entity)
+        entity = min(neighbors, key=lambda key: (-len(neighbors[key]), key))
+        cited = sorted(neighbors[entity])
         proposals.append(
             Proposal(
                 action=action,
                 parameters={parameter: entity},
-                reason=f"Entité partagée avec {len(neighbors)} alerte(s) liée(s).",
-                evidence_ids=[f"guide:alert:{n}" for n in neighbors],
+                reason=f"Entité partagée avec {len(cited)} alerte(s) liée(s).",
+                evidence_ids=[f"guide:alert:{key}" for key in cited],
             )
         )
     return proposals
