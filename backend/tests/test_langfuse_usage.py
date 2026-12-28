@@ -10,6 +10,27 @@ from app.inference.local_chat import LocalChatClient
 from app.llmops.langfuse import _usage, observe, trace_investigation
 
 
+@pytest.mark.parametrize("mode", ["fake", "preview", "unknown"])
+def test_simulation_with_local_client_excludes_generation(mode):
+    client = LocalChatClient("qwen2.5:3b-instruct-q4_K_M")
+    response = {
+        "choices": [{"finish_reason": "stop", "message": {"content": "ok"}}],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 1},
+    }
+
+    async def run():
+        async with trace_investigation(mode):
+            return await client.generate("input")
+
+    with (
+        patch.object(client, "_post", return_value=response),
+        patch("app.llmops.langfuse._export") as export,
+    ):
+        assert asyncio.run(run()) == "ok"
+    (root,) = export.call_args.args[0]
+    assert "usage_details" not in json.dumps(root)
+
+
 @pytest.mark.parametrize(
     "bad",
     [

@@ -12,13 +12,13 @@ from app.agents.knowledge_graph import KnowledgeGraphAgent
 from app.agents.threat_intelligence import ThreatIntelligenceAgent
 from app.contracts import Assessment, Evidence, RetrievalResult
 from app.inference.fake import FakeInferenceClient
-from app.llmops.langfuse import trace_investigation
+from app.llmops.langfuse import generation, trace_investigation
 from app.security.output_guard import OutputRefused
 from app.threat_intel import ThreatCatalog
 from demo_graph import demo_alert
 
 
-def setup_graph(client=None):
+def setup_graph(client=None, *, timeout_s=15):
     driver = MagicMock()
     session = driver.session.return_value.__aenter__.return_value
     session.run = AsyncMock()
@@ -45,10 +45,28 @@ def setup_graph(client=None):
     graph = build_investigation(
         KnowledgeGraphAgent(retriever),
         ThreatIntelligenceAgent(ThreatCatalog.load()),
-        InvestigationAgent(client),
+        InvestigationAgent(client, timeout_s=timeout_s),
         driver=driver,
     )
     return graph, driver, session, retriever
+
+
+def test_agent_deadline_marks_generation_timeout():
+    async def slow(*args, **kwargs):
+        with generation("Qwen/Qwen2.5-3B-Instruct"):
+            await asyncio.sleep(2)
+
+    graph, *_ = setup_graph(AsyncMock(generate=slow), timeout_s=0.02)
+
+    async def run():
+        async with trace_investigation("qwen"):
+            await graph.ainvoke({"alert": demo_alert("7-42:101")})
+
+    with patch("app.llmops.langfuse._export") as export, pytest.raises(TimeoutError):
+        asyncio.run(run())
+    statuses = {s["name"]: s["status"] for s in export.call_args.args[0]}
+    for name in ("Investigation", "Qwen2.5-3B-Instruct"):
+        assert statuses[name] == {"code": 2, "message": "timeout"}
 
 
 def test_steps_merge_state_and_keep_evidence():

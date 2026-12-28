@@ -19,6 +19,9 @@ logger = logging.getLogger(__name__)
 _active: ContextVar[list[dict] | None] = ContextVar("investigation_trace", default=None)
 _parent: ContextVar[dict | None] = ContextVar("active_node", default=None)
 _prompt: ContextVar[str | None] = ContextVar("active_prompt", default=None)
+_deadline: ContextVar[asyncio.Timeout | None] = ContextVar(
+    "agent_deadline", default=None
+)
 CONFIG = (
     Path(os.environ.get("LOCALAPPDATA", Path.home() / ".config"))
     / "CyberSOC/langfuse.env"
@@ -113,11 +116,13 @@ def _usage(raw):
 
 
 @contextmanager
-def prompt_version(version):
+def prompt_version(version, *, deadline=None):
     token = _prompt.set(version)
+    timer = _deadline.set(deadline)
     try:
         yield
     finally:
+        _deadline.reset(timer)
         _prompt.reset(token)
 
 
@@ -125,7 +130,13 @@ def prompt_version(version):
 def generation(model):
     """Keep usage local to this request, even under concurrent inference."""
     spans = _active.get()
-    if spans is None:
+    # Only real Qwen runs may emit generation metrics. Keep the agent trace
+    # for simulations, even when the caller supplies a local model client.
+    if (
+        spans is None
+        or _attr("langfuse.observation.metadata.mode", "qwen")
+        not in spans[0]["attributes"]
+    ):
         yield lambda raw: None
         return
     parent = _parent.get()
@@ -157,6 +168,11 @@ def generation(model):
 
     try:
         yield record
+    except asyncio.CancelledError as exc:
+        # The outer timeout converts cancellation to TimeoutError after this exit.
+        timer = _deadline.get()
+        _failure(span, TimeoutError() if timer and timer.expired() else exc)
+        raise
     except BaseException as exc:
         _failure(span, exc)
         raise

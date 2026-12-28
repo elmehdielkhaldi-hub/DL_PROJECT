@@ -42,7 +42,7 @@ x-env: &shared
 
 services:
   langfuse-web:
-    image: docker.langfuse.com/langfuse/langfuse:4
+    image: docker.langfuse.com/langfuse/langfuse@sha256:f5d2dcdb0aed496dd70d8fc38838e14742507de3ad3b8c0b9e136a91048e8a39
     depends_on: *dependencies
     ports: ["127.0.0.1:3100:3000"]
     healthcheck:
@@ -61,13 +61,13 @@ services:
       LANGFUSE_INIT_USER_EMAIL: ${LF_EMAIL:?}
       LANGFUSE_INIT_USER_PASSWORD: ${LF_PASSWORD:?}
   langfuse-worker:
-    image: docker.langfuse.com/langfuse/langfuse-worker:4
+    image: docker.langfuse.com/langfuse/langfuse-worker@sha256:af46f20f5961e8c56c77e2bf937f7f9134e39dbe65ac74a123e59bbe2b29c576
     depends_on:
       <<: *dependencies
       langfuse-web: {condition: service_healthy}
     environment: *shared
   postgres:
-    image: postgres:17
+    image: postgres@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
     environment:
       POSTGRES_PASSWORD: ${LF_POSTGRES:?}
     volumes: ["pg:/var/lib/postgresql/data"]
@@ -75,7 +75,7 @@ services:
       <<: *ready
       test: ["CMD", "pg_isready", "-U", "postgres"]
   redis:
-    image: redis:7
+    image: redis@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669
     command: ["--requirepass", "${LF_REDIS:?}", "--maxmemory-policy", "noeviction"]
     environment:
       REDISCLI_AUTH: ${LF_REDIS:?}
@@ -84,7 +84,7 @@ services:
       <<: *ready
       test: ["CMD", "redis-cli", "ping"]
   clickhouse:
-    image: clickhouse/clickhouse-server:26.3.62.3
+    image: clickhouse/clickhouse-server@sha256:de3e47c64078aa196dae2349e048fc98ba81947f651f5c20e06e46baea8ae40a
     user: "101:101"
     environment:
       CLICKHOUSE_USER: clickhouse
@@ -94,7 +94,7 @@ services:
       <<: *ready
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
   minio:
-    image: cgr.dev/chainguard/minio
+    image: cgr.dev/chainguard/minio@sha256:a983f12acfd924339915814eac52147034055aaf58d3f1374f1f51dd4a1bc8e9
     entrypoint: sh
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" /data'
     environment:

@@ -33,6 +33,10 @@ Les [tests de sécurité A8](report/10-tests-securite.md) ajoutent `AuditedGate`
 
 **Injections :** Qwen de base est manipulable par une seule ligne de texte ([rapport](report/12-injection-qwen.md)). **Les agents Triage et Investigation ne doivent pas envoyer `Alert.title` ni un autre texte libre au modèle.**
 
+**Agent Triage :** fait par HA ([rapport](report/13-agent-triage.md)). Il attend `incident_summary` dans l'état initial, au format exact de `guide_v1`, et renvoie `triage`.
+
+**Agent Response :** fait par HA ([rapport](report/14-agent-response.md)). À placer après Triage et Investigation. L'API garde `AuditedGate` et donne seulement `gate.propose` à l'agent.
+
 ## 2. Dataset commun
 
 Échantillon de Microsoft GUIDE. Chaque incident est résumé en texte, **sans sa réponse**.
@@ -147,13 +151,14 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 
 ## 7. Ce qu'il reste côté HA
 
-Le [suivi Langfuse Y7](report/13-langfuse.md) de la démo Investigation a été validé localement le 28 décembre. Le [guide](langfuse-local.md) décrit les contrôles à reproduire avant intégration.
+Le [suivi Langfuse Y7](report/15-langfuse.md) de la démo Investigation a été validé localement le 28 décembre. Le [guide](langfuse-local.md) décrit les contrôles à reproduire avant intégration.
 
 | Tâche | Qui | Date prévue |
 |---|---|---|
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
 | Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
 | Refaire le [test d'injection](report/12-injection-qwen.md) sur le modèle fine-tuné (fait sur Qwen de base) | Amine | dès réception du modèle |
+| Relancer l'[agent Triage](report/13-agent-triage.md) avec le modèle fine-tuné, sur `val` | Amine | dès réception du modèle |
 | Intégration des agents avec MA | Ayoub | 24-26 déc. |
 | Pages Graphe et Investigation | Ayoub | 27-28 déc. |
 

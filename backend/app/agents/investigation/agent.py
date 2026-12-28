@@ -122,8 +122,8 @@ class InvestigationAgent:
             prompt = build_prompt(alert, report)
             logger.info("Investigation inference: %s", VERSION)
             try:
-                async with asyncio.timeout(self.timeout_s):
-                    with prompt_version(VERSION):
+                async with asyncio.timeout(self.timeout_s) as deadline:
+                    with prompt_version(VERSION, deadline=deadline):
                         raw = await self.client.generate(
                             prompt,
                             system_prompt=SYSTEM,

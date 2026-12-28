@@ -20,6 +20,8 @@ def tiles():
         type="stringObject", column="metadata", key="mode", operator="=", value="qwen"
     )
     root = [mode, eq("name", "CyberSOC Investigation")]
+    # generation() excludes simulations at export. Requiring mode here would
+    # remove the real generations recorded before child spans carried mode.
     model = [eq("name", "Qwen2.5-3B-Instruct"), eq("type", "GENERATION")]
     steps = [
         mode,

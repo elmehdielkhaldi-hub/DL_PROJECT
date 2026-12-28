@@ -19,6 +19,12 @@ Sur les sept traces et 34 observations du projet, quatre parcours utilisent Qwen
 
 La moyenne des quatre durées atteint **77,41 s**. Les compteurs disponibles depuis Y7.3 donnent **4 717 tokens sur trois générations** (4 197 en entrée et 520 en sortie). La consommation du premier appel reste inconnue. Le niveau technique DEFAULT des quatre parcours ne mesure ni l'exactitude des faits ni la qualité des citations.
 
+![Tableau Langfuse local avec quatre investigations et trois générations](../images/15-langfuse-dashboard.png)
+
+L’interface arrondit les valeurs affichées. Les calculs utilisent les valeurs de l’API. Sur la même alerte, avec une température de zéro et 1 399 tokens d’entrée, la longueur de sortie varie de 122 à 199 tokens. Ces paramètres ne suffisent donc pas à reproduire la réponse à l’identique. Les traces ne permettent pas d’en établir la cause.
+
+Pour préserver les deux générations historiques sans mode, le tableau sélectionne les générations par nom et type. Le module de traçage réserve désormais leur export au mode `qwen`, même si un client local est branché en simulation. Ce contrôle ne corrige pas rétroactivement les traces et suppose que les autres producteurs respectent la même convention.
+
 ## Où passe le temps ?
 
 Seule la dernière exécution réelle porte le champ de mode sur toutes les étapes depuis Y7.5. Les graphiques par agent reposent donc sur un seul parcours.

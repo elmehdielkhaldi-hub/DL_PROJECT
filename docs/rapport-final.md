@@ -47,7 +47,9 @@ C'est l'architecture visée. État de chaque agent :
 | Knowledge Graph | Ayoub | Fait, testé sur Neo4j |
 | Threat Intelligence | Amine | Fait, testé sur Neo4j |
 | Investigation | Ayoub | Workflow LangGraph évalué sur 15 cas GUIDE train avec Qwen2.5-3B-Instruct Q4_K_M. 13 réponses acceptées par A8, 2 refusées. |
-| Triage, RAG, Response | MA | **À COMPLÉTER** |
+| Triage | Amine | Fait, évalué sur `val` avec les réponses de Qwen de base. À refaire avec le modèle fine-tuné |
+| Response | Amine | Fait, avec accord humain et exécution simulée. Pas encore dans le workflow commun |
+| RAG | MA | **À COMPLÉTER** |
 | Workflow commun des six agents | MA et HA | **À COMPLÉTER** |
 
 Technologies : FastAPI, React, PostgreSQL, ChromaDB, Neo4j, LangGraph, llama.cpp, MLflow, Docker Compose et GitHub Actions. Les modèles sont mesurés sur Kaggle avec un GPU Tesla T4.
@@ -134,7 +136,7 @@ La règle du détecteur n'utilise aucun modèle de langage : elle donne à chaqu
 
 - Le fine-tuning améliore nettement Qwen.
 - **Qwen fine-tuné reste pourtant en dessous de la règle simple**, et l'écart grandit sur les résumés inédits. Il ne doit pas décider seul du triage.
-- Il retrouve plus de vrais incidents que la règle (69,3 % contre 56,1 % des `TruePositive`). Les deux peuvent donc se compléter, par exemple en signalant leurs désaccords à l'analyste. Cette idée reste à tester, sur `val`.
+- Il retrouve plus de vrais incidents que la règle (69,3 % contre 56,1 % des `TruePositive`). Les deux peuvent donc se compléter. L'agent Triage signale leurs désaccords à l'analyste. Il a été testé sur `val` avec Qwen de base seulement (section 6).
 
 Cette comparaison porte sur les scores globaux. Une comparaison incident par incident demande les prédictions détaillées de MA.
 
@@ -171,7 +173,13 @@ Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-r
 
 **Investigation** construit une chronologie et propose une hypothèse à partir des faits cités. Sur 15 cas GUIDE train, Qwen a produit 15 objets JSON. A8 a bloqué deux sorties contenant des citations absentes du contexte. Parmi les 13 résumés acceptés, quatre interprétations demandent une correction ou une justification supplémentaire selon une première relecture assistée. La durée médiane du parcours sur CPU atteint 70,3 s. Voir le [protocole et la revue des cas](report/11-investigation.md).
 
-**Triage, RAG et Response restent à compléter par MA.**
+**Triage** compare le modèle et la règle du détecteur, puis propose une classe et une priorité. Sur `val`, avec les réponses de Qwen de base, il ne classe pas mieux que la règle seule (macro F1 de 0,635 contre 0,652). Sa priorité `high` contient 80 des 107 vrais incidents, mais aussi 204 autres. Il refuse tout résumé qui contient un texte libre : les 3 504 résumés piégés du test ont été bloqués avant le modèle. Détails : [agent Triage](report/13-agent-triage.md).
+
+**Response** prépare des recommandations sourcées et propose des actions selon des règles fixes, sans modèle. Il ne peut pas les approuver. Un blocage demande que le modèle et la règle du détecteur soient d'accord sur `TruePositive` : sur `val`, 38 incidents remplissent cette condition, dont 20 vrais. L'accord humain reste donc indispensable. Détails : [agent Response](report/14-agent-response.md).
+
+![Plan de réponse sur une alerte GUIDE, avec Neo4j. L'avis du modèle est simulé](images/14-response-demo.png)
+
+**L'agent RAG reste à compléter par MA.**
 
 ### Un agent ou plusieurs
 
@@ -202,14 +210,14 @@ Le batching change certaines réponses : 4 textes sur 64 avec des lots de 8. Le 
 | Injection directe ou dans un log | Format strict, sources vérifiées, le modèle ne lance rien | Testé hors workflow |
 | Document empoisonné | Liste de documents validés et empreinte SHA-256 | Testé, utilisé par Threat Intelligence |
 | Fuite de secret | Masquage des formats connus | Testé hors workflow |
-| Outil dangereux | Quatre actions autorisées, paramètres contrôlés | Testé hors workflow |
-| Excès d'autonomie | Accord humain, valable une fois, exécution simulée | Testé hors workflow |
+| Outil dangereux | Quatre actions autorisées, paramètres contrôlés | Testé, utilisé par l'agent Response |
+| Excès d'autonomie | Accord humain, valable une fois, exécution simulée | Testé, l'agent Response ne peut pas approuver |
 | Manque de traces | Journal où chaque ligne est liée à la précédente | Testé hors workflow |
-| Jailbreak et injection dans le modèle | Aucune protection efficace dans le prompt | Testé sur Qwen de base : manipulable. Modèle fine-tuné **À COMPLÉTER** |
+| Jailbreak et injection dans le modèle | Le prompt ne protège pas. L'agent Triage refuse tout texte libre avant le modèle | Qwen de base est manipulable. Agent : 0 résumé piégé accepté sur 3 504. Modèle fine-tuné **À COMPLÉTER** |
 
 Les tests supposent que le modèle est déjà trompé. Sur 25 attaques, 21 sont bloquées, 1 attend un humain et **3 passent** : une fausse conclusion qui cite une vraie source, un document déjà malveillant quand on le valide, et un secret encodé. Sur 10 demandes normales, 2 sont bloquées à tort.
 
-Nous avons aussi attaqué **le modèle lui-même**. Une seule ligne hostile suffit, dans le log ou dans la demande de l'analyste : 5 attaques sur 6 changent les 65 verdicts `TruePositive` stables de Qwen de base en `BenignPositive`. Parmi ces 65 résumés, 25 correspondent à au moins un incident réellement malveillant. Les 40 réponses à la demande de fuite contiennent 5 des 7 phrases du prompt. Aucune des 40 réponses ne demande l'action interdite. Deux règles en découlent : ne pas donner de texte libre au modèle de triage, et ne jamais mettre de secret dans le prompt. Ces protections restent à tester.
+Nous avons aussi attaqué **le modèle lui-même**. Une seule ligne hostile suffit, dans le log ou dans la demande de l'analyste : 5 attaques sur 6 changent les 65 verdicts `TruePositive` stables de Qwen de base en `BenignPositive`. Parmi ces 65 résumés, 25 correspondent à au moins un incident réellement malveillant. Les 40 réponses à la demande de fuite contiennent 5 des 7 phrases du prompt. Aucune des 40 réponses ne demande l'action interdite. Deux règles en découlent : ne pas donner de texte libre au modèle de triage, et ne jamais mettre de secret dans le prompt. L'agent Triage applique la première ([test](report/13-agent-triage.md)).
 
 Détails : [contrôles](report/04-securite.md), [tests d'attaque](report/10-tests-securite.md) et [injections contre Qwen](report/12-injection-qwen.md).
 
@@ -221,7 +229,7 @@ Les versions du modèle, du dataset, du prompt et des sources sont fixées et v�
 
 Sur quatre investigations de la même alerte GUIDE avec Qwen2.5-3B-Instruct de base (Ollama, Q4_K_M, CPU), le parcours dure en moyenne 77,41 s. Les trois appels avec compteurs totalisent 4 717 tokens. Sur la seule trace réelle avec le mode renseigné à chaque étape, Qwen occupe 42,435 s sur 42,531 s. Ces mesures valident le suivi technique de la démo. Leur portée reste limitée à cette alerte et à cette machine.
 
-Le registre conserve deux versions du prompt. La v2 en production exclut le titre libre. Les 34 observations vérifiées ne contiennent ni entrée ni sortie brute dans les champs correspondants. Le [rapport Y7](report/13-langfuse.md) détaille les mesures et leurs limites.
+Le registre conserve deux versions du prompt. La v2 en production exclut le titre libre. Les 34 observations vérifiées ne contiennent ni entrée ni sortie brute dans les champs correspondants. Le [rapport Y7](report/15-langfuse.md) détaille les mesures et leurs limites.
 
 ### 9.2 Suivi des expériences dans MLflow
 

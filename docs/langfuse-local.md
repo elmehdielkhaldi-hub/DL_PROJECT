@@ -20,7 +20,7 @@ Ouvrir [Langfuse](http://localhost:3100) et se connecter avec le compte local de
 
 Ouvrir le projet **CyberSOC Y7**. Le contrôle `check` vérifie les clés en lisant le projet. Il ne crée aucune trace. Pour Y7.2, utiliser OpenTelemetry avec `/api/public/otel/v1/traces` et vérifier les observations via `/api/public/v2/observations`. Ne transmettre aucune donnée réelle pour les essais de configuration.
 
-L’installation [Docker Compose](../infrastructure/langfuse/compose.yaml) est indépendante de Neo4j, du frontend et des agents. Seul le port local 3100 est publié. Les services web et worker utilisent PostgreSQL, ClickHouse, Redis et MinIO. La passerelle IA est omise. La configuration a été testée avec Langfuse 4.106.0. Les tags Docker peuvent évoluer. Sur une machine à mémoire limitée, arrêter Langfuse après utilisation.
+L’installation [Docker Compose](../infrastructure/langfuse/compose.yaml) est indépendante de Neo4j, du frontend et des agents. Seul le port local 3100 est publié. Les services web et worker utilisent PostgreSQL, ClickHouse, Redis et MinIO. La passerelle IA est omise. La configuration a été testée avec Langfuse 4.106.0. Le fichier Compose fixe les six images par leur empreinte SHA-256 relevée sur les conteneurs de cette installation. Pour une mise à jour, vérifier à nouveau les requêtes et le tableau de bord avant de changer les empreintes. Sur une machine à mémoire limitée, arrêter Langfuse après utilisation.
 
 ```powershell
 .venv\Scripts\python.exe scripts/langfuse_local.py stop
@@ -69,7 +69,7 @@ Pour un flux, conserver toute la boucle `async for` dans le contexte. Un export 
 
 ## Y7.3 — Latences et tokens de Qwen
 
-1. Exécuter la commande Y7.2 avec `--mode qwen --ollama --langfuse`. La simulation ne consomme aucun token du modèle.
+1. Exécuter la commande Y7.2 avec `--mode qwen --ollama --langfuse`. La démo simulée ne sollicite pas le modèle. Seul le mode `qwen` exporte les générations. Cette règle concerne la télémétrie et ne bloque pas un éventuel appel local.
 2. Copier l’identifiant affiché après `Langfuse trace ID`. Attendre quelques secondes après la fin du parcours.
 3. Dans Tracing, ouvrir **CyberSOC Investigation**, développer **Investigation** et sélectionner **Qwen2.5-3B-Instruct**. La génération est incluse dans le temps de son parent. Additionner ces deux temps compterait deux fois le même appel.
 4. Pour lire les observations locales depuis PowerShell avec les clés Y7.1, utiliser la commande suivante.
@@ -154,4 +154,4 @@ Les trois tests vérifient le registre et sa version de production, les dix widg
 .venv\Scripts\python.exe -m pytest -q backend/tests/investigation_live.py
 ```
 
-4. Consigner les durées, le nombre de parcours et le nombre de générations avec compteurs séparément. Consulter le [relevé du 28 décembre](report/13-langfuse.md). Les valeurs historiques ne constituent pas des seuils à atteindre.
+4. Consigner les durées, le nombre de parcours et le nombre de générations avec compteurs séparément. Consulter le [relevé du 28 décembre](report/15-langfuse.md). Les valeurs historiques ne constituent pas des seuils à atteindre.
