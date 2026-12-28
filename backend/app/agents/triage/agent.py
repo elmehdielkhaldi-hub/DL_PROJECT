@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import math
+from http.client import HTTPException
 from typing import Literal, NotRequired, TypedDict
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -108,7 +109,8 @@ class TriageAgent:
                     max_tokens=MAX_TOKENS,
                     temperature=0.0,
                 )
-        except (OSError, RuntimeError) as exc:  # TimeoutError is an OSError
+        # TimeoutError is an OSError. A cut or invalid HTTP reply is an HTTPException.
+        except (OSError, RuntimeError, HTTPException) as exc:
             logger.warning("Triage model unavailable (%s)", type(exc).__name__)
             return None, "unavailable"
         try:
@@ -120,7 +122,7 @@ class TriageAgent:
     async def __call__(self, state: TriageState) -> TriageUpdate:
         Alert.model_validate(state["alert"])
         try:
-            summary = check_summary(state.get("incident_summary", ""))
+            summary = check_summary(state.get("incident_summary"))
         except SummaryRefused:
             logger.warning("Incident summary refused before inference")
             result = Triage(

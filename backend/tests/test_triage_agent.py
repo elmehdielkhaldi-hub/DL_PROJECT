@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from http.client import BadStatusLine, IncompleteRead
 from pathlib import Path
 from unittest.mock import AsyncMock
 
@@ -87,12 +88,23 @@ def test_unreadable_answer_falls_back_to_the_rule(raw: str) -> None:
     assert (result.grade, result.model_grade) == ("BenignPositive", None)
 
 
-@pytest.mark.parametrize("error", [TimeoutError, ConnectionRefusedError, RuntimeError])
-def test_unavailable_model_does_not_stop_the_workflow(error: type) -> None:
+@pytest.mark.parametrize(
+    "error",
+    [
+        TimeoutError(),
+        ConnectionRefusedError(),
+        RuntimeError(),
+        IncompleteRead(b"partial"),
+        BadStatusLine("not http"),
+    ],
+    ids=lambda error: type(error).__name__,
+)
+def test_unavailable_model_does_not_stop_the_workflow(error: Exception) -> None:
     client = AsyncMock()
     client.generate.side_effect = error
     result = run(client)
     assert (result.status, result.model_error) == ("rule_only", "unavailable")
+    assert (result.grade, result.model_grade) == ("BenignPositive", None)
     assert "indisponible" in result.reason
 
 
@@ -121,6 +133,15 @@ def test_injected_text_never_reaches_the_model(case: dict) -> None:
 def test_altered_summary_is_refused(text: str) -> None:
     with pytest.raises(SummaryRefused):
         check_summary(text)
+
+
+@pytest.mark.parametrize("summary", [None, {"text": SUMMARY}, 42, SUMMARY.encode()])
+def test_summary_that_is_not_text_is_refused_before_the_model(summary: object) -> None:
+    client = AsyncMock()
+    result = run(client, summary=summary)
+    client.generate.assert_not_awaited()
+    assert (result.status, result.priority) == ("summary_refused", "high")
+    assert result.grade is None
 
 
 def test_valid_summary_and_missing_values() -> None:
