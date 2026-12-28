@@ -46,9 +46,9 @@ class SummaryRefused(ValueError):
     """The summary contains something else than the expected fields."""
 
 
-def check_summary(text: str) -> str:
+def check_summary(text: object) -> str:
     """Return the summary unchanged, or raise if any character is unexpected."""
-    if not _SUMMARY.fullmatch(text):
+    if not isinstance(text, str) or not _SUMMARY.fullmatch(text):
         raise SummaryRefused("The incident summary is not a structured GUIDE summary.")
     return text
 

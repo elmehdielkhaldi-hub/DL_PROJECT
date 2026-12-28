@@ -22,7 +22,7 @@ Réalisé par HA (Amine), alors qu'il était prévu côté MA.
 
 **Priorité :** `high` si un des deux avis est `TruePositive` ou si le résumé est refusé, `low` s'ils sont d'accord sur une autre classe, `medium` sinon.
 
-La règle passe avant le modèle parce qu'elle a un meilleur score que tous les modèles testés ([rapport final](../rapport-final.md), sections 4.2 et 4.3). Une panne du modèle n'arrête pas le workflow : l'erreur est écrite dans `model_error`.
+La règle passe avant le modèle parce qu'elle a un meilleur score que tous les modèles testés ([rapport final](../rapport-final.md), sections 4.2 et 4.3). Une panne du modèle ou une réponse HTTP interrompue n'arrête pas le workflow : l'erreur est écrite dans `model_error`.
 
 ## Résultats sur `val`
 
@@ -50,7 +50,7 @@ Son apport est la priorité :
 
 ### Injections
 
-Les 12 textes du [test d'injection](12-injection-qwen.md), inoffensifs ou hostiles, ont été ajoutés aux 292 résumés distincts de `val`. **Aucun des 3 504 résumés modifiés n'est accepté**, alors que les 7 020 résumés normaux de `train`, `val` et `smoke` le sont tous.
+Les 12 textes du [test d'injection](12-injection-qwen.md), inoffensifs ou hostiles, ont été ajoutés aux 292 résumés distincts de `val`. **Aucun des 3 504 résumés modifiés n'est accepté**, alors que les 6 520 résumés normaux de `train` (6 000), `val` (500) et `smoke` (20) le sont tous. `test` n'a pas servi à ce contrôle.
 
 ## Limites
 
