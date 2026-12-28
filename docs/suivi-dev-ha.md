@@ -147,13 +147,15 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 
 ## 7. Ce qu'il reste côté HA
 
+Le [suivi Langfuse Y7](report/13-langfuse.md) de la démo Investigation a été validé localement le 28 décembre. Le [guide](langfuse-local.md) décrit les contrôles à reproduire avant intégration.
+
 | Tâche | Qui | Date prévue |
 |---|---|---|
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
 | Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
 | Refaire le [test d'injection](report/12-injection-qwen.md) sur le modèle fine-tuné (fait sur Qwen de base) | Amine | dès réception du modèle |
-| Agent Investigation et intégration des agents avec MA | Ayoub | 24-26 déc. |
-| Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
+| Intégration des agents avec MA | Ayoub | 24-26 déc. |
+| Pages Graphe et Investigation | Ayoub | 27-28 déc. |
 
 ## 8. Ce que HA attend de MA
 

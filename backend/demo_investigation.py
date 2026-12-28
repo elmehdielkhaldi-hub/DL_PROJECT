@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import sys
+from contextlib import nullcontext
 
 from app.agents.investigation import Investigation, InvestigationAgent
 from app.agents.investigation.prompt import SYSTEM, build_prompt
@@ -14,6 +15,7 @@ from app.agents.threat_intelligence import ThreatIntelligenceAgent
 from app.contracts import Alert, Assessment
 from app.inference.fake import FakeInferenceClient
 from app.inference.local_chat import LocalChatClient
+from app.llmops.langfuse import trace_investigation
 from app.rag.graph import GraphRetriever
 from app.threat_intel import ThreatCatalog
 from demo_graph import demo_alert, local_driver
@@ -45,6 +47,7 @@ async def run(
     mode: str = "fake",
     port: int = 8081,
     trace: bool = False,
+    langfuse: bool = False,
     client: LocalChatClient | None = None,
 ) -> Investigation:
     if mode == "fake":
@@ -59,7 +62,10 @@ async def run(
     else:
         raise ValueError("Unknown investigation mode")
 
-    async with local_driver() as driver:
+    scope = trace_investigation(mode) if langfuse else nullcontext()
+    async with scope as trace_id, local_driver() as driver:
+        if trace_id:
+            print(f"Langfuse trace ID: {trace_id}", file=sys.stderr)
         async with asyncio.timeout(15):
             async with driver.session(
                 database="neo4j", default_access_mode="READ"
@@ -113,15 +119,35 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=["fake", "preview", "qwen"], default="fake")
     parser.add_argument("--port", type=int, default=8081)
     parser.add_argument(
+        "--ollama", action="store_true", help="Use local Qwen 3B Q4_K_M on port 11434"
+    )
+    parser.add_argument(
+        "--langfuse", action="store_true", help="Export local OTLP observations"
+    )
+    parser.add_argument(
         "--trace",
         action="store_true",
         help="Show completed nodes and field names on stderr",
     )
     args = parser.parse_args()
+    if args.ollama and args.mode != "qwen":
+        parser.error("--ollama requires --mode qwen")
+    local_model = (
+        LocalChatClient("qwen2.5:3b-instruct-q4_K_M", port=11434, timeout_s=300)
+        if args.ollama
+        else None
+    )
     print(f"Mode Y6 : {args.mode}", file=sys.stderr)
     try:
         result = asyncio.run(
-            run(args.alert_id, mode=args.mode, port=args.port, trace=args.trace)
+            run(
+                args.alert_id,
+                mode=args.mode,
+                port=args.port,
+                trace=args.trace,
+                langfuse=args.langfuse,
+                client=local_model,
+            )
         )
     except ConnectionRefusedError:
         parser.error("Serveur local inaccessible. Vérifier le service et le port.")

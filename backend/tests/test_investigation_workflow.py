@@ -1,7 +1,8 @@
 """Exercise the complete Y6 workflow without external services."""
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock
+import json
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -11,6 +12,7 @@ from app.agents.knowledge_graph import KnowledgeGraphAgent
 from app.agents.threat_intelligence import ThreatIntelligenceAgent
 from app.contracts import Assessment, Evidence, RetrievalResult
 from app.inference.fake import FakeInferenceClient
+from app.llmops.langfuse import trace_investigation
 from app.security.output_guard import OutputRefused
 from app.threat_intel import ThreatCatalog
 from demo_graph import demo_alert
@@ -118,3 +120,74 @@ def test_guard_rejects_invented_citation_inside_graph():
     graph, _, _, _ = setup_graph(FakeInferenceClient(raw.model_dump_json()))
     with pytest.raises(OutputRefused):
         asyncio.run(graph.ainvoke({"alert": demo_alert("7-42:101")}))
+
+
+def test_isolated_traces_and_private_state():
+    graph, *_ = setup_graph()
+
+    async def one():
+        async with trace_investigation("preview") as trace_id:
+            await graph.ainvoke({"alert": demo_alert("7-42:101")})
+            return trace_id
+
+    async def concurrent():
+        return await asyncio.gather(one(), one())
+
+    with patch("app.llmops.langfuse._export") as export:
+        ids = asyncio.run(concurrent())
+        asyncio.run(graph.ainvoke({"alert": demo_alert("7-42:101")}))
+    assert len(set(ids)) == export.call_count == 2
+    for call in export.call_args_list:
+        spans = call.args[0]
+        root = spans[0]
+        assert root["traceId"] in ids
+        assert {s["traceId"] for s in spans} == {root["traceId"]}
+        assert [s["name"] for s in spans[1:]] == [
+            "Knowledge Graph",
+            "Threat Intelligence",
+            "Timeline",
+            "Investigation",
+        ]
+        assert all(s["parentSpanId"] == root["spanId"] for s in spans[1:])
+        assert all(
+            int(s["endTimeUnixNano"]) >= int(s["startTimeUnixNano"]) for s in spans
+        )
+        for private in ("7-42:", "Compte commun", "T1595", "Demo"):
+            assert private not in json.dumps(spans)
+
+
+def test_export_failure_preserves_result_and_agent_errors(caplog):
+    graph, _, session, _ = setup_graph()
+
+    async def run():
+        async with trace_investigation("preview"):
+            return await graph.ainvoke({"alert": demo_alert("7-42:101")})
+
+    with patch(
+        "app.llmops.langfuse._export", side_effect=OSError("private-key")
+    ) as export:
+        assert asyncio.run(run())["investigation"]
+        session.run.side_effect = TimeoutError("private-detail")
+        with pytest.raises(TimeoutError):
+            asyncio.run(run())
+    spans = export.call_args.args[0]
+    assert spans[-1]["name"] == "Timeline"
+    assert (
+        spans[-1]["status"] == spans[0]["status"] == {"code": 2, "message": "timeout"}
+    )
+    assert "private-detail" not in json.dumps(spans)
+    assert "private-key" not in caplog.text
+
+
+def test_refusal_is_reported_without_model_text():
+    graph, *_ = setup_graph(FakeInferenceClient("invalid-private-output"))
+
+    async def run():
+        async with trace_investigation("fake"):
+            await graph.ainvoke({"alert": demo_alert("7-42:101")})
+
+    with patch("app.llmops.langfuse._export") as export, pytest.raises(OutputRefused):
+        asyncio.run(run())
+    spans = export.call_args.args[0]
+    assert spans[-1]["status"]["message"] == "refused"
+    assert "invalid-private-output" not in json.dumps(spans)
