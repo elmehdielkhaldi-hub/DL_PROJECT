@@ -138,11 +138,12 @@ class AuditedGate:
         alert_id: str,
         prompt_version: str | None = None,
         evidence_ids: Sequence[str] = (),
+        actor: str = "model",
     ) -> str:
         output = payload if isinstance(payload, str) else json.dumps(payload)
         common = {
             "alert_id": alert_id,
-            "actor": "model",
+            "actor": actor,
             "prompt_version": prompt_version,
             "evidence_ids": list(evidence_ids),
             "output": output,

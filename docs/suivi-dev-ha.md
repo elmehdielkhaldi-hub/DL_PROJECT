@@ -35,6 +35,8 @@ Les [tests de sécurité A8](report/10-tests-securite.md) ajoutent `AuditedGate`
 
 **Agent Triage :** fait par HA ([rapport](report/13-agent-triage.md)). Il attend `incident_summary` dans l'état initial, au format exact de `guide_v1`, et renvoie `triage`.
 
+**Agent Response :** fait par HA ([rapport](report/14-agent-response.md)). À placer après Triage et Investigation. L'API garde `AuditedGate` et donne seulement `gate.propose` à l'agent.
+
 ## 2. Dataset commun
 
 Échantillon de Microsoft GUIDE. Chaque incident est résumé en texte, **sans sa réponse**.

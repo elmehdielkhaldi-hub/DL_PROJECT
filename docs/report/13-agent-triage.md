@@ -24,6 +24,10 @@ Réalisé par HA (Amine), alors qu'il était prévu côté MA.
 
 La règle passe avant le modèle parce qu'elle a un meilleur score que tous les modèles testés ([rapport final](../rapport-final.md), sections 4.2 et 4.3). Une panne du modèle ou une réponse HTTP interrompue n'arrête pas le workflow : l'erreur est écrite dans `model_error`.
 
+![Désaccord entre le modèle et la règle du détecteur](../images/13-triage-demo.png)
+
+Exemple de désaccord. L'avis du modèle est simulé.
+
 ## Résultats sur `val`
 
 500 incidents. Les réponses de **Qwen de base**, enregistrées pendant le benchmark, sont rejouées dans le vrai code de l'agent. `test` n'est pas utilisé.
