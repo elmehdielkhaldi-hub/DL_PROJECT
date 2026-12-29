@@ -58,9 +58,9 @@ Le téléchargement du modèle génère `.local/models/model-manifest.json` avec
 
 ## Points d’entrée de l’équipe
 
-- Le [guide QLoRA](docs/qlora-guide.md) décrit le contrôle de GUIDE et le lancement de l’entraînement sur Kaggle.
 - Le [guide Vector RAG](docs/vector-rag.md) présente le corpus défensif, l’index ChromaDB et l’évaluation de la recherche.
 - Le [guide Hybrid RAG](docs/hybrid-rag.md) décrit la fusion des deux recherches et l’agent RAG.
+- Le [guide QLoRA](docs/qlora-guide.md) décrit le contrôle de GUIDE et le lancement de l’entraînement sur Kaggle.
 
 - `frontend/src/` contient l’interface de départ.
 - Le [guide des interfaces communes](docs/shared-interfaces.md) décrit les contrats d’alerte, de recherche et d’analyse, l’inférence simulée et l’état partagé. Placer les modules utilisés par FastAPI sous `backend/app/` dans `rag/`, `agents/`, `inference/`, `security/` et `llmops/`. Le Dockerfile inclut déjà cette arborescence. Les scripts et résultats d’expérience versionnés et les notebooks d’entraînement se développent à la racine dans `models/`, `experiments/` et `notebooks/`. Toute évolution consommée par l’interface passe avec une mise à jour du contrat et des consommateurs.
