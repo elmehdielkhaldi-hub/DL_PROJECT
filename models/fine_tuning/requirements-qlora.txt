@@ -1,0 +1,7 @@
+# Use the PyTorch build supplied by the Kaggle CUDA image.
+accelerate==1.12.0
+bitsandbytes==0.49.0
+datasets==4.4.1
+peft==0.18.1
+transformers==4.57.3
+trl==0.26.2
