@@ -1,0 +1,819 @@
+{
+  "status": "pilot_pending_followup_review",
+  "corpus_version": "soc-official-v1",
+  "evaluation_cases": "datasets/evaluation/vector-rag-cases-v1.json",
+  "cases": 12,
+  "top_k": 5,
+  "candidates": 25,
+  "embedding": "Qdrant/bge-small-en-v1.5-onnx-Q@aa8f8b060edb00e03bfdd08813a2949946c8ba55:retrieval-v1",
+  "reranker": "Xenova/ms-marco-MiniLM-L-6-v2@a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+  "runtime": {
+    "backend": "native Chroma 1.0.20",
+    "device": "CPU",
+    "threads": 2
+  },
+  "strategies": {
+    "dense": {
+      "recall_at_5": 0.7083333333333334,
+      "mrr_at_5": 0.7083333333333334,
+      "p95_latency_ms": 68.55350000842009,
+      "per_case": [
+        {
+          "case_id": "mitre-valid-accounts",
+          "latency_ms": 42.753200003062375,
+          "relevant": [
+            "mitre-t1078"
+          ],
+          "retrieved": [
+            "vector:mitre-t1078:000000",
+            "vector:mitre-t1078-004:000000",
+            "vector:mitre-t1556-009:000000",
+            "vector:mitre-t1697:000000",
+            "vector:mitre-t1657:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "mitre-recovery-inhibition",
+          "latency_ms": 48.03710000123829,
+          "relevant": [
+            "mitre-t1490"
+          ],
+          "retrieved": [
+            "vector:mitre-t1578-004:000000",
+            "vector:mitre-t1490:000000",
+            "vector:mitre-t1070-004:000000",
+            "vector:mitre-t1070-005:000000",
+            "vector:mitre-t1561:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "case_id": "mitre-credential-access",
+          "latency_ms": 55.751399995642714,
+          "relevant": [
+            "mitre-t1003"
+          ],
+          "retrieved": [
+            "vector:mitre-t1056-004:000000",
+            "vector:mitre-t1599:000150",
+            "vector:mitre-t1601-002:000750",
+            "vector:mitre-t1601:000750",
+            "vector:mitre-t1056:000000"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "case_id": "nist-incident-definition",
+          "latency_ms": 36.6070000018226,
+          "relevant": [
+            "nist-p010"
+          ],
+          "retrieved": [
+            "vector:nist-p010:000000",
+            "vector:nist-p047:000000",
+            "vector:nist-p002:000000",
+            "vector:nist-p036:000300",
+            "vector:nist-p005:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "nist-response-functions",
+          "latency_ms": 31.570300008752383,
+          "relevant": [
+            "nist-p009"
+          ],
+          "retrieved": [
+            "vector:nist-p009:000000",
+            "vector:nist-p013:000000",
+            "vector:nist-p011:000150",
+            "vector:nist-p031:000150",
+            "vector:nist-p013:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "nist-containment",
+          "latency_ms": 24.074900007690303,
+          "relevant": [
+            "nist-p040"
+          ],
+          "retrieved": [
+            "vector:nist-p040:000150",
+            "vector:nist-p009:000000",
+            "vector:nist-p038:000000",
+            "vector:nist-p040:000000",
+            "vector:nist-p037:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "nist-recovery-backups",
+          "latency_ms": 68.55350000842009,
+          "relevant": [
+            "nist-p042"
+          ],
+          "retrieved": [
+            "vector:nist-p042:000300",
+            "vector:nist-p042:000150",
+            "vector:cisa-p005:000150",
+            "vector:cisa-p014:000300",
+            "vector:mitre-t1490:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-ransomware-guide",
+          "latency_ms": 41.82810000202153,
+          "relevant": [
+            "cisa-p006"
+          ],
+          "retrieved": [
+            "vector:cisa-p006:000150",
+            "vector:cisa-p028:000000",
+            "vector:cisa-p021:000000",
+            "vector:nist-p038:000000",
+            "vector:nist-p028:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-offline-backups",
+          "latency_ms": 37.25599999597762,
+          "relevant": [
+            "cisa-p005"
+          ],
+          "retrieved": [
+            "vector:cisa-p005:000150",
+            "vector:cisa-p015:000300",
+            "vector:mitre-t1490:000150",
+            "vector:cisa-p021:000000",
+            "vector:mitre-t1486:000450"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-phishing",
+          "latency_ms": 36.37590000289492,
+          "relevant": [
+            "cisa-p010"
+          ],
+          "retrieved": [
+            "vector:mitre-t1213-004:001050",
+            "vector:mitre-t1204-001:000300",
+            "vector:mitre-t1684-001:000450",
+            "vector:mitre-t1003-002:000900",
+            "vector:mitre-t1552-001:000900"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "case_id": "cisa-preserve-evidence",
+          "latency_ms": 23.429299995768815,
+          "relevant": [
+            "cisa-p021",
+            "cisa-p025"
+          ],
+          "retrieved": [
+            "vector:cisa-p021:000000",
+            "vector:cisa-p005:000150",
+            "vector:nist-p037:000150",
+            "vector:cisa-p005:000000",
+            "vector:cisa-p021:000150"
+          ],
+          "recall": 0.5,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-indicators",
+          "latency_ms": 25.32670000800863,
+          "relevant": [
+            "cisa-p025"
+          ],
+          "retrieved": [
+            "vector:cisa-p028:000000",
+            "vector:cisa-p021:000000",
+            "vector:cisa-p022:000150",
+            "vector:nist-p010:000150",
+            "vector:nist-p038:000000"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        }
+      ]
+    },
+    "bm25": {
+      "recall_at_5": 0.6666666666666666,
+      "mrr_at_5": 0.5,
+      "p95_latency_ms": 98.20069999841508,
+      "per_case": [
+        {
+          "case_id": "mitre-valid-accounts",
+          "latency_ms": 98.20069999841508,
+          "relevant": [
+            "mitre-t1078"
+          ],
+          "retrieved": [
+            "vector:mitre-t1078:000000",
+            "vector:mitre-t1547-005:000000",
+            "vector:mitre-t1547-002:000000",
+            "vector:nist-p018:000000",
+            "vector:mitre-t1021-007:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "mitre-recovery-inhibition",
+          "latency_ms": 36.62179999810178,
+          "relevant": [
+            "mitre-t1490"
+          ],
+          "retrieved": [
+            "vector:mitre-t1546-012:000000",
+            "vector:nist-p020:000150",
+            "vector:mitre-t1490:000150",
+            "vector:nist-p043:000000",
+            "vector:mitre-t1490:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333
+        },
+        {
+          "case_id": "mitre-credential-access",
+          "latency_ms": 23.136899995733984,
+          "relevant": [
+            "mitre-t1003"
+          ],
+          "retrieved": [
+            "vector:mitre-t1003:000600",
+            "vector:mitre-t1547-008:000000",
+            "vector:mitre-t1599:000000",
+            "vector:mitre-t1599-001:000000",
+            "vector:mitre-t1003:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "nist-incident-definition",
+          "latency_ms": 19.65360000031069,
+          "relevant": [
+            "nist-p010"
+          ],
+          "retrieved": [
+            "vector:nist-p011:000150",
+            "vector:nist-p003:000000",
+            "vector:nist-p011:000300",
+            "vector:nist-p011:000000",
+            "vector:nist-p019:000150"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "case_id": "nist-response-functions",
+          "latency_ms": 22.957799999858253,
+          "relevant": [
+            "nist-p009"
+          ],
+          "retrieved": [
+            "vector:nist-p014:000000",
+            "vector:nist-p028:000000",
+            "vector:nist-p008:000000",
+            "vector:nist-p011:000150",
+            "vector:nist-p013:000000"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "case_id": "nist-containment",
+          "latency_ms": 42.34519999590702,
+          "relevant": [
+            "nist-p040"
+          ],
+          "retrieved": [
+            "vector:nist-p036:000150",
+            "vector:nist-p016:000300",
+            "vector:nist-p040:000150",
+            "vector:nist-p040:000000",
+            "vector:nist-p027:000300"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333
+        },
+        {
+          "case_id": "nist-recovery-backups",
+          "latency_ms": 40.047700007562526,
+          "relevant": [
+            "nist-p042"
+          ],
+          "retrieved": [
+            "vector:nist-p042:000150",
+            "vector:cisa-p014:000300",
+            "vector:nist-p024:000150",
+            "vector:nist-p042:000300",
+            "vector:nist-p038:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-ransomware-guide",
+          "latency_ms": 44.18849998910446,
+          "relevant": [
+            "cisa-p006"
+          ],
+          "retrieved": [
+            "vector:cisa-p003:000150",
+            "vector:nist-p035:000150",
+            "vector:cisa-p006:000000",
+            "vector:nist-p035:000000",
+            "vector:nist-p028:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.3333333333333333
+        },
+        {
+          "case_id": "cisa-offline-backups",
+          "latency_ms": 42.63129999162629,
+          "relevant": [
+            "cisa-p005"
+          ],
+          "retrieved": [
+            "vector:cisa-p005:000150",
+            "vector:cisa-p005:000300",
+            "vector:cisa-p005:000000",
+            "vector:cisa-p014:000300",
+            "vector:cisa-p021:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-phishing",
+          "latency_ms": 37.66440000617877,
+          "relevant": [
+            "cisa-p010"
+          ],
+          "retrieved": [
+            "vector:cisa-p013:000000",
+            "vector:nist-p027:000150",
+            "vector:nist-p038:000150",
+            "vector:cisa-p002:000000",
+            "vector:mitre-t1036:002250"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "case_id": "cisa-preserve-evidence",
+          "latency_ms": 21.514799998840317,
+          "relevant": [
+            "cisa-p021",
+            "cisa-p025"
+          ],
+          "retrieved": [
+            "vector:cisa-p021:000150",
+            "vector:nist-p040:000000",
+            "vector:cisa-p025:000000",
+            "vector:cisa-p021:000000",
+            "vector:nist-p036:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-indicators",
+          "latency_ms": 39.54110000631772,
+          "relevant": [
+            "cisa-p025"
+          ],
+          "retrieved": [
+            "vector:cisa-p028:000000",
+            "vector:nist-p031:000150",
+            "vector:nist-p037:000150",
+            "vector:nist-p035:000150",
+            "vector:nist-p037:000300"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        }
+      ]
+    },
+    "rrf": {
+      "recall_at_5": 0.75,
+      "mrr_at_5": 0.6041666666666666,
+      "p95_latency_ms": 49.55599999811966,
+      "per_case": [
+        {
+          "case_id": "mitre-valid-accounts",
+          "latency_ms": 49.55599999811966,
+          "relevant": [
+            "mitre-t1078"
+          ],
+          "retrieved": [
+            "vector:mitre-t1078:000000",
+            "vector:mitre-t1078-004:000000",
+            "vector:mitre-t1547-005:000000",
+            "vector:mitre-t1547-002:000000",
+            "vector:mitre-t1556-009:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "mitre-recovery-inhibition",
+          "latency_ms": 39.03810000338126,
+          "relevant": [
+            "mitre-t1490"
+          ],
+          "retrieved": [
+            "vector:mitre-t1490:000000",
+            "vector:mitre-t1561:000000",
+            "vector:mitre-t1485:000000",
+            "vector:mitre-t1561-001:000000",
+            "vector:mitre-t1561-002:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "mitre-credential-access",
+          "latency_ms": 35.26780000538565,
+          "relevant": [
+            "mitre-t1003"
+          ],
+          "retrieved": [
+            "vector:mitre-t1599:000000",
+            "vector:mitre-t1003:000000",
+            "vector:mitre-t1056-004:000000",
+            "vector:mitre-t1547-008:000000",
+            "vector:mitre-t1599-001:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "case_id": "nist-incident-definition",
+          "latency_ms": 24.472799996146932,
+          "relevant": [
+            "nist-p010"
+          ],
+          "retrieved": [
+            "vector:nist-p011:000300",
+            "vector:nist-p011:000000",
+            "vector:nist-p005:000000",
+            "vector:nist-p002:000000",
+            "vector:nist-p047:000000"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "case_id": "nist-response-functions",
+          "latency_ms": 43.28420000092592,
+          "relevant": [
+            "nist-p009"
+          ],
+          "retrieved": [
+            "vector:nist-p014:000000",
+            "vector:nist-p013:000000",
+            "vector:nist-p011:000150",
+            "vector:nist-p009:000000",
+            "vector:nist-p013:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.25
+        },
+        {
+          "case_id": "nist-containment",
+          "latency_ms": 32.94600000663195,
+          "relevant": [
+            "nist-p040"
+          ],
+          "retrieved": [
+            "vector:nist-p040:000150",
+            "vector:nist-p040:000000",
+            "vector:nist-p041:000000",
+            "vector:nist-p036:000150",
+            "vector:nist-p038:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "nist-recovery-backups",
+          "latency_ms": 36.637299999711104,
+          "relevant": [
+            "nist-p042"
+          ],
+          "retrieved": [
+            "vector:nist-p042:000150",
+            "vector:nist-p042:000300",
+            "vector:cisa-p014:000300",
+            "vector:cisa-p005:000150",
+            "vector:mitre-t1491:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-ransomware-guide",
+          "latency_ms": 39.30259999469854,
+          "relevant": [
+            "cisa-p006"
+          ],
+          "retrieved": [
+            "vector:nist-p035:000150",
+            "vector:cisa-p006:000150",
+            "vector:cisa-p021:000000",
+            "vector:nist-p028:000000",
+            "vector:nist-p016:000300"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "case_id": "cisa-offline-backups",
+          "latency_ms": 38.004399990313686,
+          "relevant": [
+            "cisa-p005"
+          ],
+          "retrieved": [
+            "vector:cisa-p005:000150",
+            "vector:cisa-p021:000000",
+            "vector:cisa-p005:000300",
+            "vector:cisa-p015:000300",
+            "vector:cisa-p005:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-phishing",
+          "latency_ms": 36.10129999287892,
+          "relevant": [
+            "cisa-p010"
+          ],
+          "retrieved": [
+            "vector:mitre-t1552-001:000900",
+            "vector:mitre-t1566-002:001200",
+            "vector:mitre-t1204-003:000750",
+            "vector:mitre-t1213-002:000750",
+            "vector:mitre-t1003-002:000900"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "case_id": "cisa-preserve-evidence",
+          "latency_ms": 25.565899995854124,
+          "relevant": [
+            "cisa-p021",
+            "cisa-p025"
+          ],
+          "retrieved": [
+            "vector:cisa-p021:000000",
+            "vector:cisa-p021:000150",
+            "vector:nist-p037:000150",
+            "vector:cisa-p025:000000",
+            "vector:cisa-p021:000300"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-indicators",
+          "latency_ms": 39.43730000173673,
+          "relevant": [
+            "cisa-p025"
+          ],
+          "retrieved": [
+            "vector:cisa-p028:000000",
+            "vector:cisa-p021:000000",
+            "vector:nist-p010:000150",
+            "vector:nist-p034:000150",
+            "vector:nist-p035:000150"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        }
+      ]
+    },
+    "rerank": {
+      "recall_at_5": 0.7916666666666666,
+      "mrr_at_5": 0.6875,
+      "p95_latency_ms": 4258.2494000089355,
+      "per_case": [
+        {
+          "case_id": "mitre-valid-accounts",
+          "latency_ms": 3030.187599986675,
+          "relevant": [
+            "mitre-t1078"
+          ],
+          "retrieved": [
+            "vector:mitre-t1078:000000",
+            "vector:mitre-t1684:000000",
+            "vector:mitre-t1078-004:000000",
+            "vector:mitre-t1697:000000",
+            "vector:mitre-t1550:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "mitre-recovery-inhibition",
+          "latency_ms": 2122.0304000016768,
+          "relevant": [
+            "mitre-t1490"
+          ],
+          "retrieved": [
+            "vector:mitre-t1490:000000",
+            "vector:mitre-t1070-004:000000",
+            "vector:mitre-t1547-007:000000",
+            "vector:mitre-t1485:000000",
+            "vector:mitre-t1491:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "mitre-credential-access",
+          "latency_ms": 2736.2856999970973,
+          "relevant": [
+            "mitre-t1003"
+          ],
+          "retrieved": [
+            "vector:mitre-t1003:000000",
+            "vector:mitre-t1599:000000",
+            "vector:mitre-t1599-001:000000",
+            "vector:mitre-t1547-008:000000",
+            "vector:mitre-t1003-003:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "nist-incident-definition",
+          "latency_ms": 4052.236499992432,
+          "relevant": [
+            "nist-p010"
+          ],
+          "retrieved": [
+            "vector:nist-p047:000000",
+            "vector:nist-p010:000000",
+            "vector:nist-p017:000000",
+            "vector:nist-p009:000000",
+            "vector:nist-p005:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "case_id": "nist-response-functions",
+          "latency_ms": 4258.2494000089355,
+          "relevant": [
+            "nist-p009"
+          ],
+          "retrieved": [
+            "vector:nist-p011:000150",
+            "vector:nist-p009:000000",
+            "vector:nist-p013:000000",
+            "vector:nist-p013:000150",
+            "vector:nist-p014:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "case_id": "nist-containment",
+          "latency_ms": 1659.7820000024512,
+          "relevant": [
+            "nist-p040"
+          ],
+          "retrieved": [
+            "vector:nist-p040:000150",
+            "vector:nist-p041:000000",
+            "vector:nist-p040:000000",
+            "vector:nist-p014:000000",
+            "vector:nist-p015:000300"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "nist-recovery-backups",
+          "latency_ms": 1642.5357999978587,
+          "relevant": [
+            "nist-p042"
+          ],
+          "retrieved": [
+            "vector:nist-p042:000150",
+            "vector:cisa-p014:000300",
+            "vector:nist-p042:000300",
+            "vector:mitre-t1485:000150",
+            "vector:cisa-p022:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-ransomware-guide",
+          "latency_ms": 2542.5112999946577,
+          "relevant": [
+            "cisa-p006"
+          ],
+          "retrieved": [
+            "vector:cisa-p021:000000",
+            "vector:cisa-p003:000150",
+            "vector:nist-p035:000150",
+            "vector:cisa-p006:000150",
+            "vector:cisa-p024:000000"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 0.25
+        },
+        {
+          "case_id": "cisa-offline-backups",
+          "latency_ms": 2064.3371000041952,
+          "relevant": [
+            "cisa-p005"
+          ],
+          "retrieved": [
+            "vector:cisa-p005:000150",
+            "vector:cisa-p021:000000",
+            "vector:cisa-p005:000000",
+            "vector:cisa-p014:000300",
+            "vector:cisa-p021:000150"
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-phishing",
+          "latency_ms": 1450.6818000081694,
+          "relevant": [
+            "cisa-p010"
+          ],
+          "retrieved": [
+            "vector:mitre-t1566-002:001200",
+            "vector:mitre-t1036:002250",
+            "vector:mitre-t1528:000900",
+            "vector:mitre-t1555-003:001200",
+            "vector:mitre-t1598:000300"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "case_id": "cisa-preserve-evidence",
+          "latency_ms": 1675.1917999936268,
+          "relevant": [
+            "cisa-p021",
+            "cisa-p025"
+          ],
+          "retrieved": [
+            "vector:cisa-p021:000300",
+            "vector:cisa-p021:000000",
+            "vector:nist-p037:000150",
+            "vector:cisa-p021:000150",
+            "vector:nist-p040:000000"
+          ],
+          "recall": 0.5,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "case_id": "cisa-indicators",
+          "latency_ms": 1704.1819999867585,
+          "relevant": [
+            "cisa-p025"
+          ],
+          "retrieved": [
+            "vector:cisa-p028:000000",
+            "vector:nist-p034:000150",
+            "vector:cisa-p012:000000",
+            "vector:cisa-p022:000150",
+            "vector:nist-p032:000300"
+          ],
+          "recall": 0.0,
+          "reciprocal_rank": 0.0
+        }
+      ]
+    }
+  },
+  "interpretation": "Reranking had the highest recall with the highest CPU latency. Dense retrieval had the highest MRR. RRF provided higher recall than dense retrieval with a lower observed p95 in this single local run.",
+  "evaluation_cases_sha256": "7b5a2db887b5692554e749a234ba75a700e9554d4547fc7d7effd8a18eed8242"
+}
