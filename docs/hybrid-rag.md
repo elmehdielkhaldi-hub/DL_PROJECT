@@ -1,0 +1,72 @@
+# Hybrid RAG et agent RAG
+
+Le Hybrid RAG réunit les passages du [Vector RAG](vector-rag.md) et les relations du [Graph RAG](graph-search.md) dans un seul classement. L’agent RAG lance cette recherche depuis LangGraph et ajoute les preuves citées à l’état de l’investigation.
+
+```mermaid
+flowchart LR
+    A[Alerte et question] --> V[Vector RAG]
+    A --> G[Graph RAG]
+    V --> F[Fusion RRF]
+    G --> F
+    F --> R[Agent RAG]
+```
+
+## Fusion
+
+[HybridRetriever](../backend/app/rag/hybrid.py) implémente le protocole commun `Retriever`. Il suit la [proposition de fusion](hybrid-evaluation.md) des deux binômes.
+
+1. Les deux moteurs reçoivent la même alerte et la même question. Chacun renvoie jusqu’à 25 candidats (`candidates`).
+2. Les passages d’un même document comptent une seule fois, à leur meilleur rang. Les identifiants du graphe restent inchangés.
+3. Chaque source reçoit `1 / (60 + rang)`. La similarité cosinus et les priorités du graphe n’ont pas la même échelle, donc seuls les rangs sont comparés.
+4. Le résultat garde les `top_k` premières preuves, avec leur identifiant et leur type d’origine. Une égalité est départagée par l’ordre alphabétique des identifiants.
+
+Une source sans résultat est acceptée. Une panne de ChromaDB ou de Neo4j interrompt la recherche : un résultat partiel ne doit pas passer pour un résultat hybride.
+
+## Agent RAG
+
+[RagAgent](../backend/app/agents/rag/agent.py) accepte les quatre modes de recherche. Il suffit de changer de retriever pour les comparer.
+
+```python
+from app.agents.rag import RagAgent
+from app.agents.rag.workflow import build_rag
+from app.rag.hybrid import HybridRetriever
+
+retriever = HybridRetriever(document_retriever, graph_retriever)
+result = await build_rag(RagAgent(retriever)).ainvoke({"alert": alert})
+result["retrieval"].evidence
+```
+
+| Champ ajouté | Contenu |
+|---|---|
+| `retrieval` | Le `RetrievalResult` complet, dans l’ordre du classement |
+| `rag_summary` | La première ligne des trois premières preuves, avec leur source |
+
+Sans question explicite, l’agent cherche les identifiants ATT&CK et CVE déjà connus, puis le titre de l’alerte. L’agent n’appelle aucun modèle. Les passages restent des données non fiables pour les agents suivants.
+
+## Essayer en local
+
+Préparer les documents et les deux index avec le [guide Vector RAG](vector-rag.md), puis importer le graphe avec le [guide du graphe](graph-schema.md). L’index doit être construit avec `--strategy rrf`. Depuis la racine, dans PowerShell :
+
+```powershell
+$env:PYTHONPATH = 'backend'
+python -m scripts.hybrid_rag --query "Which mitigations apply to valid accounts?"
+python -m scripts.hybrid_rag --query "Which mitigations apply to valid accounts?" --mode graph --json
+```
+
+Les modes disponibles sont `vector`, `graph` et `hybrid`.
+
+## Tester
+
+```powershell
+python -m pytest -q backend/tests/test_hybrid_retriever.py backend/tests/test_rag_agent.py
+```
+
+Ces tests n’utilisent ni ChromaDB, ni Neo4j, ni modèle.
+
+## Limites
+
+- **La commande n’a pas encore été lancée avec ChromaDB et Neo4j réels.** Aucun score Hybrid RAG n’est donc publié.
+- Les deux moteurs n’ont aujourd’hui aucun identifiant commun. La fusion alterne donc leurs résultats, le graphe en premier en cas d’égalité. Une correspondance entre une technique du graphe et sa fiche MITRE reste à valider par les deux binômes.
+- Le corpus documentaire est en anglais. Une question en français peut donner de moins bons passages, alors que le graphe reconnaît les deux langues.
+- La comparaison sans RAG, Vector, Graph et Hybrid attend un jeu de questions commun.
+- L’agent n’est pas encore relié au workflow des six agents. L’agent Investigation ne lit pas encore `retrieval`.
