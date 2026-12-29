@@ -1,0 +1,35 @@
+{
+  "version": "soc-official-v1",
+  "sources": [
+    {
+      "id": "mitre",
+      "filename": "enterprise-attack-20.1.json",
+      "format": "mitre-stix",
+      "title": "MITRE ATT&CK Enterprise",
+      "version": "ATT&CK 20.1",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json",
+      "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+      "prepared_sha256": "6a81fb4877199f9b8c1a8e4566a48de180b9d45a72581e0c3b5463ad6f730154"
+    },
+    {
+      "id": "nist",
+      "filename": "NIST.SP.800-61r3.pdf",
+      "format": "pdf",
+      "title": "NIST SP 800-61 Rev. 3: Incident Response",
+      "version": "April 2025",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf",
+      "sha256": "e5593d6bb85daecec7e8d9549400c7b3473bcc3f06e469c82218073afa7fba2d",
+      "prepared_sha256": "9dfbcdd8548dd68c730228f771ffa483a67dba27b6549deac8e960c2fc2ca4da"
+    },
+    {
+      "id": "cisa",
+      "filename": "StopRansomware-Guide 508.pdf",
+      "format": "pdf",
+      "title": "CISA StopRansomware Guide",
+      "version": "October 2023",
+      "url": "https://www.cisa.gov/sites/default/files/2025-03/StopRansomware-Guide%20508.pdf",
+      "sha256": "7f81f8f81a0accfbc51a4dd315c8b88a55f84e9dc31196a153d032ab857aac44",
+      "prepared_sha256": "bb86c2f3633cf7d0023672941f4e2aea6e2dde65632e4aa4f889ed2f228cb028"
+    }
+  ]
+}
