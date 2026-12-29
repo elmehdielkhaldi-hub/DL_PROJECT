@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, TypeAdapter
 from app.agents.threat_intelligence import ThreatIntelligenceState
 from app.contracts import Alert, Evidence
 from app.inference.client import InferenceClient
+from app.llmops.langfuse import prompt_version
 from app.security.audit import redact
 from app.security.output_guard import check_assessment
 from app.threat_intel import ThreatEvidence
@@ -121,13 +122,14 @@ class InvestigationAgent:
             prompt = build_prompt(alert, report)
             logger.info("Investigation inference: %s", VERSION)
             try:
-                async with asyncio.timeout(self.timeout_s):
-                    raw = await self.client.generate(
-                        prompt,
-                        system_prompt=SYSTEM,
-                        max_tokens=MAX_TOKENS,
-                        temperature=0.0,
-                    )
+                async with asyncio.timeout(self.timeout_s) as deadline:
+                    with prompt_version(VERSION, deadline=deadline):
+                        raw = await self.client.generate(
+                            prompt,
+                            system_prompt=SYSTEM,
+                            max_tokens=MAX_TOKENS,
+                            temperature=0.0,
+                        )
                 checked = check_assessment(raw, alert, sources)
                 report.hypotheses.append(
                     Observation(

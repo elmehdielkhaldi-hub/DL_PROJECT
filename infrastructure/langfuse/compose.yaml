@@ -1,0 +1,112 @@
+name: cybersoc-langfuse
+
+x-ready: &ready
+  interval: 5s
+  timeout: 4s
+  retries: 24
+
+x-dependencies: &dependencies
+  postgres: {condition: service_healthy}
+  redis: {condition: service_healthy}
+  minio: {condition: service_healthy}
+  clickhouse: {condition: service_healthy}
+
+x-env: &shared
+  NEXTAUTH_URL: http://localhost:3100
+  DATABASE_URL: postgresql://postgres:${LF_POSTGRES:?}@postgres:5432/postgres
+  SALT: ${LF_SALT:?}
+  ENCRYPTION_KEY: ${LF_ENCRYPTION:?}
+  TELEMETRY_ENABLED: "false"
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: clickhouse
+  CLICKHOUSE_PASSWORD: ${LF_CLICKHOUSE:?}
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: ${LF_REDIS:?}
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LF_MINIO:?}
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+  LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
+  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LF_MINIO:?}
+  LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+
+services:
+  langfuse-web:
+    image: docker.langfuse.com/langfuse/langfuse@sha256:f5d2dcdb0aed496dd70d8fc38838e14742507de3ad3b8c0b9e136a91048e8a39
+    depends_on: *dependencies
+    ports: ["127.0.0.1:3100:3000"]
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "node", "-e", "fetch('http://langfuse-web:3000/api/public/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+    environment:
+      <<: *shared
+      NEXTAUTH_SECRET: ${LF_AUTH:?}
+      AUTH_DISABLE_SIGNUP: "true"
+      LANGFUSE_INIT_ORG_ID: cybersoc
+      LANGFUSE_INIT_ORG_NAME: CyberSOC
+      LANGFUSE_INIT_PROJECT_ID: cybersoc-y7
+      LANGFUSE_INIT_PROJECT_NAME: CyberSOC Y7
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?}
+      LANGFUSE_INIT_USER_EMAIL: ${LF_EMAIL:?}
+      LANGFUSE_INIT_USER_PASSWORD: ${LF_PASSWORD:?}
+  langfuse-worker:
+    image: docker.langfuse.com/langfuse/langfuse-worker@sha256:af46f20f5961e8c56c77e2bf937f7f9134e39dbe65ac74a123e59bbe2b29c576
+    depends_on:
+      <<: *dependencies
+      langfuse-web: {condition: service_healthy}
+    environment: *shared
+  postgres:
+    image: postgres@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    environment:
+      POSTGRES_PASSWORD: ${LF_POSTGRES:?}
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+  redis:
+    image: redis@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669
+    command: ["--requirepass", "${LF_REDIS:?}", "--maxmemory-policy", "noeviction"]
+    environment:
+      REDISCLI_AUTH: ${LF_REDIS:?}
+    volumes: ["cache:/data"]
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "redis-cli", "ping"]
+  clickhouse:
+    image: clickhouse/clickhouse-server@sha256:de3e47c64078aa196dae2349e048fc98ba81947f651f5c20e06e46baea8ae40a
+    user: "101:101"
+    environment:
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${LF_CLICKHOUSE:?}
+    volumes: ["ch:/var/lib/clickhouse"]
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:a983f12acfd924339915814eac52147034055aaf58d3f1374f1f51dd4a1bc8e9
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" /data'
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: ${LF_MINIO:?}
+    volumes: ["objects:/data"]
+    healthcheck:
+      <<: *ready
+      test: ["CMD", "mc", "ready", "local"]
+
+volumes:
+  pg:
+  cache:
+  ch:
+  objects:

@@ -13,6 +13,7 @@ from app.agents.knowledge_graph.agent import GraphUpdate
 from app.agents.threat_intelligence import ThreatIntelligenceAgent
 from app.agents.threat_intelligence.agent import ThreatUpdate
 from app.contracts import Alert
+from app.llmops.langfuse import observe
 
 from .agent import InvestigationState, InvestigationUpdate
 from .timeline import NEIGHBORS, SharedLink
@@ -42,12 +43,15 @@ def build_investigation(
 ) -> CompiledStateGraph:
     """Compile a single pass. The caller supplies the anchor and owns the driver."""
 
+    @observe("Knowledge Graph")
     async def search(state: InvestigationState) -> GraphUpdate:
         return await graph_agent(state)
 
+    @observe("Threat Intelligence")
     async def enrich(state: InvestigationState) -> ThreatUpdate:
         return await threat_agent(state)
 
+    @observe("Timeline", "tool")
     async def timeline(state: InvestigationState) -> TimelineUpdate:
         anchor = Alert.model_validate(state["alert"]).id
         ids = neighbor_ids(state)
@@ -74,6 +78,7 @@ def build_investigation(
             },
         }
 
+    @observe("Investigation")
     async def investigate(state: InvestigationState) -> InvestigationUpdate:
         return await investigation_agent(state)
 

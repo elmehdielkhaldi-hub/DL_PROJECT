@@ -5,6 +5,8 @@ import json
 import math
 from http.client import HTTPConnection
 
+from app.llmops.langfuse import generation
+
 
 class LocalChatClient:
     def __init__(self, model: str, *, port: int = 8081, timeout_s: float = 120):
@@ -37,10 +39,25 @@ class LocalChatClient:
             if not math.isfinite(temperature) or temperature < 0:
                 raise ValueError("Invalid temperature")
             payload["temperature"] = temperature
-        async with asyncio.timeout(self.timeout_s):
-            return await asyncio.to_thread(self._post, payload)
+        with generation(self.model) as record:
+            async with asyncio.timeout(self.timeout_s):
+                result = await asyncio.to_thread(self._post, payload)
+            if isinstance(result, dict):
+                record(result.get("usage"))
+            try:
+                choice = result["choices"][0]
+                content = choice["message"]["content"]
+                if (
+                    choice["finish_reason"] != "stop"
+                    or not isinstance(content, str)
+                    or not content.strip()
+                ):
+                    raise ValueError
+            except (ValueError, TypeError, KeyError, IndexError) as exc:
+                raise RuntimeError("Incomplete local inference response") from exc
+            return content
 
-    def _post(self, payload: dict) -> str:
+    def _post(self, payload: dict) -> dict:
         conn = HTTPConnection("127.0.0.1", self.port, timeout=self.timeout_s)
         try:
             conn.request(
@@ -53,16 +70,8 @@ class LocalChatClient:
             if response.status != 200:
                 raise RuntimeError(f"Local inference failed (HTTP {response.status})")
             try:
-                choice = json.loads(response.read(65536))["choices"][0]
-                content = choice["message"]["content"]
-                if (
-                    choice["finish_reason"] != "stop"
-                    or not isinstance(content, str)
-                    or not content.strip()
-                ):
-                    raise ValueError
-            except (ValueError, TypeError, KeyError, IndexError) as exc:
+                return json.loads(response.read(65536))
+            except ValueError as exc:
                 raise RuntimeError("Incomplete local inference response") from exc
-            return content
         finally:
             conn.close()

@@ -225,7 +225,15 @@ Détails : [contrôles](report/04-securite.md), [tests d'attaque](report/10-test
 
 Les versions du modèle, du dataset, du prompt et des sources sont fixées et vérifiées par empreinte ou par commit. GitHub Actions lance les tests à chaque pull request.
 
-**À COMPLÉTER** : suivi des expériences dans MLflow (MA), traces des agents dans Langfuse (Ayoub).
+### 9.1 Suivi des agents dans Langfuse
+
+Sur quatre investigations de la même alerte GUIDE avec Qwen2.5-3B-Instruct de base (Ollama, Q4_K_M, CPU), le parcours dure en moyenne 77,41 s. Les trois appels avec compteurs totalisent 4 717 tokens. Sur la seule trace réelle avec le mode renseigné à chaque étape, Qwen occupe 42,435 s sur 42,531 s. Ces mesures valident le suivi technique de la démo. Leur portée reste limitée à cette alerte et à cette machine.
+
+Le registre conserve deux versions du prompt. La v2 en production exclut le titre libre. Les 34 observations vérifiées ne contiennent ni entrée ni sortie brute dans les champs correspondants. Le [rapport Y7](report/15-langfuse.md) détaille les mesures et leurs limites.
+
+### 9.2 Suivi des expériences dans MLflow
+
+**À COMPLÉTER** par MA.
 
 ## 10. Application et démonstration
 
