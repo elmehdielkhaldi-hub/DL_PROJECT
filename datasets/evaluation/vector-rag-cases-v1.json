@@ -36,23 +36,23 @@
   },
   {
     "id": "cisa-ransomware-guide",
-    "query": "What does the CISA StopRansomware guide recommend for ransomware preparedness?",
-    "relevant": ["cisa-p001"]
+    "query": "What incident response and communications plans should an organization prepare and exercise for ransomware and data extortion?",
+    "relevant": ["cisa-p006"]
   },
   {
     "id": "cisa-offline-backups",
-    "query": "What backup practice helps an organization recover from ransomware?",
-    "relevant": ["cisa-p004"]
+    "query": "How should an organization store and test offline backups to recover from ransomware?",
+    "relevant": ["cisa-p005"]
   },
   {
     "id": "cisa-phishing",
-    "query": "What guidance does the ransomware guide provide about phishing?",
-    "relevant": ["cisa-p009"]
+    "query": "What should a staff awareness program teach employees about identifying and reporting phishing?",
+    "relevant": ["cisa-p010"]
   },
   {
     "id": "cisa-preserve-evidence",
     "query": "How should an organization preserve evidence during a ransomware incident?",
-    "relevant": ["cisa-p021"]
+    "relevant": ["cisa-p021", "cisa-p025"]
   },
   {
     "id": "cisa-indicators",

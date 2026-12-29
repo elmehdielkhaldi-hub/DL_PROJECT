@@ -58,7 +58,9 @@ Le contrôle d’intégration vérifie que les trois sources sont récupérables
 
 Le contrôle local avec ChromaDB 1.0.20 a indexé 785 documents en 3 231 passages. Une seconde exécution a réutilisé la collection complète. Pour les trois requêtes ciblées, le premier résultat était respectivement la fiche MITRE T1078, la page physique 11 du PDF NIST et la page physique 4 du PDF CISA. Ces requêtes valident le chemin de recherche et les citations.
 
-Le premier pilote sur les 12 questions est enregistré dans [vector_rag_pilot_v1.json](../experiments/results/vector_rag_pilot_v1.json). RRF a obtenu le meilleur Recall@5, à 0,6667. Le reclassement a obtenu le meilleur MRR@5, à 0,5833, avec une latence p95 de 6 661 ms sur deux threads CPU. Ces chiffres décrivent une exécution locale avec le jeu de questions actuel. Le statut reste `pilot_pending_annotation_review` jusqu’à la validation des documents pertinents par l’équipe.
+Le [pilote sur les 12 questions relues](../experiments/results/vector_rag_pilot_v1.json) conserve, pour chaque stratégie et chaque question, les documents attendus, les passages retrouvés dans l’ordre et la latence. Les références CISA correspondent aux pages physiques du PDF. Les pages 21 et 25 apportent des éléments complémentaires sur la conservation des preuves. Le Recall@5 est la moyenne des rappels par question, le MRR@5 la moyenne des inverses du rang du premier passage pertinent, et le p95 la latence au rang supérieur de 95 % après tri. Les mesures ont été obtenues avec Chroma natif et deux threads CPU sur une seule exécution.
+
+À chaque recherche, les deux moteurs comparent l’identifiant, le titre, le texte, l’URL, l’édition et la page de chaque résultat aux passages reconstruits à partir du corpus approuvé. Une divergence interrompt la recherche, même si l’index conserve le bon nombre de passages. Les classements et scores restent calculés par les moteurs.
 
 ## Recherche documentaire dense, lexicale et reclassement
 
