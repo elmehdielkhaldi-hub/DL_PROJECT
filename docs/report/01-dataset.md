@@ -48,6 +48,23 @@ Matrice de confusion de la règle du détecteur (lignes : vraie classe, colonnes
 ![Règle majoritaire](../images/01-baseline-majority.png)
 ![Règle du détecteur](../images/01-baseline-detector.png)
 
+### Références simples (test, 500 incidents)
+
+Calculées le 25 décembre 2026, après l'évaluation finale de Qwen sur `test`. Les règles sont les mêmes que sur `val`, sans modification.
+
+| Méthode | Accuracy | Macro F1 | F1 BenignPositive | F1 FalsePositive | F1 TruePositive |
+|---|---:|---:|---:|---:|---:|
+| Toujours BenignPositive | 47,4 % | 0,214 | 0,643 | 0,000 | 0,000 |
+| Classe majoritaire du détecteur | 68,6 % | 0,668 | 0,730 | 0,717 | 0,557 |
+| Détecteur, 194 résumés inédits seulement | 70,6 % | 0,639 | 0,798 | 0,556 | 0,564 |
+
+```bash
+D=datasets/processed/guide_v1
+python models/benchmark/baselines.py --data $D --split test
+python models/benchmark/evaluate.py --gold $D/test.jsonl --pred outputs/baselines/detector_test.jsonl \
+  --seen $D/train.jsonl $D/val.jsonl --out experiments/results/detector_test.json
+```
+
 ### Interprétation et limites
 
 - L'accuracy seule est trompeuse : la règle « toujours Benign » obtient 48,6 % mais ne trouve

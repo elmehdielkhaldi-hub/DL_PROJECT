@@ -8,6 +8,9 @@ GPU memory cannot be computed afterwards: pass the value printed by the notebook
 Usage:
     python models/benchmark/evaluate.py --gold val.jsonl --pred phi.jsonl --out phi.json
         --vram-peak-gib 7.32
+
+Add `--seen train.jsonl val.jsonl` to also score the incidents whose summary is absent
+from these files.
 """
 
 import argparse
@@ -177,18 +180,33 @@ def evaluate(
     return result
 
 
+def evaluate_unseen(
+    gold: list[dict], predictions: list[dict], seen: list[dict]
+) -> dict:
+    """Score only the incidents whose summary is new, ignoring case and spacing."""
+
+    def key(item: dict) -> str:
+        return " ".join(item["text"].casefold().split())
+
+    known = {key(item) for item in seen}
+    new = [item for item in gold if key(item) not in known]
+    uids = {item["uid"] for item in new}
+    return evaluate(new, [p for p in predictions if p["uid"] in uids])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--gold", type=Path, required=True)
     parser.add_argument("--pred", type=Path, required=True)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--vram-peak-gib", type=float)
+    parser.add_argument("--seen", type=Path, nargs="+", default=[])
     args = parser.parse_args()
-    result = evaluate(
-        read_jsonl(args.gold),
-        read_jsonl(args.pred),
-        vram_peak_gib=args.vram_peak_gib,
-    )
+    gold, predictions = read_jsonl(args.gold), read_jsonl(args.pred)
+    result = evaluate(gold, predictions, vram_peak_gib=args.vram_peak_gib)
+    if args.seen:
+        seen = [item for path in args.seen for item in read_jsonl(path)]
+        result["unseen_summaries"] = evaluate_unseen(gold, predictions, seen)
     report = json.dumps(result, indent=2)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
