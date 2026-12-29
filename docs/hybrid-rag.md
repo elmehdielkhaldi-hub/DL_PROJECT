@@ -53,12 +53,12 @@ python -m scripts.hybrid_rag --query "Which mitigations apply to valid accounts?
 python -m scripts.hybrid_rag --query "Which mitigations apply to valid accounts?" --mode graph --json
 ```
 
-Les modes disponibles sont `vector`, `graph` et `hybrid`.
+Les modes disponibles sont `no_rag`, `vector`, `graph` et `hybrid`. Le mode `no_rag` sert de référence : il renvoie une liste de preuves vide sans ouvrir ChromaDB, Neo4j ni modèle.
 
 ## Tester
 
 ```powershell
-python -m pytest -q backend/tests/test_hybrid_retriever.py backend/tests/test_rag_agent.py
+python -m pytest -q backend/tests/test_hybrid_retriever.py backend/tests/test_rag_agent.py backend/tests/test_hybrid_rag_command.py
 ```
 
 Ces tests n’utilisent ni ChromaDB, ni Neo4j, ni modèle.

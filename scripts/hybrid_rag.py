@@ -11,6 +11,7 @@ from app.agents.rag.workflow import build_rag
 from app.rag.base import Retriever
 from app.rag.graph import GraphRetriever
 from app.rag.hybrid import HybridRetriever
+from app.rag.no_rag import NoRagRetriever
 from app.rag.vector import ChromaVectorIndex, VectorRetriever
 from app.rag.vector.embeddings import BgeEmbedder
 from app.rag.vector.lexical import LexicalIndex
@@ -39,13 +40,15 @@ def document_retriever(args: argparse.Namespace) -> DocumentRetriever:
 
 async def run(args: argparse.Namespace) -> dict:
     """Open only the services required by the selected mode."""
-    documents = document_retriever(args) if args.mode != "graph" else None
 
     async def ask(retriever: Retriever) -> dict:
         # The first query may load the embedding model, hence the longer timeout.
         agent = RagAgent(retriever, query=args.query, top_k=args.top_k, timeout_s=60)
         return await build_rag(agent).ainvoke({"alert": demo_alert(args.alert_id)})
 
+    if args.mode == "no_rag":
+        return await ask(NoRagRetriever())
+    documents = document_retriever(args) if args.mode != "graph" else None
     if args.mode == "vector":
         return await ask(documents)
     async with local_driver() as driver:
@@ -60,7 +63,7 @@ def main() -> None:
     parser.add_argument("--query", required=True)
     parser.add_argument("--alert-id", default="14-21517:670874")
     parser.add_argument(
-        "--mode", choices=("vector", "graph", "hybrid"), default="hybrid"
+        "--mode", choices=("no_rag", "vector", "graph", "hybrid"), default="hybrid"
     )
     parser.add_argument("--top-k", type=int, default=5, choices=range(1, 21))
     parser.add_argument("--candidates", type=int, default=25)
