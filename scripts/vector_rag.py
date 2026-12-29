@@ -154,7 +154,7 @@ def main() -> None:
             parser.error("An evaluation case references an unknown corpus document.")
 
     name = index_name(corpus, BgeEmbedder.identity)
-    lexical = LexicalIndex(args.lexical_dir, name)
+    lexical = LexicalIndex(args.lexical_dir, corpus, BgeEmbedder.identity)
     index = ChromaVectorIndex(args.url)
     embedder = (
         None if args.strategy == "bm25" else BgeEmbedder(args.cache_dir, args.threads)
@@ -174,10 +174,10 @@ def main() -> None:
         if embedder:
             index.build(corpus, embedder)
         if args.strategy != "dense":
-            lexical.build(corpus)
+            lexical.build()
     else:
         dense = (
-            VectorRetriever(index.open(name, embedder.identity), embedder)
+            VectorRetriever(index.open(corpus, embedder.identity), embedder)
             if embedder
             else None
         )

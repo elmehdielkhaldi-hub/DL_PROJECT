@@ -3,6 +3,8 @@
 import asyncio
 import hashlib
 import json
+import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 
 import pytest
@@ -17,6 +19,7 @@ from app.rag.vector.corpus import (
     index_name,
     make_chunks,
 )
+from app.rag.vector.lexical import LexicalIndex
 from scripts.vector_rag import RetrievalCase, retrieval_scores
 from scripts.vector_mitre import mitre_documents
 from scripts.vector_sources import (
@@ -144,15 +147,25 @@ def test_build_resumes_partial_index_then_reuses_completed_collection(
     assert len(embedder.indexed) == len(records)
 
 
-def test_open_and_retrieve_preserve_provenance_and_limit(monkeypatch, alert):
+def test_open_and_retrieve_preserve_provenance_and_limit(monkeypatch, alert, corpus):
     index = ChromaVectorIndex("http://localhost:8001")
     embedder = StubEmbedder()
+    corpus.documents.pop()
+    chunk = make_chunks(corpus)[0]
+    name = index_name(corpus, embedder.identity)
+    hit = {
+        "title": chunk.title,
+        "source_url": chunk.url,
+        "page": chunk.page,
+        "source_version": chunk.source_version,
+    }
+    content = [chunk.text]
 
     def request(path, payload=None):
-        if path == "/fixture":
+        if path.startswith("/soc-vector-"):
             return {
                 "id": COLLECTION_ID,
-                "name": "fixture",
+                "name": name,
                 "metadata": {"embedding": embedder.identity, "chunks": 1},
             }
         if path.endswith("/count"):
@@ -161,23 +174,15 @@ def test_open_and_retrieve_preserve_provenance_and_limit(monkeypatch, alert):
         assert payload["n_results"] == 1
         return {
             "ids": [["vector:fixture:000000"]],
-            "documents": [["Evidence text"]],
-            "metadatas": [
-                [
-                    {
-                        "title": "Fixture",
-                        "source_url": "https://example.org/report.pdf",
-                        "page": 12,
-                    }
-                ]
-            ],
+            "documents": [content],
+            "metadatas": [[hit]],
             "distances": [[0.25]],
         }
 
     monkeypatch.setattr(index, "_request", request)
     with pytest.raises(ValueError, match="incomplete or incompatible"):
-        index.open("fixture", "different-embedder")
-    retriever = VectorRetriever(index.open("fixture", embedder.identity), embedder)
+        index.open(corpus, "different-embedder")
+    retriever = VectorRetriever(index.open(corpus, embedder.identity), embedder)
     result = asyncio.run(
         retriever.retrieve(alert, query="  suspicious sign-in  ", top_k=5)
     )
@@ -193,6 +198,13 @@ def test_open_and_retrieve_preserve_provenance_and_limit(monkeypatch, alert):
         asyncio.run(retriever.retrieve(alert, query="sign-in", top_k=0))
     with pytest.raises(ValueError, match="Query"):
         asyncio.run(retriever.retrieve(alert, query=" ", top_k=5))
+    content[0] = "Altered passage"
+    with pytest.raises(ValueError, match="differs from the approved corpus"):
+        asyncio.run(retriever.retrieve(alert, query="sign-in", top_k=1))
+    content[0] = chunk.text
+    hit["source_url"] = "https://example.org/changed.pdf"
+    with pytest.raises(ValueError, match="differs from the approved corpus"):
+        asyncio.run(retriever.retrieve(alert, query="sign-in", top_k=1))
 
 
 def test_eval_counts_unique_documents_and_actual_chunk_rank():
@@ -301,15 +313,13 @@ def test_mitre_import_keeps_active_technique_and_defensive_links():
 def test_lexical_index_matches_literal_identifiers_and_preserves_citations(
     tmp_path, corpus
 ):
-    from app.rag.vector.lexical import LexicalIndex
-
     corpus.documents[0].text = "Reference T1078.001. Review policy."
     corpus.documents[1].text = "Reference T1078.002."
-    index = LexicalIndex(tmp_path, index_name(corpus, "fixture"))
+    index = LexicalIndex(tmp_path, corpus, "fixture")
     with pytest.raises(FileNotFoundError):
         index.search("policy", 2)
-    index.build(corpus)
-    index.build(corpus)
+    index.build()
+    index.build()
     for query in ('"T1078.001"*', "policy"):
         matches = index.search(query, 5)
         assert [m.source_id for m in matches] == ["vector:fixture:000000"]
@@ -318,15 +328,27 @@ def test_lexical_index_matches_literal_identifiers_and_preserves_citations(
     assert index.search("T1078.003", 5) == []
 
 
+@pytest.mark.parametrize("column", ["body", "url"])
+def test_lexical_rejects_changed_passage_at_same_id_and_count(tmp_path, corpus, column):
+    index = LexicalIndex(tmp_path, corpus, "fixture")
+    index.build()
+    with closing(sqlite3.connect(index.path)) as connection, connection:
+        connection.execute(
+            f"UPDATE passages SET {column} = ? WHERE id = ?",
+            ("altered", "vector:fixture:000000"),
+        )
+    with pytest.raises(ValueError, match="differs from the approved corpus"):
+        index.search("defensive", 2)
+
+
 def test_fused_retrieval_deduplicates_and_respects_rerank_budget(
     tmp_path, corpus, alert
 ):
     from app.contracts import RetrievalResult
-    from app.rag.vector.lexical import LexicalIndex
     from app.rag.vector.ranking import DocumentRetriever
 
-    index = LexicalIndex(tmp_path, index_name(corpus, "fixture"))
-    index.build(corpus)
+    index = LexicalIndex(tmp_path, corpus, "fixture")
+    index.build()
     matches = index.search("evidence", 2)
 
     class Dense:

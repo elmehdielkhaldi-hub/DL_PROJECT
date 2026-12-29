@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from app.contracts import Evidence
 from app.rag.vector.citations import cited_evidence
-from app.rag.vector.corpus import VectorCorpus, index_name, make_chunks
+from app.rag.vector.corpus import VectorChunk, VectorCorpus, index_name, make_chunks
 from app.rag.vector.embeddings import Embedder
 
 BATCH_SIZE = 32
@@ -117,8 +117,10 @@ class ChromaVectorIndex:
             raise RuntimeError(f"Chroma collection {name} did not finish indexing.")
         return name
 
-    def open(self, name: str, embedding_identity: str) -> "VectorCollection":
+    def open(self, corpus: VectorCorpus, embedding_identity: str) -> "VectorCollection":
         """Resolve and validate the collection once before serving requests."""
+        name = index_name(corpus, embedding_identity)
+        reference = {chunk.id: chunk for chunk in make_chunks(corpus)}
         collection = _Collection.model_validate(
             self._request(f"/{quote(name, safe='')}")
         )
@@ -127,20 +129,25 @@ class ChromaVectorIndex:
             collection.name != name
             or collection.metadata.get("embedding") != embedding_identity
             or type(count) is not int
-            or count < 1
+            or count != len(reference)
             or self._count(collection) != count
         ):
             raise ValueError(f"Chroma collection {name} is incomplete or incompatible.")
-        return VectorCollection(self, collection.id, count)
+        return VectorCollection(self, collection.id, reference)
 
 
 class VectorCollection:
     """A validated collection handle reused across requests."""
 
-    def __init__(self, index: ChromaVectorIndex, identifier: UUID, count: int) -> None:
+    def __init__(
+        self,
+        index: ChromaVectorIndex,
+        identifier: UUID,
+        reference: dict[str, VectorChunk],
+    ) -> None:
         self._index = index
         self._id = identifier
-        self._count = count
+        self._reference = reference
 
     def search(self, vector: list[float], top_k: int) -> list[Evidence]:
         """Convert Chroma's cosine distances to similarities and retain source URLs."""
@@ -149,7 +156,7 @@ class VectorCollection:
                 f"/{self._id}/query",
                 {
                     "query_embeddings": [vector],
-                    "n_results": min(top_k, self._count),
+                    "n_results": min(top_k, len(self._reference)),
                     "include": ["documents", "metadatas", "distances"],
                 },
             )
@@ -166,6 +173,7 @@ class VectorCollection:
                 raise ValueError("Chroma returned a non-finite cosine distance.")
             evidence.append(
                 cited_evidence(
+                    self._reference,
                     source_id,
                     meta.title,
                     document,

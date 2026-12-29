@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.contracts import Evidence
 from app.rag.vector.citations import cited_evidence
-from app.rag.vector.corpus import VectorCorpus, make_chunks
+from app.rag.vector.corpus import VectorCorpus, index_name, make_chunks
 
 # Treat punctuation inside ATT&CK and CVE identifiers as part of one FTS token.
 TOKEN = re.compile(r"[^\W_]+(?:[.-][^\W_]+)*", re.UNICODE)
@@ -16,10 +16,14 @@ TOKEN = re.compile(r"[^\W_]+(?:[.-][^\W_]+)*", re.UNICODE)
 class LexicalIndex:
     """A sidecar named for the corpus fingerprint and lexical schema version."""
 
-    def __init__(self, directory: Path, collection: str) -> None:
+    def __init__(
+        self, directory: Path, corpus: VectorCorpus, embedding_identity: str
+    ) -> None:
+        collection = index_name(corpus, embedding_identity)
         self.path = directory / f"{collection}-fts-v2.sqlite3"
+        self._reference = {chunk.id: chunk for chunk in make_chunks(corpus)}
 
-    def build(self, corpus: VectorCorpus) -> None:
+    def build(self) -> None:
         """Publish schema and rows in one transaction, including on concurrent retries."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.path)) as db, db:
@@ -44,7 +48,7 @@ class LexicalIndex:
                         c.source_version,
                         c.page,
                     )
-                    for c in make_chunks(corpus)
+                    for c in self._reference.values()
                 ),
             )
 
@@ -66,4 +70,4 @@ class LexicalIndex:
                                  ORDER BY bm25(passages, 3, 1), id LIMIT ?""",
                 (expression, limit),
             )
-            return [cited_evidence(*row) for row in rows]
+            return [cited_evidence(self._reference, *row) for row in rows]
