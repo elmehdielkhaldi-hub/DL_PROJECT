@@ -55,6 +55,31 @@ python -m scripts.hybrid_rag --query "Which mitigations apply to valid accounts?
 
 Les modes disponibles sont `no_rag`, `vector`, `graph` et `hybrid`. Le mode `no_rag` sert de référence : il renvoie une liste de preuves vide sans ouvrir ChromaDB, Neo4j ni modèle.
 
+Neo4j lit `NEO4J_PASSWORD` dans `.env` ou dans l’environnement. Sous Windows, si le premier téléchargement du modèle échoue sur un lien symbolique (`WinError 1314`), relancer la même commande.
+
+## Essai réel du 29 décembre 2026
+
+L’alerte GUIDE `1063-75298:669646` est associée à la technique T1539. La question a été fixée avant de lire les résultats.
+
+```powershell
+python -m scripts.hybrid_rag --alert-id 1063-75298:669646 --query "Which mitigations apply to T1539 Steal Web Session Cookie?" --mode hybrid --json
+```
+
+| Rang | Source | Preuve |
+|---:|---|---|
+| 1 | Graphe | `attack:T1539:M1017` |
+| 2 | Corpus | `vector:mitre-t1539:001650` |
+| 3 | Graphe | `guide:alert:1063-75298:1536315` |
+| 4 | Corpus | `vector:mitre-t1550-004:000000` |
+| 5 | Graphe | `attack:T1539:TA0006` |
+
+- Le passage de rang 2 figure mot pour mot dans la fiche MITRE T1539, sous la mesure User Training. Son lien mène à cette fiche.
+- Le CSV GUIDE associe bien l’alerte à T1539. Il confirme aussi le compte et l’IP partagés avec l’alerte de rang 3.
+- La fiche T1550.004 de rang 4 est une technique voisine. Elle n’est pas associée à l’alerte dans GUIDE.
+- Le graphe relie six mesures à T1539. Une seule apparaît dans ce top 5.
+
+Un deuxième passage a donné le même résultat. Cet essai vérifie le fonctionnement sur un seul cas et ne mesure pas la pertinence.
+
 ## Tester
 
 ```powershell
@@ -65,7 +90,7 @@ Ces tests n’utilisent ni ChromaDB, ni Neo4j, ni modèle.
 
 ## Limites
 
-- **La commande n’a pas encore été lancée avec ChromaDB et Neo4j réels.** Aucun score Hybrid RAG n’est donc publié.
+- Un seul cas a été essayé avec ChromaDB et Neo4j réels. Aucun score Hybrid RAG n’est publié.
 - Les deux moteurs n’ont aujourd’hui aucun identifiant commun. La fusion alterne donc leurs résultats, le graphe en premier en cas d’égalité. Une correspondance entre une technique du graphe et sa fiche MITRE reste à valider par les deux binômes.
 - Le corpus documentaire est en anglais. Une question en français peut donner de moins bons passages, alors que le graphe reconnaît les deux langues.
 - La comparaison sans RAG, Vector, Graph et Hybrid attend un jeu de questions commun.
