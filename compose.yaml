@@ -28,6 +28,12 @@ services:
       CHROMA_URL: http://chromadb:8000
       INFERENCE_URL: http://inference:8080/v1
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      SOC_MODEL: ${SOC_MODEL:-none}
+      GUIDE_TRAIN: /data/datasets/processed/guide_v1/train.jsonl
+      AUDIT_LOG: /data/audit/web.jsonl
+    volumes:
+      - ./datasets:/data/datasets:ro
+      - audit-data:/data/audit
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     depends_on:
@@ -140,6 +146,7 @@ services:
       - ./.local:/workspace/.local
 
 volumes:
+  audit-data:
   postgres-data:
   chroma-data:
   neo4j-data:
