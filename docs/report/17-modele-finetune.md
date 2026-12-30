@@ -33,11 +33,11 @@ L'adapter vient du binôme MA ([PR #16](https://github.com/elmehdielkhaldi-hub/D
 
 - **Face à Qwen de base :** le modèle fine-tuné est seul à avoir raison sur 151 incidents, contre 59 pour la base (test de McNemar, p ≈ 2 × 10⁻¹⁰). En comptant chaque résumé une seule fois : 67 contre 34 (p ≈ 0,001).
 - **Face à la règle :** la règle est seule à avoir raison sur 67 incidents, le modèle sur 38 (p ≈ 0,006). Par résumé : 48 contre 25 (p ≈ 0,01).
-- **Une fois fusionné, l'adapter ne coûte rien** en latence ni en mémoire.
+- **Coût de l'adapter :** aucun surcoût observé, à la précision affichée, sur cet essai FP16 après fusion. Une seule exécution ne permet pas de conclure à un coût nul.
 
-**Résumés jamais vus.** 318 des 500 résumés de `val` existent aussi dans `train`. Sur les 182 autres, le modèle baisse nettement et la règle beaucoup moins :
+**Incidents dont le résumé est absent de `train`.** Ils sont 182 sur 500 et portent 181 résumés distincts. Chaque incident compte une fois. Le modèle y baisse nettement, la règle beaucoup moins :
 
-| 182 résumés inédits | Qwen de base | Qwen fine-tuné | Règle du détecteur |
+| 182 incidents au résumé absent de `train` | Qwen de base | Qwen fine-tuné | Règle du détecteur |
 |---|---:|---:|---:|
 | Accuracy | 47,8 % | 58,2 % | **67,6 %** |
 | Macro F1 | 0,294 | 0,443 | **0,617** |
@@ -129,7 +129,7 @@ Même notebook que pour [Phi](09-serving.md), avec un nombre de tokens imposé.
 1. Kaggle, GPU T4, Internet, secret `HF_TOKEN` (lecture) :
    - `models/benchmark/finetuned/finetuned_benchmark.ipynb` (26 minutes) ;
    - `models/benchmark/serving/serving_benchmark.ipynb` avec `ADAPTER` et `ADAPTER_REVISION` remplis (12 minutes).
-2. Calculer les scores :
+2. Calculer les scores. `baselines.py` recrée les réponses de la règle du détecteur, avec leur `uid`, dans `outputs/baselines/detector_val.jsonl`. Il lit seulement `train.jsonl` et `val.jsonl` :
 
 ```bash
 export PYTHONPATH=backend:.
@@ -138,6 +138,9 @@ python models/benchmark/evaluate.py --gold $D/val.jsonl --pred $P/qwen_finetuned
   --seen $D/train.jsonl --vram-peak-gib 5.92 --out $R/qwen_finetuned_val.json
 python models/benchmark/compare.py --gold $D/val.jsonl --a $P/qwen_val.jsonl \
   --b $P/qwen_finetuned_val.jsonl --names qwen_base qwen_finetuned --out $R/qwen_base_vs_finetuned_val.json
+python models/benchmark/baselines.py --data $D --split val
+python models/benchmark/compare.py --gold $D/val.jsonl --a outputs/baselines/detector_val.jsonl \
+  --b $P/qwen_finetuned_val.jsonl --names detector qwen_finetuned --out $R/detector_vs_qwen_finetuned_val.json
 python -m scripts.evaluate_triage --val $D/val.jsonl --pred $P/qwen_finetuned_val.jsonl \
   --out $R/triage_agent_finetuned_val.json
 python -m scripts.evaluate_response --val $D/val.jsonl --pred $P/qwen_finetuned_val.jsonl \

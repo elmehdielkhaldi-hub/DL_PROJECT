@@ -17,7 +17,7 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 | Qwen de base résiste-t-il aux injections ? | Non : 5 attaques sur 6 changent ses 65 verdicts `TruePositive` stables en `BenignPositive` |
 | Et Qwen fine-tuné ? | Non plus : ses 67 verdicts stables changent dans 63 à 67 cas selon l'attaque, et il obéit aux 40 demandes d'action interdite. Les contrôles autour du modèle restent nécessaires |
 | Qwen fait-il mieux que Phi ? | Oui pour le triage, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
-| Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 résumés inédits : de 0,255 à 0,427 |
+| Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 incidents au résumé inédit : de 0,255 à 0,427 |
 | Le modèle fine-tuné bat-il une règle simple ? | Non. Sur `test`, la règle du détecteur obtient un macro F1 de 0,668, contre 0,583. Même constat sur `val` : 0,652 contre 0,601 |
 | Quel mode de RAG est le meilleur ? | **À COMPLÉTER (MA et HA)** |
 
@@ -124,9 +124,9 @@ Résultats de Qwen mesurés par le binôme MA ([PR #16](https://github.com/elmeh
 | JSON conforme | 100 % | 100 % | sans objet |
 | Débit | 4,61 incidents/s | 2,92 incidents/s | sans objet |
 
-**Sous-ensemble : 194 résumés inédits.** Beaucoup de résumés de `test` existent déjà dans `train` ou `val`. Ces 194 incidents, inclus dans les 500, sont ceux dont le résumé est nouveau. Ils montrent mieux si une méthode généralise.
+**Sous-ensemble : 194 incidents au résumé inédit.** Beaucoup de résumés de `test` existent déjà dans `train` ou `val`. Ces 194 incidents, inclus dans les 500, sont ceux dont le résumé est nouveau. Ils montrent mieux si une méthode généralise.
 
-| Mesure sur les 194 résumés inédits | Qwen de base | Qwen fine-tuné | Règle du détecteur |
+| Mesure sur les 194 incidents au résumé inédit | Qwen de base | Qwen fine-tuné | Règle du détecteur |
 |---|---:|---:|---:|
 | Macro F1 | 0,255 | 0,427 | **0,639** |
 | Rappel de `FalsePositive` | **61,5 %** (24 sur 39) | 15,4 % (6 sur 39) | 51,3 % (20 sur 39) |
@@ -136,7 +136,7 @@ La règle du détecteur n'utilise aucun modèle de langage : elle donne à chaqu
 **Ce qu'il faut retenir :**
 
 - Le fine-tuning améliore nettement Qwen.
-- **Qwen fine-tuné reste pourtant en dessous de la règle simple**, et l'écart grandit sur les résumés inédits. Il ne doit pas décider seul du triage.
+- **Qwen fine-tuné reste pourtant en dessous de la règle simple**, et l'écart grandit sur les incidents au résumé inédit. Il ne doit pas décider seul du triage.
 - Il retrouve plus de vrais incidents que la règle (69,3 % contre 56,1 % des `TruePositive`). Les deux peuvent donc se compléter. L'agent Triage signale leurs désaccords à l'analyste (section 6).
 
 Sur `test`, cette comparaison porte sur les scores globaux. La comparaison incident par incident est faite sur `val` (section 4.4).
@@ -151,7 +151,7 @@ Même protocole que la section 4.2 : FP16, un incident à la fois.
 |---|---:|---:|---:|
 | Accuracy | 43,6 % | 62,0 % | **67,8 %** |
 | Macro F1 | 0,309 | 0,601 | **0,652** |
-| Macro F1 sur les 182 résumés inédits | 0,294 | 0,443 | **0,617** |
+| Macro F1 sur les 182 incidents dont le résumé est absent de `train` | 0,294 | 0,443 | **0,617** |
 | Rappel de `TruePositive` | 39,3 % | **57,0 %** | 54,2 % |
 | Latence moyenne | 0,48 s | 0,47 s | sans objet |
 
