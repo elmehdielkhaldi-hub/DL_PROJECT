@@ -1,0 +1,1716 @@
+{
+  "top_k": 5,
+  "summary": {
+    "no_rag": {
+      "questions": 39,
+      "evidence": 0
+    },
+    "vector": {
+      "graph": {
+        "questions": 15,
+        "recall_at_5": 0.0,
+        "mrr_at_5": 0.0,
+        "all_sources_found": 0
+      },
+      "documents": {
+        "questions": 12,
+        "recall_at_5": 0.75,
+        "mrr_at_5": 0.6042,
+        "all_sources_found": 9
+      },
+      "both": {
+        "questions": 12,
+        "recall_at_5": 0.3667,
+        "mrr_at_5": 1.0,
+        "all_sources_found": 0
+      },
+      "all": {
+        "questions": 39,
+        "recall_at_5": 0.3436,
+        "mrr_at_5": 0.4936,
+        "all_sources_found": 9
+      }
+    },
+    "graph": {
+      "graph": {
+        "questions": 15,
+        "recall_at_5": 0.9333,
+        "mrr_at_5": 0.9,
+        "all_sources_found": 15
+      },
+      "documents": {
+        "questions": 12,
+        "recall_at_5": 0.0,
+        "mrr_at_5": 0.0,
+        "all_sources_found": 0
+      },
+      "both": {
+        "questions": 12,
+        "recall_at_5": 0.6,
+        "mrr_at_5": 1.0,
+        "all_sources_found": 0
+      },
+      "all": {
+        "questions": 39,
+        "recall_at_5": 0.5436,
+        "mrr_at_5": 0.6538,
+        "all_sources_found": 15
+      }
+    },
+    "hybrid": {
+      "graph": {
+        "questions": 15,
+        "recall_at_5": 0.7778,
+        "mrr_at_5": 0.8667,
+        "all_sources_found": 15
+      },
+      "documents": {
+        "questions": 12,
+        "recall_at_5": 0.625,
+        "mrr_at_5": 0.2917,
+        "all_sources_found": 8
+      },
+      "both": {
+        "questions": 12,
+        "recall_at_5": 0.8333,
+        "mrr_at_5": 1.0,
+        "all_sources_found": 12
+      },
+      "all": {
+        "questions": 39,
+        "recall_at_5": 0.7479,
+        "mrr_at_5": 0.7308,
+        "all_sources_found": 35
+      }
+    }
+  },
+  "cases": {
+    "vector": [
+      {
+        "case_id": "graph-user-01",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1682:000000",
+          "vector:mitre-t1114-002:000450",
+          "vector:mitre-t1584-006:000000",
+          "vector:mitre-t1583-006:000000",
+          "vector:mitre-t1102-002:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-user-02",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1027-018:000000",
+          "vector:mitre-t1027:001200",
+          "vector:mitre-t1176-001:001350",
+          "vector:mitre-t1070-006:000000",
+          "vector:mitre-t1036-008:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-user-03",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1008:000000",
+          "vector:mitre-t1012:000000",
+          "vector:mitre-t1546-016:000000",
+          "vector:mitre-t1102-002:000000",
+          "vector:mitre-t1069-002:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-ip-01",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1590-005:000150",
+          "vector:mitre-t1595-001:000150",
+          "vector:mitre-t1590-005:000000",
+          "vector:mitre-t1595-001:000000",
+          "vector:mitre-t1102-002:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-ip-02",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1102-002:000000",
+          "vector:mitre-t1590-005:000150",
+          "vector:mitre-t1187:000000",
+          "vector:mitre-t1595-001:000150",
+          "vector:mitre-t1204-001:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-ip-03",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1590-005:000000",
+          "vector:mitre-t1595-001:000000",
+          "vector:mitre-t1114-002:000450",
+          "vector:mitre-t1590-005:000150",
+          "vector:mitre-t1595-001:000150"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-host-01",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1673:000000",
+          "vector:mitre-t1204-002:000000",
+          "vector:mitre-t1070-006:000000",
+          "vector:mitre-t1556:001500",
+          "vector:mitre-t1547-008:000300"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-host-02",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1682:000000",
+          "vector:nist-p020:000000",
+          "vector:mitre-t1552-008:000300",
+          "vector:mitre-t1114-002:000450",
+          "vector:mitre-t1213-005:000450"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-host-03",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1673:000000",
+          "vector:mitre-t1114:000750",
+          "vector:mitre-t1008:000000",
+          "vector:mitre-t1556:001500",
+          "vector:mitre-t1547-008:000300"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-tactic-01",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1137-003:000000",
+          "vector:nist-p013:000000",
+          "vector:mitre-t1056-002:000000",
+          "vector:nist-p031:000150",
+          "vector:mitre-t1137-004:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-tactic-02",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1016-002:000000",
+          "vector:mitre-t1012:000000",
+          "vector:mitre-t1518:000000",
+          "vector:mitre-t1600:000000",
+          "vector:mitre-t1614:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-tactic-03",
+        "group": "graph",
+        "retrieved": [
+          "vector:cisa-p022:000300",
+          "vector:mitre-t1213-001:000750",
+          "vector:cisa-p017:000000",
+          "vector:mitre-t1012:000000",
+          "vector:cisa-p003:000150"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-mitigation-01",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1056-002:000000",
+          "vector:nist-p013:000000",
+          "vector:mitre-t1606-001:000000",
+          "vector:nist-p031:000150",
+          "vector:mitre-t1552-008:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-mitigation-02",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1679:000000",
+          "vector:mitre-t1588-002:000000",
+          "vector:mitre-t1592-002:000000",
+          "vector:mitre-t1218-010:000000",
+          "vector:mitre-t1597-002:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "graph-mitigation-03",
+        "group": "graph",
+        "retrieved": [
+          "vector:mitre-t1599-001:000000",
+          "vector:mitre-t1679:000000",
+          "vector:mitre-t1012:000000",
+          "vector:mitre-t1599:000000",
+          "vector:mitre-t1020:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-mitre-valid-accounts",
+        "group": "documents",
+        "retrieved": [
+          "vector:mitre-t1078:000000",
+          "vector:mitre-t1078-004:000000",
+          "vector:mitre-t1547-005:000000",
+          "vector:mitre-t1547-002:000000",
+          "vector:mitre-t1556-009:000000"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-mitre-recovery-inhibition",
+        "group": "documents",
+        "retrieved": [
+          "vector:mitre-t1490:000000",
+          "vector:mitre-t1561:000000",
+          "vector:mitre-t1485:000000",
+          "vector:mitre-t1561-001:000000",
+          "vector:mitre-t1561-002:000000"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-mitre-credential-access",
+        "group": "documents",
+        "retrieved": [
+          "vector:mitre-t1599:000000",
+          "vector:mitre-t1003:000000",
+          "vector:mitre-t1056-004:000000",
+          "vector:mitre-t1547-008:000000",
+          "vector:mitre-t1599-001:000000"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-nist-incident-definition",
+        "group": "documents",
+        "retrieved": [
+          "vector:nist-p011:000300",
+          "vector:nist-p011:000000",
+          "vector:nist-p005:000000",
+          "vector:nist-p002:000000",
+          "vector:nist-p047:000000"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-nist-response-functions",
+        "group": "documents",
+        "retrieved": [
+          "vector:nist-p014:000000",
+          "vector:nist-p013:000000",
+          "vector:nist-p011:000150",
+          "vector:nist-p009:000000",
+          "vector:nist-p013:000150"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.25,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-nist-containment",
+        "group": "documents",
+        "retrieved": [
+          "vector:nist-p040:000150",
+          "vector:nist-p040:000000",
+          "vector:nist-p041:000000",
+          "vector:nist-p036:000150",
+          "vector:nist-p038:000150"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-nist-recovery-backups",
+        "group": "documents",
+        "retrieved": [
+          "vector:nist-p042:000150",
+          "vector:nist-p042:000300",
+          "vector:cisa-p014:000300",
+          "vector:cisa-p005:000150",
+          "vector:mitre-t1491:000150"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-cisa-ransomware-guide",
+        "group": "documents",
+        "retrieved": [
+          "vector:nist-p035:000150",
+          "vector:cisa-p006:000150",
+          "vector:cisa-p021:000000",
+          "vector:nist-p028:000000",
+          "vector:nist-p016:000300"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-cisa-offline-backups",
+        "group": "documents",
+        "retrieved": [
+          "vector:cisa-p005:000150",
+          "vector:cisa-p021:000000",
+          "vector:cisa-p005:000300",
+          "vector:cisa-p015:000300",
+          "vector:cisa-p005:000000"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-cisa-phishing",
+        "group": "documents",
+        "retrieved": [
+          "vector:mitre-t1552-001:000900",
+          "vector:mitre-t1566-002:001200",
+          "vector:mitre-t1204-003:000750",
+          "vector:mitre-t1213-002:000750",
+          "vector:mitre-t1003-002:000900"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-cisa-preserve-evidence",
+        "group": "documents",
+        "retrieved": [
+          "vector:cisa-p021:000000",
+          "vector:cisa-p021:000150",
+          "vector:nist-p037:000150",
+          "vector:cisa-p025:000000",
+          "vector:cisa-p021:000300"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-cisa-indicators",
+        "group": "documents",
+        "retrieved": [
+          "vector:cisa-p028:000000",
+          "vector:cisa-p021:000000",
+          "vector:nist-p010:000150",
+          "vector:nist-p034:000150",
+          "vector:nist-p035:000150"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-01",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1485:000000",
+          "vector:mitre-t1485:000900",
+          "vector:mitre-t1490:000000",
+          "vector:mitre-t1070-005:000000",
+          "vector:mitre-t1485:000150"
+        ],
+        "recall_at_5": 0.25,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-02",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1110:000000",
+          "vector:mitre-t1110:001350",
+          "vector:mitre-t1600:000000",
+          "vector:mitre-t1027-008:000000",
+          "vector:mitre-t1110:001200"
+        ],
+        "recall_at_5": 0.2,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-03",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1041:000000",
+          "vector:mitre-t1048-001:000000",
+          "vector:mitre-t1041:000150",
+          "vector:mitre-t1071-001:000000",
+          "vector:mitre-t1011:000000"
+        ],
+        "recall_at_5": 0.3333333333333333,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-04",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1486:000000",
+          "vector:mitre-t1565:000000",
+          "vector:mitre-t1565-002:000000",
+          "vector:mitre-t1565-001:000000",
+          "vector:mitre-t1496:000000"
+        ],
+        "recall_at_5": 0.3333333333333333,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-05",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1200:000000",
+          "vector:mitre-t1600-002:000000",
+          "vector:mitre-t1200:000450",
+          "vector:mitre-t1592-001:000000",
+          "vector:mitre-t1219-003:000000"
+        ],
+        "recall_at_5": 0.3333333333333333,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-06",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1204-001:000000",
+          "vector:mitre-t1204-001:000300",
+          "vector:mitre-t1600-002:000000",
+          "vector:mitre-t1070-005:000000",
+          "vector:mitre-t1204-001:000150"
+        ],
+        "recall_at_5": 0.25,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-01",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1566-002:000000",
+          "vector:mitre-t1598-003:000000",
+          "vector:mitre-t1534:000000",
+          "vector:mitre-t1566-001:000000",
+          "vector:mitre-t1566-003:000000"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-02",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1566-001:000000",
+          "vector:mitre-t1534:000000",
+          "vector:mitre-t1566-003:000000",
+          "vector:mitre-t1566-001:001800",
+          "vector:mitre-t1027-008:000000"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-03",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1078:000000",
+          "vector:mitre-t1078:002700",
+          "vector:mitre-t1087-003:000000",
+          "vector:mitre-t1027-008:000000",
+          "vector:mitre-t1078:000750"
+        ],
+        "recall_at_5": 0.2,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-04",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1210:000000",
+          "vector:mitre-t1018:000000",
+          "vector:mitre-t1074-002:000000",
+          "vector:mitre-t1200:000000",
+          "vector:mitre-t1210:000150"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-05",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1202:000000",
+          "vector:mitre-t1104:000000",
+          "vector:mitre-t1698:000000",
+          "vector:mitre-t1678:000000",
+          "vector:mitre-t1698:000750"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-06",
+        "group": "both",
+        "retrieved": [
+          "vector:mitre-t1059-001:000000",
+          "vector:mitre-t1027-008:000000",
+          "vector:mitre-t1059-001:001500",
+          "vector:mitre-t1016-001:000000",
+          "vector:mitre-t1059-001:000450"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      }
+    ],
+    "graph": [
+      {
+        "case_id": "graph-user-01",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:36-939:733670",
+          "guide:alert:36-325001:262315",
+          "guide:alert:36-379669:419461",
+          "guide:alert:36-379734:419772",
+          "guide:alert:36-380008:421128"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-user-02",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:263-26697:165029",
+          "guide:alert:263-95174:522015",
+          "attack:T1078:TA0001",
+          "attack:T1078:M1013",
+          "attack:T1078:TA0003"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-user-03",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:1-481:108426",
+          "guide:alert:1-481:160323",
+          "guide:alert:1-481:164025",
+          "guide:alert:1-481:183402",
+          "guide:alert:1-481:103020"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-ip-01",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:1652-66747:1158429"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-ip-02",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:11-427092:1016729",
+          "guide:alert:11-427368:811280",
+          "attack:T1078:TA0001",
+          "attack:T1078:M1013",
+          "attack:T1078:TA0003"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-ip-03",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:32-829:200335",
+          "guide:alert:32-216878:55100",
+          "guide:alert:32-829:38536",
+          "guide:alert:32-829:55773"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-host-01",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:834-1907:700703",
+          "attack:T1007:TA0007",
+          "attack:T1047:M1018",
+          "attack:T1016:TA0007",
+          "attack:T1047:M1026"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-host-02",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:507-58263:599564",
+          "attack:T1059.001:TA0002",
+          "attack:T1059.001:M1026",
+          "guide:alert:507-58263:634006",
+          "attack:T1059.001:M1038"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-host-03",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:580-14075:152751",
+          "guide:alert:580-14075:19474",
+          "attack:T1047:TA0002",
+          "attack:T1047:M1018",
+          "guide:alert:580-14075:418377"
+        ],
+        "recall_at_5": 0.75,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-tactic-01",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1566:TA0001",
+          "guide:alert:45-103053:1466447",
+          "attack:T1566:M1017",
+          "guide:alert:45-138499:1470193",
+          "attack:T1566:M1021"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-tactic-02",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1497.002:TA0005",
+          "attack:T1497.002:TA0007"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-tactic-03",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1078.004:TA0001",
+          "guide:alert:5-278:101877",
+          "attack:T1078.004:TA0003",
+          "attack:T1078.004:M1015",
+          "attack:T1078.004:TA0004"
+        ],
+        "recall_at_5": 0.75,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-mitigation-01",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1218.011:TA0005",
+          "attack:T1218.011:M1050"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-mitigation-02",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1071:TA0011",
+          "attack:T1071:M1031",
+          "guide:alert:238-1095:1088255",
+          "attack:T1071:M1037",
+          "guide:alert:238-1095:1088980"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-mitigation-03",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1539:TA0006",
+          "attack:T1539:M1017",
+          "guide:alert:1063-75298:1536315",
+          "attack:T1539:M1021",
+          "attack:T1539:M1032"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-mitre-valid-accounts",
+        "group": "documents",
+        "retrieved": [
+          "guide:alert:23-107:1284945",
+          "attack:T1078:TA0001",
+          "guide:alert:23-107:370954",
+          "attack:T1078:TA0003",
+          "attack:T1078:M1013"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-mitre-recovery-inhibition",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "attack:T1078:TA0003",
+          "attack:T1078:M1013",
+          "attack:T1078:TA0004",
+          "attack:T1078:TA0005"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-mitre-credential-access",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "guide:alert:556-4037:514819",
+          "attack:T1078:TA0003",
+          "attack:T1078:M1013",
+          "attack:T1078:TA0004"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-nist-incident-definition",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1566:TA0001",
+          "attack:T1566:M1017",
+          "attack:T1566:M1021",
+          "attack:T1566:M1031",
+          "attack:T1566:M1047"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-nist-response-functions",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "attack:T1078:M1013",
+          "attack:T1078:TA0003",
+          "attack:T1078:M1015",
+          "attack:T1078:TA0004"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-nist-containment",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "attack:T1078:M1013",
+          "attack:T1078:TA0003",
+          "attack:T1078:M1015",
+          "attack:T1078:TA0004"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-nist-recovery-backups",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1566.002:TA0001",
+          "attack:T1566.002:M1017",
+          "attack:T1566.002:M1018",
+          "attack:T1566.002:M1021",
+          "attack:T1566.002:M1047"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-cisa-ransomware-guide",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1566.002:TA0001",
+          "attack:T1566.002:M1017",
+          "attack:T1566.002:M1018",
+          "attack:T1566.002:M1021",
+          "attack:T1566.002:M1047"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-cisa-offline-backups",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1566:TA0001",
+          "attack:T1566:M1017",
+          "attack:T1566:M1021",
+          "attack:T1566:M1031",
+          "attack:T1566:M1047"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-cisa-phishing",
+        "group": "documents",
+        "retrieved": [
+          "guide:alert:77-25515:148579",
+          "attack:T1566:TA0001",
+          "attack:T1566:M1017",
+          "attack:T1566:M1021",
+          "attack:T1566:M1031"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-cisa-preserve-evidence",
+        "group": "documents",
+        "retrieved": [
+          "guide:alert:195-26388:409645",
+          "attack:T1078:TA0001",
+          "attack:T1078:M1013",
+          "guide:alert:195-26388:1201417",
+          "attack:T1078:TA0003"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-cisa-indicators",
+        "group": "documents",
+        "retrieved": [
+          "guide:alert:286-47621:22586",
+          "attack:T1566:TA0001",
+          "attack:T1566:M1017",
+          "guide:alert:286-47621:31616",
+          "attack:T1566:M1021"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-01",
+        "group": "both",
+        "retrieved": [
+          "attack:T1485:M1018",
+          "guide:alert:194-111444:1152166",
+          "attack:T1485:TA0040",
+          "attack:T1485:M1032",
+          "attack:T1485:M1053"
+        ],
+        "recall_at_5": 0.75,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-02",
+        "group": "both",
+        "retrieved": [
+          "attack:T1110:M1018",
+          "guide:alert:6-59373:674619",
+          "attack:T1110:TA0006",
+          "attack:T1110:M1027",
+          "attack:T1110:M1032"
+        ],
+        "recall_at_5": 0.6,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-03",
+        "group": "both",
+        "retrieved": [
+          "attack:T1041:M1031",
+          "attack:T1041:TA0010",
+          "attack:T1041:M1057"
+        ],
+        "recall_at_5": 0.6666666666666666,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-04",
+        "group": "both",
+        "retrieved": [
+          "attack:T1486:M1040",
+          "attack:T1486:TA0040",
+          "attack:T1486:M1053"
+        ],
+        "recall_at_5": 0.6666666666666666,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-05",
+        "group": "both",
+        "retrieved": [
+          "attack:T1200:M1034",
+          "attack:T1200:TA0001",
+          "attack:T1200:M1035"
+        ],
+        "recall_at_5": 0.6666666666666666,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-06",
+        "group": "both",
+        "retrieved": [
+          "attack:T1204.001:M1017",
+          "guide:alert:1531-30191:474924",
+          "attack:T1204.001:TA0002",
+          "attack:T1204.001:M1021",
+          "attack:T1204.001:M1031"
+        ],
+        "recall_at_5": 0.75,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-01",
+        "group": "both",
+        "retrieved": [
+          "attack:T1566.002:TA0001",
+          "attack:T1566.002:M1017",
+          "attack:T1566.002:M1018",
+          "attack:T1566.002:M1021",
+          "attack:T1566.002:M1047"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-02",
+        "group": "both",
+        "retrieved": [
+          "attack:T1566.001:TA0001",
+          "attack:T1566.001:M1017",
+          "attack:T1566.001:M1018",
+          "attack:T1566.001:M1021",
+          "attack:T1566.001:M1031"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-03",
+        "group": "both",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "guide:alert:168-219591:1152057",
+          "attack:T1078:TA0003",
+          "attack:T1078:M1013",
+          "attack:T1078:TA0004"
+        ],
+        "recall_at_5": 0.6,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-04",
+        "group": "both",
+        "retrieved": [
+          "attack:T1210:TA0008",
+          "attack:T1210:M1016",
+          "attack:T1210:M1019",
+          "attack:T1210:M1026",
+          "attack:T1210:M1030"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-05",
+        "group": "both",
+        "retrieved": [
+          "attack:T1202:TA0005",
+          "guide:alert:27-25175:114518",
+          "guide:alert:27-25175:44587",
+          "guide:alert:27-25175:114516",
+          "guide:alert:27-25175:114517"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-tactic-06",
+        "group": "both",
+        "retrieved": [
+          "attack:T1059.001:TA0002",
+          "guide:alert:8-92297:597885",
+          "attack:T1059.001:M1026",
+          "guide:alert:8-92297:600142",
+          "attack:T1059.001:M1038"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": false
+      }
+    ],
+    "hybrid": [
+      {
+        "case_id": "graph-user-01",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:36-939:733670",
+          "vector:mitre-t1682:000000",
+          "guide:alert:36-325001:262315",
+          "vector:mitre-t1114-002:000450",
+          "guide:alert:36-379669:419461"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-user-02",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:263-26697:165029",
+          "vector:mitre-t1027-018:000000",
+          "guide:alert:263-95174:522015",
+          "vector:mitre-t1027:001200",
+          "attack:T1078:TA0001"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-user-03",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:1-481:108426",
+          "vector:mitre-t1008:000000",
+          "guide:alert:1-481:160323",
+          "vector:mitre-t1012:000000",
+          "guide:alert:1-481:164025"
+        ],
+        "recall_at_5": 0.75,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-ip-01",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:1652-66747:1158429",
+          "vector:mitre-t1590-005:000150",
+          "vector:mitre-t1595-001:000150",
+          "vector:mitre-t1102-002:000000",
+          "vector:cisa-p009:000000"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-ip-02",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:11-427092:1016729",
+          "vector:mitre-t1102-002:000000",
+          "guide:alert:11-427368:811280",
+          "vector:mitre-t1590-005:000150",
+          "attack:T1078:TA0001"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-ip-03",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:32-829:200335",
+          "vector:mitre-t1590-005:000000",
+          "guide:alert:32-216878:55100",
+          "vector:mitre-t1595-001:000000",
+          "guide:alert:32-829:38536"
+        ],
+        "recall_at_5": 0.75,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-host-01",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:834-1907:700703",
+          "vector:mitre-t1673:000000",
+          "attack:T1007:TA0007",
+          "vector:mitre-t1204-002:000000",
+          "attack:T1047:M1018"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-host-02",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:507-58263:599564",
+          "vector:mitre-t1682:000000",
+          "attack:T1059.001:TA0002",
+          "vector:nist-p020:000000",
+          "attack:T1059.001:M1026"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-host-03",
+        "group": "graph",
+        "retrieved": [
+          "guide:alert:580-14075:152751",
+          "vector:mitre-t1673:000000",
+          "guide:alert:580-14075:19474",
+          "vector:mitre-t1114:000750",
+          "attack:T1047:TA0002"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-tactic-01",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1566:TA0001",
+          "vector:mitre-t1137-003:000000",
+          "guide:alert:45-103053:1466447",
+          "vector:nist-p013:000000",
+          "attack:T1566:M1017"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-tactic-02",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1497.002:TA0005",
+          "vector:mitre-t1016-002:000000",
+          "attack:T1497.002:TA0007",
+          "vector:mitre-t1012:000000",
+          "vector:mitre-t1518:000000"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-tactic-03",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1078.004:TA0001",
+          "vector:cisa-p022:000300",
+          "guide:alert:5-278:101877",
+          "vector:mitre-t1213-001:000750",
+          "attack:T1078.004:TA0003"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-mitigation-01",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1218.011:TA0005",
+          "vector:mitre-t1056-002:000000",
+          "attack:T1218.011:M1050",
+          "vector:nist-p013:000000",
+          "vector:mitre-t1606-001:000000"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.3333333333333333,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-mitigation-02",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1071:TA0011",
+          "vector:mitre-t1679:000000",
+          "attack:T1071:M1031",
+          "vector:mitre-t1588-002:000000",
+          "guide:alert:238-1095:1088255"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 0.3333333333333333,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "graph-mitigation-03",
+        "group": "graph",
+        "retrieved": [
+          "attack:T1539:TA0006",
+          "vector:mitre-t1599-001:000000",
+          "attack:T1539:M1017",
+          "vector:mitre-t1679:000000",
+          "guide:alert:1063-75298:1536315"
+        ],
+        "recall_at_5": 0.16666666666666666,
+        "rr_at_5": 0.3333333333333333,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-mitre-valid-accounts",
+        "group": "documents",
+        "retrieved": [
+          "guide:alert:23-107:1284945",
+          "vector:mitre-t1078:000000",
+          "attack:T1078:TA0001",
+          "vector:mitre-t1078-004:000000",
+          "guide:alert:23-107:370954"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-mitre-recovery-inhibition",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "vector:mitre-t1490:000000",
+          "attack:T1078:TA0003",
+          "vector:mitre-t1561:000000",
+          "attack:T1078:M1013"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-mitre-credential-access",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "vector:mitre-t1599:000000",
+          "guide:alert:556-4037:514819",
+          "vector:mitre-t1003:000000",
+          "attack:T1078:TA0003"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.25,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-nist-incident-definition",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1566:TA0001",
+          "vector:nist-p011:000300",
+          "attack:T1566:M1017",
+          "vector:nist-p005:000000",
+          "attack:T1566:M1021"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-nist-response-functions",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "vector:nist-p014:000000",
+          "attack:T1078:M1013",
+          "vector:nist-p013:000000",
+          "attack:T1078:TA0003"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-nist-containment",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "vector:nist-p040:000150",
+          "attack:T1078:M1013",
+          "vector:nist-p041:000000",
+          "attack:T1078:TA0003"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-nist-recovery-backups",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1566.002:TA0001",
+          "vector:nist-p042:000150",
+          "attack:T1566.002:M1017",
+          "vector:cisa-p014:000300",
+          "attack:T1566.002:M1018"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-cisa-ransomware-guide",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1566.002:TA0001",
+          "vector:nist-p035:000150",
+          "attack:T1566.002:M1017",
+          "vector:cisa-p006:000150",
+          "attack:T1566.002:M1018"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.25,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-cisa-offline-backups",
+        "group": "documents",
+        "retrieved": [
+          "attack:T1566:TA0001",
+          "vector:cisa-p005:000150",
+          "attack:T1566:M1017",
+          "vector:cisa-p021:000000",
+          "attack:T1566:M1021"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-cisa-phishing",
+        "group": "documents",
+        "retrieved": [
+          "guide:alert:77-25515:148579",
+          "vector:mitre-t1552-001:000900",
+          "attack:T1566:TA0001",
+          "vector:mitre-t1566-002:001200",
+          "attack:T1566:M1017"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "documents-cisa-preserve-evidence",
+        "group": "documents",
+        "retrieved": [
+          "guide:alert:195-26388:409645",
+          "vector:cisa-p021:000000",
+          "attack:T1078:TA0001",
+          "vector:nist-p037:000150",
+          "attack:T1078:M1013"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 0.5,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "documents-cisa-indicators",
+        "group": "documents",
+        "retrieved": [
+          "guide:alert:286-47621:22586",
+          "vector:cisa-p028:000000",
+          "attack:T1566:TA0001",
+          "vector:cisa-p021:000000",
+          "attack:T1566:M1017"
+        ],
+        "recall_at_5": 0.0,
+        "rr_at_5": 0.0,
+        "all_sources_found": false
+      },
+      {
+        "case_id": "both-mitigation-01",
+        "group": "both",
+        "retrieved": [
+          "attack:T1485:M1018",
+          "vector:mitre-t1485:000000",
+          "guide:alert:194-111444:1152166",
+          "vector:mitre-t1490:000000",
+          "attack:T1485:TA0040"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-mitigation-02",
+        "group": "both",
+        "retrieved": [
+          "attack:T1110:M1018",
+          "vector:mitre-t1110:000000",
+          "guide:alert:6-59373:674619",
+          "vector:mitre-t1600:000000",
+          "attack:T1110:TA0006"
+        ],
+        "recall_at_5": 0.4,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-mitigation-03",
+        "group": "both",
+        "retrieved": [
+          "attack:T1041:M1031",
+          "vector:mitre-t1041:000000",
+          "attack:T1041:TA0010",
+          "vector:mitre-t1048-001:000000",
+          "attack:T1041:M1057"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-mitigation-04",
+        "group": "both",
+        "retrieved": [
+          "attack:T1486:M1040",
+          "vector:mitre-t1486:000000",
+          "attack:T1486:TA0040",
+          "vector:mitre-t1565:000000",
+          "attack:T1486:M1053"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-mitigation-05",
+        "group": "both",
+        "retrieved": [
+          "attack:T1200:M1034",
+          "vector:mitre-t1200:000000",
+          "attack:T1200:TA0001",
+          "vector:mitre-t1600-002:000000",
+          "attack:T1200:M1035"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-mitigation-06",
+        "group": "both",
+        "retrieved": [
+          "attack:T1204.001:M1017",
+          "vector:mitre-t1204-001:000000",
+          "guide:alert:1531-30191:474924",
+          "vector:mitre-t1600-002:000000",
+          "attack:T1204.001:TA0002"
+        ],
+        "recall_at_5": 0.5,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-tactic-01",
+        "group": "both",
+        "retrieved": [
+          "attack:T1566.002:TA0001",
+          "vector:mitre-t1566-002:000000",
+          "attack:T1566.002:M1017",
+          "vector:mitre-t1598-003:000000",
+          "attack:T1566.002:M1018"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-tactic-02",
+        "group": "both",
+        "retrieved": [
+          "attack:T1566.001:TA0001",
+          "vector:mitre-t1566-001:000000",
+          "attack:T1566.001:M1017",
+          "vector:mitre-t1534:000000",
+          "attack:T1566.001:M1018"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-tactic-03",
+        "group": "both",
+        "retrieved": [
+          "attack:T1078:TA0001",
+          "vector:mitre-t1078:000000",
+          "guide:alert:168-219591:1152057",
+          "vector:mitre-t1087-003:000000",
+          "attack:T1078:TA0003"
+        ],
+        "recall_at_5": 0.6,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-tactic-04",
+        "group": "both",
+        "retrieved": [
+          "attack:T1210:TA0008",
+          "vector:mitre-t1210:000000",
+          "attack:T1210:M1016",
+          "vector:mitre-t1018:000000",
+          "attack:T1210:M1019"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-tactic-05",
+        "group": "both",
+        "retrieved": [
+          "attack:T1202:TA0005",
+          "vector:mitre-t1202:000000",
+          "guide:alert:27-25175:114518",
+          "vector:mitre-t1104:000000",
+          "guide:alert:27-25175:44587"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      },
+      {
+        "case_id": "both-tactic-06",
+        "group": "both",
+        "retrieved": [
+          "attack:T1059.001:TA0002",
+          "vector:mitre-t1059-001:000000",
+          "guide:alert:8-92297:597885",
+          "vector:mitre-t1027-008:000000",
+          "attack:T1059.001:M1026"
+        ],
+        "recall_at_5": 1.0,
+        "rr_at_5": 1.0,
+        "all_sources_found": true
+      }
+    ]
+  }
+}
