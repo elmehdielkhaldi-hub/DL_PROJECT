@@ -9,7 +9,7 @@ from typing import NotRequired, TypedDict
 from pydantic import BaseModel, Field, TypeAdapter
 
 from app.agents.threat_intelligence import ThreatIntelligenceState
-from app.contracts import Alert, Evidence
+from app.contracts import Alert, Evidence, RetrievalResult
 from app.inference.client import InferenceClient
 from app.llmops.langfuse import prompt_version
 from app.security.audit import redact
@@ -21,6 +21,8 @@ from .timeline import Correlation, Event, SharedLink, correlate
 
 logger = logging.getLogger(__name__)
 _LINKS = TypeAdapter(list[SharedLink])
+# Keep the prompt short: one passage holds up to 180 words.
+MAX_PASSAGES = 2
 
 
 class InvestigationState(ThreatIntelligenceState):
@@ -55,6 +57,10 @@ def _sources(state: InvestigationState) -> list[Evidence]:
     sources.extend(
         ThreatEvidence.model_validate(item) for item in state.get("threat_evidence", [])
     )
+    if retrieval := state.get("retrieval"):
+        # Graph evidence of a hybrid search is already read by the graph agent.
+        found = RetrievalResult.model_validate(retrieval).evidence
+        sources.extend([e for e in found if e.kind == "vector"][:MAX_PASSAGES])
     if len({e.source_id for e in sources}) != len(sources):
         raise ValueError("Duplicate source ID")
     for entry in sources:

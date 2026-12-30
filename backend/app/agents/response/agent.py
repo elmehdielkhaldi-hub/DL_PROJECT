@@ -8,7 +8,7 @@ from pydantic import BaseModel, TypeAdapter
 
 from app.agents.investigation import InvestigationState
 from app.agents.triage import Triage
-from app.contracts import Alert, Evidence
+from app.contracts import Alert, Evidence, RetrievalResult
 from app.security.audit import redact
 from app.security.tools import ActionRefused
 from app.threat_intel import ThreatEvidence
@@ -77,6 +77,9 @@ class ResponseAgent:
             ThreatEvidence.model_validate(item)
             for item in state.get("threat_evidence", [])
         ]
+        if retrieval := state.get("retrieval"):
+            found = RetrievalResult.model_validate(retrieval).evidence
+            evidence += [item for item in found if item.kind == "vector"]
         known = {item.source_id for item in evidence}
         # Contain an entity only if the plan can cite another alert that shares it.
         shared = {

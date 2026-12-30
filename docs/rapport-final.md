@@ -25,11 +25,10 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 ```mermaid
 flowchart LR
     A[Alerte] --> T[Triage]
-    T --> R[RAG]
     T --> K[Knowledge Graph]
     K --> TI[Threat Intelligence]
+    TI --> R[RAG]
     R --> I[Investigation]
-    TI --> I
     I --> P[Response]
     P --> G{Contrôle et<br/>accord humain}
     G -->|approuvé| X[Exécution simulée]
@@ -40,7 +39,7 @@ flowchart LR
     S[(ATT&CK et CISA KEV<br/>copies vérifiées)] --> TI
 ```
 
-C'est l'architecture visée. État de chaque agent :
+Les six agents s'enchaînent dans un seul workflow LangGraph. Si un service tombe, les résultats des autres agents sont gardés et l'échec est signalé. État de chaque agent :
 
 | Agent | Responsable | État |
 |---|---|---|
@@ -48,9 +47,9 @@ C'est l'architecture visée. État de chaque agent :
 | Threat Intelligence | Amine | Fait, testé sur Neo4j |
 | Investigation | Ayoub | Workflow LangGraph évalué sur 15 cas GUIDE train avec Qwen2.5-3B-Instruct Q4_K_M. 13 réponses acceptées par A8, 2 refusées. |
 | Triage | Amine | Fait, évalué sur `val` avec les réponses de Qwen de base. À refaire avec le modèle fine-tuné |
-| Response | Amine | Fait, avec accord humain et exécution simulée. Pas encore dans le workflow commun |
-| RAG | MA | **À COMPLÉTER** |
-| Workflow commun des six agents | MA et HA | **À COMPLÉTER** |
+| Response | Amine | Fait, avec accord humain et exécution simulée |
+| RAG | Hammam | Fait, essayé sur un cas réel avec ChromaDB et Neo4j. Quatre modes disponibles |
+| Workflow commun des six agents | Amine | Fait, voir le [rapport 16](report/16-workflow-soc.md) |
 
 Technologies : FastAPI, React, PostgreSQL, ChromaDB, Neo4j, LangGraph, llama.cpp, MLflow, Docker Compose et GitHub Actions. Les modèles sont mesurés sur Kaggle avec un GPU Tesla T4.
 
@@ -179,7 +178,13 @@ Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-r
 
 ![Plan de réponse sur une alerte GUIDE, avec Neo4j. L'avis du modèle est simulé](images/14-response-demo.png)
 
-**L'agent RAG reste à compléter par MA.**
+**RAG** cherche des preuves dans les documents (MITRE, NIST et CISA), dans le graphe ou dans les deux, et cite chaque source. Il n'appelle aucun modèle. Détails : [guide Hybrid RAG](hybrid-rag.md).
+
+### Workflow des six agents
+
+Une alerte passe par Triage, Knowledge Graph, Threat Intelligence, RAG, Investigation et Response, puis s'arrête avant l'accord humain. Une réponse refusée du modèle ne fait plus perdre les faits ni la chronologie. Triage et Response sont les seules étapes obligatoires. Détails : [workflow des six agents](report/16-workflow-soc.md).
+
+![Les six agents sur une alerte GUIDE, avec Neo4j et ChromaDB. L'avis du modèle est simulé](images/16-workflow-demo.png)
 
 ### Un agent ou plusieurs
 

@@ -227,9 +227,9 @@ def observe(name, kind="agent"):
 
 
 @asynccontextmanager
-async def trace_investigation(mode):
+async def trace_investigation(mode, *, name="CyberSOC Investigation"):
     """Wrap one ainvoke or the full consumption of one astream."""
-    root = _start("CyberSOC Investigation", "chain")
+    root = _start(name, "chain")
     if mode in ("fake", "preview", "qwen"):
         root["attributes"].append(_attr("langfuse.observation.metadata.mode", mode))
     spans = [root]
