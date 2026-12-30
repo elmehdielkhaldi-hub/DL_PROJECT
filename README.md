@@ -12,7 +12,7 @@ cd DL_PROJECT
 make setup
 ```
 
-Ouvrir [le tableau de bord](http://127.0.0.1:3000) pour voir les deux alertes. L’[API OpenAPI](http://127.0.0.1:8000/docs) expose `/health`, `/ready` et `/api/alerts`. Le premier lancement télécharge les images et dépendances. Un GPU, un modèle ou un dataset externe est facultatif pour ce parcours.
+Ouvrir [le tableau de bord](http://127.0.0.1:3000) pour voir les deux alertes. La [page de triage](docs/report/21-page-triage.md) lance les agents et demande votre accord avant toute action. L’[API OpenAPI](http://127.0.0.1:8000/docs) expose `/health`, `/ready` et `/api/alerts`. Le premier lancement télécharge les images et dépendances. Un GPU, un modèle ou un dataset externe est facultatif pour ce parcours.
 
 `make setup` crée `.env` à partir de `.env.example` au premier lancement. Adapter les ports hôtes dans `.env` s’ils sont déjà occupés. Par exemple, définir `POSTGRES_PORT=15432` si PostgreSQL est déjà présent sur la machine. Les services écoutent sur `127.0.0.1` côté hôte. Les volumes Docker et `.local/` appartiennent à la machine de chaque membre. `make stop` arrête les conteneurs en conservant les données. Les mots de passe de `.env.example` servent à un environnement de développement personnel.
 

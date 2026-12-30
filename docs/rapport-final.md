@@ -244,7 +244,11 @@ Le registre conserve deux versions du prompt. La v2 en production exclut le titr
 
 Le socle affiche deux alertes de démonstration dans React, via FastAPI et PostgreSQL.
 
-**À COMPLÉTER** : page de triage et d'approbation (MA), pages Graphe et Investigation (Ayoub), captures et lien de la vidéo.
+La page de triage lance les six agents sur une alerte, montre leurs preuves et demande l'accord de l'analyste pour chaque action. Chaque décision est écrite dans le journal d'audit. Détails : [rapport](report/21-page-triage.md).
+
+![Page de triage et d'approbation](images/21-page-triage.png)
+
+**À COMPLÉTER** : pages Graphe et Investigation (Ayoub), lien de la vidéo.
 
 ## 11. Installation
 
