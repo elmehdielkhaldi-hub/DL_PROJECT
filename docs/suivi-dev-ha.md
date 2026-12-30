@@ -37,6 +37,8 @@ Les [tests de sécurité A8](report/10-tests-securite.md) ajoutent `AuditedGate`
 
 **Agent Response :** fait par HA ([rapport](report/14-agent-response.md)). À placer après Triage et Investigation. L'API garde `AuditedGate` et donne seulement `gate.propose` à l'agent.
 
+**Workflow des six agents :** fait ([rapport](report/16-workflow-soc.md)). Point d'entrée : `build_soc_workflow` dans `backend/app/agents/workflow.py`.
+
 ## 2. Dataset commun
 
 Échantillon de Microsoft GUIDE. Chaque incident est résumé en texte, **sans sa réponse**.
@@ -159,19 +161,18 @@ Le [suivi Langfuse Y7](report/15-langfuse.md) de la démo Investigation a été 
 | Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
 | Refaire le [test d'injection](report/12-injection-qwen.md) sur le modèle fine-tuné (fait sur Qwen de base) | Amine | dès réception du modèle |
 | Relancer l'[agent Triage](report/13-agent-triage.md) avec le modèle fine-tuné, sur `val` | Amine | dès réception du modèle |
-| Intégration des agents avec MA | Ayoub | 24-26 déc. |
+| Comparer un seul agent et plusieurs agents | à décider | 30-31 déc. |
 | Pages Graphe et Investigation | Ayoub | 27-28 déc. |
 
 ## 8. Ce que HA attend de MA
 
-1. La fusion de la PR #16 et ses résultats détaillés dans `experiments/results/`.
-2. L'adaptateur Qwen fine-tuné sur Hugging Face, avec sa révision.
-3. Le Vector RAG, pour la comparaison des quatre modes et l'Hybrid RAG.
+1. L'adaptateur Qwen fine-tuné sur Hugging Face, avec sa révision.
+2. La comparaison des quatre modes de RAG sur les mêmes questions.
+3. Les mesures FP16, INT8 et INT4, MLflow, et la page de triage et d'approbation.
 
 ## 9. Décisions à prendre à quatre
 
 - **Contrats partagés** (`contracts.py`) : ajouter `threat_intel` à `Evidence.kind`, les champs de l'alerte (incident, techniques MITRE, comptes, IP) et une classe pour l'action proposée.
-- Qui assemble LangGraph et qui fait l'exécution simulée.
 - Qui assemble le README et qui monte la démo.
 - Confirmer avec le professeur l'équipe de 4 (le cahier des charges demande 5) et le fine-tuning d'un seul modèle.
 

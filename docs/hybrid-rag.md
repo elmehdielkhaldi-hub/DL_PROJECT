@@ -94,4 +94,4 @@ Ces tests n’utilisent ni ChromaDB, ni Neo4j, ni modèle.
 - Les deux moteurs n’ont aujourd’hui aucun identifiant commun. La fusion alterne donc leurs résultats, le graphe en premier en cas d’égalité. Une correspondance entre une technique du graphe et sa fiche MITRE reste à valider par les deux binômes.
 - Le corpus documentaire est en anglais. Une question en français peut donner de moins bons passages, alors que le graphe reconnaît les deux langues.
 - La comparaison sans RAG, Vector, Graph et Hybrid attend un jeu de questions commun.
-- L’agent n’est pas encore relié au workflow des six agents. L’agent Investigation ne lit pas encore `retrieval`.
+- Dans le [workflow des six agents](report/16-workflow-soc.md), l’agent Investigation lit au plus deux passages documentaires.
