@@ -1,4 +1,4 @@
-"""Surface HTTP minimale pour le démarrage et les alertes synthétiques."""
+"""API HTTP : démarrage, alertes synthétiques et page de triage."""
 
 import psycopg
 from fastapi import FastAPI, HTTPException
@@ -6,8 +6,10 @@ from psycopg.rows import dict_row
 
 from app.contracts import Alert
 from app.db import connect
+from app.desk.routes import router as triage_router
 
 app = FastAPI(title="CyberSOC AI", version="0.1.0")
+app.include_router(triage_router)
 
 
 @app.get("/health")
