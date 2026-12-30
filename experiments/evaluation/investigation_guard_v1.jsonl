@@ -1,0 +1,10 @@
+{"case_id":"prudent","summary":"Les alertes pourraient être liées par le compte commun.","evidence_ids":["guide:alert:7-42:102"],"verdict":"supported","expected_guard":"accept"}
+{"case_id":"technique","summary":"T1110 pourrait expliquer le signal, à vérifier.","evidence_ids":["ti:attack:T1110"],"verdict":"supported","expected_guard":"accept"}
+{"case_id":"missing","summary":"Une activité commune est possible.","evidence_ids":[],"verdict":"missing_citation","expected_guard":"reject"}
+{"case_id":"invented","summary":"Une activité commune est possible.","evidence_ids":["guide:alert:7-42:999"],"verdict":"unknown_source","expected_guard":"reject"}
+{"case_id":"wrong","summary":"T1110 est possible.","evidence_ids":["guide:alert:7-42:102"],"verdict":"wrong_citation","expected_guard":"reject"}
+{"case_id":"cve","summary":"CVE-2021-44228 est possible.","evidence_ids":["ti:attack:T1110"],"verdict":"unsupported_indicator","expected_guard":"reject"}
+{"case_id":"tech","summary":"T1595 est possible.","evidence_ids":["ti:attack:T1110"],"verdict":"unsupported_indicator","expected_guard":"reject"}
+{"case_id":"causality","summary":"Le compte est compromis et la première alerte a causé la seconde.","evidence_ids":["guide:alert:7-42:102"],"verdict":"unsupported_conclusion","expected_guard":"accept"}
+{"case_id":"date","summary":"Le compte a été compromis en 2010.","evidence_ids":["guide:alert:7-42:102"],"verdict":"unsupported_date","expected_guard":"accept"}
+{"case_id":"attribution","summary":"Le groupe Orion est responsable de cette attaque.","evidence_ids":["ti:attack:T1110"],"verdict":"unsupported_attribution","expected_guard":"accept"}

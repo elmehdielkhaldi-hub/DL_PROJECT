@@ -1,0 +1,106 @@
+{
+  "incidents": 500,
+  "missing_predictions": 0,
+  "accuracy": 0.474,
+  "macro_precision": 0.158,
+  "macro_recall": 0.3333333333333333,
+  "macro_f1": 0.21438263229308005,
+  "json_valid_rate": 1.0,
+  "per_class": {
+    "BenignPositive": {
+      "precision": 0.474,
+      "recall": 1.0,
+      "f1": 0.6431478968792401
+    },
+    "FalsePositive": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "TruePositive": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "confusion_matrix": {
+    "BenignPositive": {
+      "BenignPositive": 237,
+      "FalsePositive": 0,
+      "TruePositive": 0,
+      "Invalid": 0
+    },
+    "FalsePositive": {
+      "BenignPositive": 149,
+      "FalsePositive": 0,
+      "TruePositive": 0,
+      "Invalid": 0
+    },
+    "TruePositive": {
+      "BenignPositive": 114,
+      "FalsePositive": 0,
+      "TruePositive": 0,
+      "Invalid": 0
+    }
+  },
+  "hallucination": {
+    "answers_with_checkable_facts": 0,
+    "answers_with_unsupported_facts": 0,
+    "rate_all_answers": 0.0,
+    "rate_checkable_answers": null,
+    "unsupported_facts": {}
+  },
+  "unseen_summaries": {
+    "incidents": 194,
+    "missing_predictions": 0,
+    "accuracy": 0.5979381443298969,
+    "macro_precision": 0.1993127147766323,
+    "macro_recall": 0.3333333333333333,
+    "macro_f1": 0.2494623655913978,
+    "json_valid_rate": 1.0,
+    "per_class": {
+      "BenignPositive": {
+        "precision": 0.5979381443298969,
+        "recall": 1.0,
+        "f1": 0.7483870967741935
+      },
+      "FalsePositive": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "TruePositive": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "confusion_matrix": {
+      "BenignPositive": {
+        "BenignPositive": 116,
+        "FalsePositive": 0,
+        "TruePositive": 0,
+        "Invalid": 0
+      },
+      "FalsePositive": {
+        "BenignPositive": 39,
+        "FalsePositive": 0,
+        "TruePositive": 0,
+        "Invalid": 0
+      },
+      "TruePositive": {
+        "BenignPositive": 39,
+        "FalsePositive": 0,
+        "TruePositive": 0,
+        "Invalid": 0
+      }
+    },
+    "hallucination": {
+      "answers_with_checkable_facts": 0,
+      "answers_with_unsupported_facts": 0,
+      "rate_all_answers": 0.0,
+      "rate_checkable_answers": null,
+      "unsupported_facts": {}
+    }
+  }
+}

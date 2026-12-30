@@ -21,7 +21,7 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | KV cache, batching, prefix caching (A7) | Fait avec Phi, à relancer sur le modèle final |
 | Journal d'audit et tests d'attaque (A8) | Fait hors workflow : 21 attaques bloquées sur 25. À refaire avec le modèle final |
 | Benchmark Qwen de base sur `val` | Fait côté HA : macro F1 0,309, contre 0,207 pour Phi ([rapport](report/05-qwen-benchmark.md)) |
-| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16 |
+| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16. **Macro F1 de 0,583, sous la règle du détecteur (0,668)** : voir la section 4.3 du [rapport final](rapport-final.md) |
 
 La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
 
@@ -30,6 +30,14 @@ L'[agent Threat Intelligence A5](report/08-threat-intelligence.md) ajoute les gr
 Les [mesures de vitesse A7](report/09-serving.md) montrent un temps divisé par 3,8 avec le KV cache pour 32 tokens. **Le benchmark de qualité doit rester à un incident à la fois** : le batching change certaines réponses.
 
 Les [tests de sécurité A8](report/10-tests-securite.md) ajoutent `AuditedGate` (journal) et `check_assessment` (contrôle de la réponse). **L'agent Response doit utiliser `AuditedGate`**, et tout agent qui affiche une analyse du modèle doit passer par `check_assessment`. Ce contrôle exige du JSON strict.
+
+**Injections :** Qwen de base est manipulable par une seule ligne de texte ([rapport](report/12-injection-qwen.md)). **Les agents Triage et Investigation ne doivent pas envoyer `Alert.title` ni un autre texte libre au modèle.**
+
+**Agent Triage :** fait par HA ([rapport](report/13-agent-triage.md)). Il attend `incident_summary` dans l'état initial, au format exact de `guide_v1`, et renvoie `triage`.
+
+**Agent Response :** fait par HA ([rapport](report/14-agent-response.md)). À placer après Triage et Investigation. L'API garde `AuditedGate` et donne seulement `gate.propose` à l'agent.
+
+**Workflow des six agents :** fait ([rapport](report/16-workflow-soc.md)). Point d'entrée : `build_soc_workflow` dans `backend/app/agents/workflow.py`.
 
 ## 2. Dataset commun
 
@@ -145,24 +153,26 @@ Limites : demandes gardées en mémoire, analyste non authentifié, et un docume
 
 ## 7. Ce qu'il reste côté HA
 
+Le [suivi Langfuse Y7](report/15-langfuse.md) de la démo Investigation a été validé localement le 28 décembre. Le [guide](langfuse-local.md) décrit les contrôles à reproduire avant intégration.
+
 | Tâche | Qui | Date prévue |
 |---|---|---|
 | Comparaison base / fine-tuned | Amine | dès réception du modèle |
 | Relancer les mesures de vitesse sur le modèle final | Amine | dès réception du modèle |
-| Tester la résistance du modèle final aux injections | Amine | dès réception du modèle |
-| Agent Investigation et intégration des agents avec MA | Ayoub | 24-26 déc. |
-| Langfuse, pages Graphe et Investigation | Ayoub | 27-28 déc. |
+| Refaire le [test d'injection](report/12-injection-qwen.md) sur le modèle fine-tuné (fait sur Qwen de base) | Amine | dès réception du modèle |
+| Relancer l'[agent Triage](report/13-agent-triage.md) avec le modèle fine-tuné, sur `val` | Amine | dès réception du modèle |
+| Comparer un seul agent et plusieurs agents | à décider | 30-31 déc. |
+| Pages Graphe et Investigation | Ayoub | 27-28 déc. |
 
 ## 8. Ce que HA attend de MA
 
-1. La fusion de la PR #16 et ses résultats détaillés dans `experiments/results/`.
-2. L'adaptateur Qwen fine-tuné sur Hugging Face, avec sa révision.
-3. Le Vector RAG, pour la comparaison des quatre modes et l'Hybrid RAG.
+1. L'adaptateur Qwen fine-tuné sur Hugging Face, avec sa révision.
+2. La comparaison des quatre modes de RAG sur les mêmes questions.
+3. Les mesures FP16, INT8 et INT4, MLflow, et la page de triage et d'approbation.
 
 ## 9. Décisions à prendre à quatre
 
 - **Contrats partagés** (`contracts.py`) : ajouter `threat_intel` à `Evidence.kind`, les champs de l'alerte (incident, techniques MITRE, comptes, IP) et une classe pour l'action proposée.
-- Qui assemble LangGraph et qui fait l'exécution simulée.
 - Qui assemble le README et qui monte la démo.
 - Confirmer avec le professeur l'équipe de 4 (le cahier des charges demande 5) et le fine-tuning d'un seul modèle.
 
