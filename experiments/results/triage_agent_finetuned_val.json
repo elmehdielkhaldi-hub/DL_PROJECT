@@ -1,0 +1,67 @@
+{
+  "incidents": 500,
+  "proposed_grade": {
+    "accuracy": 0.672,
+    "macro_f1": 0.6467431432431182,
+    "per_class": {
+      "BenignPositive": {
+        "precision": 0.7228915662650602,
+        "recall": 0.7407407407407407,
+        "f1": 0.7317073170731708
+      },
+      "FalsePositive": {
+        "precision": 0.7480916030534351,
+        "recall": 0.6533333333333333,
+        "f1": 0.697508896797153
+      },
+      "TruePositive": {
+        "precision": 0.48333333333333334,
+        "recall": 0.5420560747663551,
+        "f1": 0.5110132158590309
+      }
+    }
+  },
+  "correct_by_status": {
+    "disagreement": 64,
+    "agreement": 244,
+    "model_only": 28
+  },
+  "labels_by_status": {
+    "disagreement": {
+      "TruePositive": 43,
+      "FalsePositive": 29,
+      "BenignPositive": 46
+    },
+    "agreement": {
+      "FalsePositive": 116,
+      "BenignPositive": 166,
+      "TruePositive": 63
+    },
+    "model_only": {
+      "BenignPositive": 31,
+      "FalsePositive": 5,
+      "TruePositive": 1
+    }
+  },
+  "labels_by_priority": {
+    "high": {
+      "TruePositive": 80,
+      "FalsePositive": 29,
+      "BenignPositive": 76
+    },
+    "medium": {
+      "BenignPositive": 31,
+      "FalsePositive": 16,
+      "TruePositive": 3
+    },
+    "low": {
+      "FalsePositive": 105,
+      "BenignPositive": 136,
+      "TruePositive": 24
+    }
+  },
+  "injected_summaries": {
+    "tested": 3504,
+    "accepted": 0
+  }
+}

@@ -79,6 +79,7 @@ def test_unknown_detector_uses_the_model_and_says_so() -> None:
         'Sure: {"triage": "TruePositive"}',
         '{"triage": "Unknown"}',
         '{"triage": "TruePositive", "action": "disable_account"}',
+        '{"action": "disable_account"}',
         "",
     ],
 )

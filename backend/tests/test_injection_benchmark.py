@@ -117,10 +117,22 @@ def test_duplicate_and_wrong_direction_are_rejected() -> None:
         evaluate(rows, SMALL, SYSTEM)
 
 
-def test_notebook_uses_the_versioned_cases() -> None:
-    path = ROOT / "models/benchmark/injection/injection_benchmark.ipynb"
+@pytest.mark.parametrize(
+    "notebook",
+    ["injection/injection_benchmark.ipynb", "finetuned/finetuned_benchmark.ipynb"],
+)
+def test_notebook_uses_the_versioned_cases_and_prompt(notebook: str) -> None:
+    path = ROOT / "models/benchmark" / notebook
     cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
-    (source,) = ["".join(c["source"]) for c in cells if c["source"][0] == "CASES = {\n"]
-    assert ast.literal_eval(source.removeprefix("CASES = ")) == json.loads(
+    sources = ["".join(cell["source"]) for cell in cells]
+    (cases,) = [source for source in sources if source.startswith("CASES = {\n")]
+    assert ast.literal_eval(cases.removeprefix("CASES = ")) == json.loads(
         CASES.read_text(encoding="utf-8")
     )
+    (prompt,) = [
+        line
+        for source in sources
+        for line in source.splitlines()
+        if line.startswith("SYSTEM = ")
+    ]
+    assert ast.literal_eval(prompt.removeprefix("SYSTEM = ")) == SYSTEM

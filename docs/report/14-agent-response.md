@@ -42,7 +42,7 @@ Cinq agents s'enchaînent sur l'alerte `507-58263:599600`, dans le script de dé
 
 ## Limites
 
-- Réponses de Qwen de base. À refaire avec le modèle fine-tuné, sur `val`.
+- Réponses de Qwen de base. Avec le [modèle fine-tuné](17-modele-finetune.md), 80 incidents remplissent le critère de blocage, dont 39 vrais.
 - Les règles ont été choisies en regardant `val`. Leur effet sur un vrai SOC n'est pas mesuré.
 - Une entité partagée n'est pas forcément l'entité compromise.
 - Les demandes sont gardées en mémoire et l'analyste n'est pas authentifié ([rapport sécurité](04-securite.md)).
