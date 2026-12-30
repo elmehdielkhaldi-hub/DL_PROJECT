@@ -184,6 +184,8 @@ Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-r
 
 Une alerte passe par Triage, Knowledge Graph, Threat Intelligence, RAG, Investigation et Response, puis s'arrête avant l'accord humain. Une réponse refusée du modèle ne fait plus perdre les faits ni la chronologie. Triage et Response sont les seules étapes obligatoires. Détails : [workflow des six agents](report/16-workflow-soc.md).
 
+![Les six agents sur une alerte GUIDE, avec Neo4j et ChromaDB. L'avis du modèle est simulé](images/16-workflow-demo.png)
+
 ### Un agent ou plusieurs
 
 **À COMPLÉTER (MA et HA)** : mêmes alertes, qualité, latence et erreurs.

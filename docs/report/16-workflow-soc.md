@@ -25,6 +25,18 @@ flowchart LR
 
 Le RAG passe après le graphe : il cherche ainsi les techniques déjà trouvées, pas seulement le titre. L'état commun est `SocState` ([code](../../backend/app/agents/workflow.py)).
 
+## Essai avec Neo4j et ChromaDB
+
+![Les six agents sur une alerte GUIDE](../images/16-workflow-demo.png)
+
+Essai du 30 décembre 2026 sur l'alerte `507-58263:599600`, avec l'index de 3 231 passages. Les neuf étapes réussissent.
+
+- Le RAG hybride renvoie trois preuves du graphe et deux passages MITRE.
+- La fiche `T1059.001` (PowerShell) est bien la technique de l'alerte. **La fiche `T1027.001` (Binary Padding) n'est pas associée à cette alerte dans GUIDE** : un passage proche n'est pas toujours pertinent.
+- Trois actions sont proposées, puis approuvées et simulées par la démonstration.
+
+**L'avis du modèle et l'hypothèse sont simulés**, et l'alerte vient de `train`. Cet essai montre que le parcours fonctionne, pas la qualité des réponses ni la durée avec un vrai modèle.
+
 ## En cas de panne
 
 | Étape en échec | Ce qui se passe |

@@ -144,11 +144,18 @@ async def main() -> None:
     )
     async with local_driver() as driver:
         state = await initial_state(driver, args.alert_id)
+        try:
+            retriever = open_retriever(args.rag, driver)
+        except (ImportError, OSError, ValueError) as exc:
+            raise SystemExit(
+                f"Index documentaire indisponible ({type(exc).__name__}). Suivre "
+                "docs/vector-rag.md, démarrer ChromaDB, ou utiliser --rag graph."
+            ) from exc
         workflow = build_soc_workflow(
             triage=TriageAgent(DetectorRule.load(), client=client, timeout_s=300),
             knowledge_graph=KnowledgeGraphAgent(GraphRetriever(driver)),
             threat_intelligence=ThreatIntelligenceAgent(ThreatCatalog.load()),
-            rag=RagAgent(open_retriever(args.rag, driver), timeout_s=60),
+            rag=RagAgent(retriever, timeout_s=60),
             investigation=investigation,
             response=ResponseAgent(gate.propose),
             driver=driver,
