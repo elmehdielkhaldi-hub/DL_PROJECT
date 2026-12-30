@@ -209,7 +209,9 @@ Détails : [contrôles](report/04-securite.md) et [tests d'attaque](report/10-te
 
 Les versions du modèle, du dataset, du prompt et des sources sont fixées et vérifiées par empreinte ou par commit. GitHub Actions lance les tests à chaque pull request.
 
-**À COMPLÉTER** : suivi des expériences dans MLflow (MA), traces des agents dans Langfuse (Ayoub).
+**MLflow** réunit les résultats publiés : modèles, fine-tuning, recherche, vitesse et sécurité. Chaque configuration devient un essai avec ses réglages et ses scores. Les essais sont importés après la mesure, depuis les fichiers de résultats. Détails : [suivi MLflow](report/20-mlflow.md).
+
+**À COMPLÉTER** : traces des agents dans Langfuse (Ayoub).
 
 ## 10. Application et démonstration
 
