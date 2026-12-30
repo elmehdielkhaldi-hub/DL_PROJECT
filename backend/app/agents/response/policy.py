@@ -50,7 +50,12 @@ def recommend(triage: Triage, evidence: list[Evidence]) -> list[Recommendation]:
                 text="Vérifier les journaux d’origine avant toute action de blocage."
             )
         )
-    groups: dict[str, list[Recommendation]] = {"kev": [], "neighbor": [], "measure": []}
+    groups: dict[str, list[Recommendation]] = {
+        "kev": [],
+        "neighbor": [],
+        "measure": [],
+        "passage": [],
+    }
     for item in evidence:
         source = item.source_id
         if source.startswith("kev:"):
@@ -62,6 +67,9 @@ def recommend(triage: Triage, evidence: list[Evidence]) -> list[Recommendation]:
                 "measure",
                 f"Étudier cette mesure de protection. {item.content}",
             )
+        elif source.startswith("vector:"):
+            title = item.content.splitlines()[0]
+            kind, text = "passage", f"Consulter ce document de référence : {title}."
         else:
             continue
         groups[kind].append(Recommendation(text=text, evidence_ids=[source]))

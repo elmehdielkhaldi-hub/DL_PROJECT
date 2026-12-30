@@ -33,6 +33,36 @@ def neighbor_ids(state: InvestigationState) -> list[str]:
     ]
 
 
+async def read_timeline(
+    state: InvestigationState, driver: AsyncDriver, database: str = "neo4j"
+) -> TimelineUpdate:
+    """Read the dates and links of the related alerts cited by the graph agent."""
+    anchor = Alert.model_validate(state["alert"]).id
+    ids = neighbor_ids(state)
+    rows = []
+    if ids:
+        async with asyncio.timeout(15):
+            async with driver.session(
+                database=database, default_access_mode="READ"
+            ) as session:
+                rows = await (
+                    await session.run(NEIGHBORS, anchor=anchor, ids=ids)
+                ).data()
+        if {row["id"] for row in rows} != set(ids) or len(rows) != len(ids):
+            raise ValueError("GUIDE links changed during investigation")
+    ends = {r["id"]: r["last_seen"] for r in rows if r["last_seen"]}
+    if anchor in state.get("last_seen", {}):
+        ends[anchor] = state["last_seen"][anchor]
+    return {
+        "first_seen": {r["id"]: r["stamp"] for r in rows if r["stamp"]},
+        "last_seen": ends,
+        "shared_links": {
+            r["id"]: [SharedLink.model_validate(link) for link in r["links"]]
+            for r in rows
+        },
+    }
+
+
 def build_investigation(
     graph_agent: KnowledgeGraphAgent,
     threat_agent: ThreatIntelligenceAgent,
@@ -53,30 +83,7 @@ def build_investigation(
 
     @observe("Timeline", "tool")
     async def timeline(state: InvestigationState) -> TimelineUpdate:
-        anchor = Alert.model_validate(state["alert"]).id
-        ids = neighbor_ids(state)
-        rows = []
-        if ids:
-            async with asyncio.timeout(15):
-                async with driver.session(
-                    database=database, default_access_mode="READ"
-                ) as session:
-                    rows = await (
-                        await session.run(NEIGHBORS, anchor=anchor, ids=ids)
-                    ).data()
-            if {row["id"] for row in rows} != set(ids) or len(rows) != len(ids):
-                raise ValueError("GUIDE links changed during investigation")
-        ends = {r["id"]: r["last_seen"] for r in rows if r["last_seen"]}
-        if anchor in state.get("last_seen", {}):
-            ends[anchor] = state["last_seen"][anchor]
-        return {
-            "first_seen": {r["id"]: r["stamp"] for r in rows if r["stamp"]},
-            "last_seen": ends,
-            "shared_links": {
-                r["id"]: [SharedLink.model_validate(link) for link in r["links"]]
-                for r in rows
-            },
-        }
+        return await read_timeline(state, driver, database)
 
     @observe("Investigation")
     async def investigate(state: InvestigationState) -> InvestigationUpdate:
