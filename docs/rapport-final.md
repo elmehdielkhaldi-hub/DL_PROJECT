@@ -169,7 +169,7 @@ Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-r
 
 ## 7. Optimisation de l'inférence
 
-Mesures avec Phi-3.5-mini sur Tesla T4, en FP16, avec des incidents de `val`. Un incident à la fois, sauf pour le batching et la ligne SDPA (lots de 8).
+Mesures avec Phi-3.5-mini sur Tesla T4, en FP16, avec des incidents de `val`, sauf la ligne sur la quantification. Un incident à la fois, sauf pour le batching et la ligne SDPA (lots de 8).
 
 ![KV cache et batching](images/09-serving.png)
 
@@ -180,7 +180,7 @@ Mesures avec Phi-3.5-mini sur Tesla T4, en FP16, avec des incidents de `val`. Un
 | Prefix caching | Premier token 34 % plus rapide |
 | Attention SDPA | 5 % plus rapide par lot de 8 |
 | Flash Attention 2 | Non mesurée : la version officielle ne prend pas en charge le T4 |
-| FP16, INT8 et INT4 | **À COMPLÉTER (MA)** |
+| FP16, INT8 et INT4 | Avec Qwen fine-tuné, INT4 : mémoire ÷ 2,9, accuracy 60,8 % au lieu de 62,0 %, latence × 1,9 ([détails](report/19-quantification.md)) |
 | Serveur optimisé (vLLM ou llama.cpp) | Non mesuré |
 
 Le batching change certaines réponses : 4 textes sur 64 avec des lots de 8. Le protocole commun compare donc Phi et Qwen avec un incident à la fois. Détails : [rapport](report/09-serving.md).
@@ -245,7 +245,7 @@ ruff check .
 | Qwen ou Phi | Fait sur `val` |
 | Base ou fine-tuné | Fait pour Qwen sur `test` |
 | Sans RAG, Vector, Graph ou Hybrid | Recherche Graph faite, reste **À COMPLÉTER** |
-| FP16, INT8 ou INT4 | **À COMPLÉTER** |
+| FP16, INT8 ou INT4 | Fait sur `val` pour Qwen fine-tuné |
 | Avec ou sans KV cache | Fait |
 | Un agent ou plusieurs | **À COMPLÉTER** |
 | Sécurité et audit | Contrôles et tests faits, à brancher |
