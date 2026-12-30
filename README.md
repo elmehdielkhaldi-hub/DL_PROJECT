@@ -58,6 +58,7 @@ Le téléchargement du modèle génère `.local/models/model-manifest.json` avec
 
 ## Points d’entrée de l’équipe
 
+- Le [guide Vector RAG](docs/vector-rag.md) présente le corpus défensif, l’index ChromaDB et l’évaluation de la recherche.
 - Le [guide QLoRA](docs/qlora-guide.md) décrit le contrôle de GUIDE et le lancement de l’entraînement sur Kaggle.
 
 - `frontend/src/` contient l’interface de départ.
