@@ -16,7 +16,7 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 | Les contrôles arrêtent-ils un modèle trompé ? | 21 attaques synthétiques sur 25 bloquées, 1 retenue pour un humain, 3 passées |
 | Qwen fait-il mieux que Phi ? | Oui pour le triage, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
 | Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 résumés inédits : de 0,255 à 0,427 |
-| Quel mode de RAG est le meilleur ? | **À COMPLÉTER (MA et HA)** |
+| Quel mode de RAG est le meilleur ? | Hybrid retrouve le plus de sources sur 39 questions (Recall@5 de 74,8 %). Le mode spécialisé reste meilleur quand une seule source contient la réponse |
 
 ## 2. Architecture
 
@@ -140,16 +140,20 @@ Le graphe Neo4j réunit GUIDE, MITRE ATT&CK 20.1, CISA KEV et CWE : **50 709 nœ
 
 La recherche a été évaluée sur 15 questions, avec 37 sources attendues fixées avant la recherche.
 
-| Mode | Recall@5 | MRR | Questions |
-|---|---:|---:|---:|
-| Graph RAG | 93,3 % | 0,90 | 15 |
-| Sans RAG | sans objet | sans objet | |
-| Vector RAG | **À COMPLÉTER** | **À COMPLÉTER** | |
-| Hybrid RAG | **À COMPLÉTER** | **À COMPLÉTER** | |
+Les quatre modes ont ensuite reçu les mêmes 39 questions, avec cinq résultats au maximum : ces 15 questions, 12 questions sur les documents et 12 questions dont la réponse se trouve dans les deux sources.
 
-La qualité des réponses des quatre modes, y compris sans RAG, reste **À COMPLÉTER**.
+| Mode | Graphe (15) | Documents (12) | Deux sources (12) | Ensemble (39) | MRR@5 (39) |
+|---|---:|---:|---:|---:|---:|
+| Sans RAG | sans objet | sans objet | sans objet | sans objet | sans objet |
+| Vector RAG | 0 % | **75,0 %** | 36,7 % | 34,4 % | 0,49 |
+| Graph RAG | **93,3 %** | 0 % | 60,0 % | 54,4 % | 0,65 |
+| Hybrid RAG | 77,8 % | 62,5 % | **83,3 %** | **74,8 %** | **0,73** |
 
-Ces 15 questions ciblent des cas qui ont au plus 4 alertes voisines. Le score serait sans doute plus faible sur une alerte très connectée.
+Les colonnes en pourcentage donnent le Recall@5 moyen. Hybrid est le seul mode qui réunit les deux sources, dans les 12 cas prévus pour cela. Il perd des résultats quand une seule source est utile, car il partage ses cinq places. Le score d'ensemble dépend du nombre de questions choisi dans chaque groupe. Détails : [comparaison des quatre modes](report/18-comparaison-rag.md).
+
+La qualité des réponses rédigées par un modèle avec chaque mode, y compris sans RAG, reste **À COMPLÉTER**.
+
+Les 15 questions du graphe ciblent des cas qui ont au plus 4 alertes voisines. Le score serait sans doute plus faible sur une alerte très connectée.
 
 Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-rag.md), [évaluation](report/06-graph-evaluation.md).
 
@@ -205,7 +209,9 @@ Détails : [contrôles](report/04-securite.md) et [tests d'attaque](report/10-te
 
 Les versions du modèle, du dataset, du prompt et des sources sont fixées et vérifiées par empreinte ou par commit. GitHub Actions lance les tests à chaque pull request.
 
-**À COMPLÉTER** : suivi des expériences dans MLflow (MA), traces des agents dans Langfuse (Ayoub).
+**MLflow** réunit les résultats publiés : modèles, fine-tuning, recherche, vitesse et sécurité. Chaque configuration devient un essai avec ses réglages et ses scores. Les essais sont importés après la mesure, depuis les fichiers de résultats. Détails : [suivi MLflow](report/20-mlflow.md).
+
+**À COMPLÉTER** : traces des agents dans Langfuse (Ayoub).
 
 ## 10. Application et démonstration
 
@@ -244,7 +250,7 @@ ruff check .
 |---|---|
 | Qwen ou Phi | Fait sur `val` |
 | Base ou fine-tuné | Fait pour Qwen sur `test` |
-| Sans RAG, Vector, Graph ou Hybrid | Recherche Graph faite, reste **À COMPLÉTER** |
+| Sans RAG, Vector, Graph ou Hybrid | Recherche faite sur 39 questions. Qualité des réponses **À COMPLÉTER** |
 | FP16, INT8 ou INT4 | Fait sur `val` pour Qwen fine-tuné |
 | Avec ou sans KV cache | Fait |
 | Un agent ou plusieurs | **À COMPLÉTER** |
