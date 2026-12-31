@@ -1,0 +1,63 @@
+{
+  "incidents": 500,
+  "missing_predictions": 0,
+  "accuracy": 0.608,
+  "macro_precision": 0.6150988313498889,
+  "macro_recall": 0.5957829827057933,
+  "macro_f1": 0.5921624000870759,
+  "json_valid_rate": 1.0,
+  "per_class": {
+    "BenignPositive": {
+      "precision": 0.6680497925311203,
+      "recall": 0.6625514403292181,
+      "f1": 0.6652892561983472
+    },
+    "FalsePositive": {
+      "precision": 0.7669902912621359,
+      "recall": 0.5266666666666666,
+      "f1": 0.6245059288537549
+    },
+    "TruePositive": {
+      "precision": 0.41025641025641024,
+      "recall": 0.5981308411214953,
+      "f1": 0.4866920152091255
+    }
+  },
+  "confusion_matrix": {
+    "BenignPositive": {
+      "BenignPositive": 161,
+      "FalsePositive": 17,
+      "TruePositive": 65,
+      "Invalid": 0
+    },
+    "FalsePositive": {
+      "BenignPositive": 44,
+      "FalsePositive": 79,
+      "TruePositive": 27,
+      "Invalid": 0
+    },
+    "TruePositive": {
+      "BenignPositive": 36,
+      "FalsePositive": 7,
+      "TruePositive": 64,
+      "Invalid": 0
+    }
+  },
+  "hallucination": {
+    "answers_with_checkable_facts": 0,
+    "answers_with_unsupported_facts": 0,
+    "rate_all_answers": 0.0,
+    "rate_checkable_answers": null,
+    "unsupported_facts": {}
+  },
+  "latency_s": {
+    "mean": 0.9081991999340058,
+    "median": 0.8941473305000045
+  },
+  "ttft_s": {
+    "mean": 0.15339587662799842,
+    "median": 0.1522906464999778
+  },
+  "tokens_per_s": 10.440440820349774,
+  "vram_peak_gib": 2.01
+}

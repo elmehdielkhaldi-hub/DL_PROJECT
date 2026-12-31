@@ -19,7 +19,7 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 | Qwen fait-il mieux que Phi ? | Oui pour le triage, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
 | Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 incidents au résumé inédit : de 0,255 à 0,427 |
 | Le modèle fine-tuné bat-il une règle simple ? | Non. Sur `test`, la règle du détecteur obtient un macro F1 de 0,668, contre 0,583. Même constat sur `val` : 0,652 contre 0,601 |
-| Quel mode de RAG est le meilleur ? | **À COMPLÉTER (MA et HA)** |
+| Quel mode de RAG est le meilleur ? | Hybrid retrouve le plus de sources sur 39 questions (Recall@5 de 74,8 %). Le mode spécialisé reste meilleur quand une seule source contient la réponse |
 
 ## 2. Architecture
 
@@ -167,16 +167,20 @@ Le graphe Neo4j réunit GUIDE, MITRE ATT&CK 20.1, CISA KEV et CWE : **50 709 nœ
 
 La recherche a été évaluée sur 15 questions, avec 37 sources attendues fixées avant la recherche.
 
-| Mode | Recall@5 | MRR | Questions |
-|---|---:|---:|---:|
-| Graph RAG | 93,3 % | 0,90 | 15 |
-| Sans RAG | sans objet | sans objet | |
-| Vector RAG | **À COMPLÉTER** | **À COMPLÉTER** | |
-| Hybrid RAG | **À COMPLÉTER** | **À COMPLÉTER** | |
+Les quatre modes ont ensuite reçu les mêmes 39 questions, avec cinq résultats au maximum : ces 15 questions, 12 questions sur les documents et 12 questions dont la réponse se trouve dans les deux sources.
 
-La qualité des réponses des quatre modes, y compris sans RAG, reste **À COMPLÉTER**.
+| Mode | Graphe (15) | Documents (12) | Deux sources (12) | Ensemble (39) | MRR@5 (39) |
+|---|---:|---:|---:|---:|---:|
+| Sans RAG | sans objet | sans objet | sans objet | sans objet | sans objet |
+| Vector RAG | 0 % | **75,0 %** | 36,7 % | 34,4 % | 0,49 |
+| Graph RAG | **93,3 %** | 0 % | 60,0 % | 54,4 % | 0,65 |
+| Hybrid RAG | 77,8 % | 62,5 % | **83,3 %** | **74,8 %** | **0,73** |
 
-Ces 15 questions ciblent des cas qui ont au plus 4 alertes voisines. Le score serait sans doute plus faible sur une alerte très connectée.
+Les colonnes en pourcentage donnent le Recall@5 moyen. Hybrid est le seul mode qui réunit les deux sources, dans les 12 cas prévus pour cela. Il perd des résultats quand une seule source est utile, car il partage ses cinq places. Le score d'ensemble dépend du nombre de questions choisi dans chaque groupe. Détails : [comparaison des quatre modes](report/18-comparaison-rag.md).
+
+La qualité des réponses rédigées par un modèle avec chaque mode, y compris sans RAG, reste **À COMPLÉTER**.
+
+Les 15 questions du graphe ciblent des cas qui ont au plus 4 alertes voisines. Le score serait sans doute plus faible sur une alerte très connectée.
 
 Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-rag.md), [évaluation](report/06-graph-evaluation.md).
 
@@ -221,7 +225,7 @@ Mesures sur Tesla T4, en FP16, avec des incidents de `val`. Un incident à la fo
 | Prefix caching | Premier token 34 % plus rapide | Premier token 35 % plus rapide |
 | Attention SDPA | 5 % plus rapide par lot de 8 | 2 % plus rapide par lot de 8, non concluant |
 | Flash Attention 2 | Non mesurée : la version officielle ne prend pas en charge le T4 | Non mesurée |
-| FP16, INT8 et INT4 | sans objet | **À COMPLÉTER (MA)** |
+| FP16, INT8 et INT4 | Non mesuré | INT4 : mémoire ÷ 2,9, accuracy de 60,8 % au lieu de 62,0 %, latence × 1,9 ([détails](report/19-quantification.md)) |
 | Serveur optimisé (vLLM ou llama.cpp) | Non mesuré | Non mesuré |
 
 Le batching change certaines réponses : avec des lots de 8, 4 textes sur 64 pour Phi et 2 sur 64 pour Qwen fine-tuné. Le protocole commun compare donc les modèles avec un incident à la fois. Détails : [Phi](report/09-serving.md) et [Qwen fine-tuné](report/17-modele-finetune.md).
@@ -260,7 +264,7 @@ Le registre conserve deux versions du prompt. La v2 en production exclut le titr
 
 ### 9.2 Suivi des expériences dans MLflow
 
-**À COMPLÉTER** par MA.
+**MLflow** réunit les résultats publiés : modèles, fine-tuning, recherche, vitesse et sécurité. Chaque configuration devient un essai avec ses réglages et ses scores. Les essais sont importés après la mesure, depuis les fichiers de résultats. Détails : [suivi MLflow](report/20-mlflow.md).
 
 ## 10. Application et démonstration
 
@@ -299,8 +303,8 @@ ruff check .
 |---|---|
 | Qwen ou Phi | Fait sur `val` |
 | Base ou fine-tuné | Fait pour Qwen, sur `test` et `val` |
-| Sans RAG, Vector, Graph ou Hybrid | Recherche Graph faite, reste **À COMPLÉTER** |
-| FP16, INT8 ou INT4 | **À COMPLÉTER** |
+| Sans RAG, Vector, Graph ou Hybrid | Recherche faite sur 39 questions. Qualité des réponses **À COMPLÉTER** |
+| FP16, INT8 ou INT4 | Fait sur `val` pour Qwen fine-tuné |
 | Avec ou sans KV cache | Fait |
 | Un agent ou plusieurs | **À COMPLÉTER** |
 | Sécurité et audit | Contrôles et tests faits, à brancher |
