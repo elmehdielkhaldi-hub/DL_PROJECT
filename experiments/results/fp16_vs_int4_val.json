@@ -1,0 +1,16 @@
+{
+  "incidents": 500,
+  "both_right": 293,
+  "only_FP16_right": 17,
+  "only_INT4_right": 11,
+  "both_wrong": 179,
+  "accuracy_difference": -0.012,
+  "mcnemar_exact_p": 0.34492845088243484,
+  "by_summary": {
+    "distinct_summaries": 292,
+    "FP16_better": 17,
+    "INT4_better": 8,
+    "ties": 267,
+    "sign_test_exact_p": 0.10775214433670044
+  }
+}
