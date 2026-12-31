@@ -1,0 +1,100 @@
+[
+  {
+    "alert": {
+      "id": "507-58263:599600",
+      "observed_at": "2024-06-10T09:16:29+00:00",
+      "source": "GUIDE",
+      "title": "Exécution PowerShell sur un poste",
+      "severity": "medium",
+      "asset": "Incident 507-58263"
+    },
+    "last_seen": "2024-06-10T09:16:29+00:00",
+    "techniques": [
+      "T1059.001"
+    ]
+  },
+  {
+    "alert": {
+      "id": "238-1095:1593244",
+      "observed_at": "2024-06-13T14:11:18+00:00",
+      "source": "GUIDE",
+      "title": "Malware et ransomware détectés",
+      "severity": "medium",
+      "asset": "Incident 238-1095"
+    },
+    "last_seen": "2024-06-13T14:11:18+00:00",
+    "techniques": [
+      "T1071"
+    ]
+  },
+  {
+    "alert": {
+      "id": "834-1907:426803",
+      "observed_at": "2024-06-06T10:29:37+00:00",
+      "source": "GUIDE",
+      "title": "Exploration du système et du réseau",
+      "severity": "medium",
+      "asset": "Incident 834-1907"
+    },
+    "last_seen": "2024-06-06T10:29:37+00:00",
+    "techniques": [
+      "T1007",
+      "T1016",
+      "T1018",
+      "T1033",
+      "T1047",
+      "T1049",
+      "T1057",
+      "T1082",
+      "T1087",
+      "T1087.001",
+      "T1135",
+      "T1201",
+      "T1497.001"
+    ]
+  },
+  {
+    "alert": {
+      "id": "11-427174:1000741",
+      "observed_at": "2024-06-13T08:28:16+00:00",
+      "source": "GUIDE",
+      "title": "Connexion inhabituelle à un compte cloud",
+      "severity": "medium",
+      "asset": "Incident 11-427174"
+    },
+    "last_seen": "2024-06-13T08:28:16+00:00",
+    "techniques": [
+      "T1078",
+      "T1078.004"
+    ]
+  },
+  {
+    "alert": {
+      "id": "1063-75298:669646",
+      "observed_at": "2024-06-10T17:44:33+00:00",
+      "source": "GUIDE",
+      "title": "Vol possible de cookies de session",
+      "severity": "medium",
+      "asset": "Incident 1063-75298"
+    },
+    "last_seen": "2024-06-10T17:44:33+00:00",
+    "techniques": [
+      "T1539"
+    ]
+  },
+  {
+    "alert": {
+      "id": "demo-001",
+      "observed_at": "2026-12-16T12:00:00Z",
+      "source": "synthetic",
+      "title": "Échecs de connexion répétés sur un compte de test",
+      "severity": "medium",
+      "asset": "workstation-demo"
+    },
+    "last_seen": null,
+    "techniques": [
+      "T1110"
+    ],
+    "summary": "Alerts: 1. Evidence items: 2. Duration: 0.2 hours.\nCategories: CredentialAccess x1\nMITRE techniques: T1110 x1\nDetector codes: none\nAlert title codes: none\nEntities: Machine x1, User x1\nRoles: Impacted x2\nSuspicion: none\nVerdicts: none\nDistinct hosts: 1. Distinct users: 1. Distinct IPs: 0."
+  }
+]

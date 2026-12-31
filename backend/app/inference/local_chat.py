@@ -1,22 +1,47 @@
-"""Loopback adapter for a provisioned local chat server."""
+"""Adapter for a provisioned chat server: loopback, or the `inference` container."""
 
 import asyncio
 import json
 import math
 from http.client import HTTPConnection
+from typing import Self
+from urllib.parse import urlsplit
 
 from app.llmops.langfuse import generation
 
 
+# `inference` is the Compose service, reachable only inside its network.
+HOSTS = ("127.0.0.1", "localhost", "inference")
+
+
 class LocalChatClient:
-    def __init__(self, model: str, *, port: int = 8081, timeout_s: float = 120):
+    def __init__(
+        self,
+        model: str,
+        *,
+        host: str = "127.0.0.1",
+        port: int = 8081,
+        timeout_s: float = 120,
+    ):
+        # Prompts must stay on this machine: only known local names are accepted.
+        if host not in HOSTS:
+            raise ValueError("The chat server must be local")
         if not model.strip() or not 1 <= port <= 65535:
             raise ValueError("Invalid local model or port")
         if not math.isfinite(timeout_s) or timeout_s <= 0:
             raise ValueError("Invalid timeout")
         self.model = model
+        self.host = host
         self.port = port
         self.timeout_s = timeout_s
+
+    @classmethod
+    def from_url(cls, url: str, model: str) -> Self:
+        """Read the host and port of an address such as http://inference:8080/v1."""
+        parts = urlsplit(url)
+        if parts.scheme != "http" or parts.path.rstrip("/") != "/v1":
+            raise ValueError("Expected http://host:port/v1")
+        return cls(model, host=parts.hostname or "", port=parts.port or 80)
 
     async def generate(
         self,
@@ -58,7 +83,7 @@ class LocalChatClient:
             return content
 
     def _post(self, payload: dict) -> dict:
-        conn = HTTPConnection("127.0.0.1", self.port, timeout=self.timeout_s)
+        conn = HTTPConnection(self.host, self.port, timeout=self.timeout_s)
         try:
             conn.request(
                 "POST",
