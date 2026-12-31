@@ -1,0 +1,45 @@
+/* Scoped: these rules must not reach the Graph and Investigation pages. */
+.triage-page {
+  button:disabled { opacity: .5; cursor: default; }
+  button.secondary { color: #e8edf2; background: transparent; border: 1px solid #88dbcc; }
+  h3 { font-size: 1.3rem; margin: 0; }
+  h4 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
+  code { color: #a9c3d7; overflow-wrap: anywhere; }
+  .muted, .sources { color: #a9c3d7; font-size: .9rem; }
+  .sources a { overflow-wrap: anywhere; }
+  .notice { padding: .75rem 1rem; background: #172330; border-left: 3px solid #e3b96b; }
+  .notice p { margin: 0 0 .5rem; }
+  .notice p:last-child { margin: 0; }
+  .notice.error { border-color: #f08a8a; }
+
+  .triage { display: grid; grid-template-columns: minmax(13rem, 1fr) 3fr; gap: 1.5rem; align-items: start; }
+  .queue, .actions { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+  .alert { width: 100%; display: grid; gap: .25rem; text-align: left; color: #e8edf2; background: #172330; border: 1px solid #415061; }
+  .alert span { color: #a9c3d7; font-size: .85rem; }
+  .alert[aria-pressed="true"] { border-color: #88dbcc; }
+  .report { min-width: 0; padding: 1.25rem; background: #172330; }
+  .report .notice { background: #101822; }
+  .report li { margin-bottom: .4rem; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .facts dt { color: #a9c3d7; font-size: .85rem; }
+  .facts dd { margin: .2rem 0 0; font-weight: 600; }
+  .priority-high { color: #f08a8a; }
+  .priority-medium { color: #e3b96b; }
+
+  .analyst { display: grid; gap: .3rem; max-width: 20rem; margin-bottom: 1rem; }
+  .analyst input { font: inherit; padding: .5rem; color: inherit; background: #101822; border: 1px solid #415061; border-radius: .25rem; }
+  .report .actions li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin: 0; padding: .9rem; background: #101822; }
+  .actions p { margin: .3rem 0 0; }
+  .buttons { display: flex; gap: .5rem; }
+  .status-pending { color: #e3b96b; }
+  .status-simulated { color: #88dbcc; }
+  .status-rejected { color: #f08a8a; }
+  details { margin-top: 1rem; }
+  summary { cursor: pointer; }
+  .content { margin: .2rem 0 0; white-space: pre-line; }
+
+  @media (max-width: 45rem) {
+    .triage { grid-template-columns: 1fr; }
+  }
+}

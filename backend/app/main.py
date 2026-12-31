@@ -1,4 +1,4 @@
-"""API CyberSOC pour les alertes de démonstration et le graphe GUIDE."""
+"""API CyberSOC : alertes de démonstration, page de triage et graphe GUIDE."""
 
 import psycopg
 from fastapi import FastAPI, HTTPException
@@ -6,10 +6,12 @@ from psycopg.rows import dict_row
 
 from app.contracts import Alert
 from app.db import connect
+from app.desk.routes import router as triage_router
 from app.guide_api import router as guide_router
 from app.investigation_api import router as investigation_router
 
 app = FastAPI(title="CyberSOC AI", version="0.1.0")
+app.include_router(triage_router)
 app.include_router(guide_router)
 app.include_router(investigation_router)
 

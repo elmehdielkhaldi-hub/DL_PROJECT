@@ -10,11 +10,11 @@ L’analyste part d’une alerte, explore ses relations puis examine les faits, 
 4. Sur l’instance isolée, les deux avis concordent sur BenignPositive. Response ne propose aucune action pour cette analyse. Pour tester la validation indépendamment du verdict, une proposition fictive d’ouverture de ticket avait été ajoutée au journal temporaire pour la même alerte.
 5. Rejeter ce ticket avec la clé de test et recharger la page. Le journal conserve la proposition et son rejet avec le même identifiant. Aucune demande ne reste en attente. Aucun ticket externe n’est créé.
 
-![Graphe GUIDE](../images/16-graphe.jpg)
+![Graphe GUIDE](../images/22-graphe.jpg)
 
-![Investigation hybride avec réponses simulées](../images/16-investigation.jpg)
+![Investigation hybride avec réponses simulées](../images/22-investigation.jpg)
 
-![Journal de test après rechargement](../images/16-audit.jpg)
+![Journal de test après rechargement](../images/22-audit.jpg)
 
 ## Résultats de validation
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Graph from "./pages/Graph";
 import Investigation from "./pages/Investigation";
+import { TriagePage } from "./triage";
 import { Icon } from "./graph/Icon";
 import "./style.css";
 
@@ -115,6 +116,7 @@ function App() {
   const [page, id] = hash.split("/");
   const graph = page === "#graphe";
   const investigating = page === "#investigation";
+  const triage = page === "#triage";
   const activeId =
     (graph || investigating) && id && /^[0-9]+-[0-9]+:[0-9]+$/.test(id)
       ? id
@@ -129,10 +131,16 @@ function App() {
         <nav>
           <a
             href="#alertes"
-            aria-current={!graph && !investigating ? "page" : undefined}
+            aria-current={
+              !graph && !investigating && !triage ? "page" : undefined
+            }
           >
             <Icon name="Alert" />
             Alertes
+          </a>
+          <a href="#triage" aria-current={triage ? "page" : undefined}>
+            <Icon name="shield" />
+            Triage
           </a>
           <a
             href={activeId ? "#graphe/" + activeId : "#graphe"}
@@ -142,7 +150,7 @@ function App() {
             Graphe
           </a>
           <a
-            href={"#investigation/" + (activeId || "0-130:1001559")}
+            href={"#investigation/" + (activeId || "14-21517:670874")}
             aria-current={investigating ? "page" : undefined}
           >
             <Icon name="search" /> Investigation
@@ -158,6 +166,8 @@ function App() {
           <Investigation key={id} id={id || "14-21517:670874"} />
         ) : graph ? (
           <Graph hash={hash} />
+        ) : triage ? (
+          <TriagePage />
         ) : (
           <DemoAlerts />
         )}
