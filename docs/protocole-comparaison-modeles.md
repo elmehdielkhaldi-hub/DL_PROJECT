@@ -105,6 +105,8 @@ Les réponses brutes, avec leur `uid`, sont dans le dépôt privé `project1deep
 | `predictions/qwen_val.jsonl` | Qwen, pénalité 1,0 | `72724c226b7b55a524ec5e51f642bb2a20cfe000340718a9e8b89968eb599288` |
 | `predictions/qwen_val_default_penalty.jsonl` | Qwen, pénalité 1,05 | `59b1d12b80f5d5c7a35b8e5d0bdcf352fce12b704e15e08b0ddfabaee305f980` |
 
+Les réponses du modèle fine-tuné ont été ajoutées ensuite : voir le [rapport 17](report/17-modele-finetune.md).
+
 Télécharger, vérifier les empreintes, puis refaire les deux comparaisons :
 
 ```bash

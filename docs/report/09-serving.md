@@ -74,7 +74,7 @@ Le lot de 8 est un compromis : passer à 16 ajoute 25 % de débit, mais 60 % d'a
 
 ## Limites
 
-- Une seule exécution, un seul modèle et un seul GPU. Les valeurs changeront avec le modèle final ; il faudra relancer le notebook.
+- Une seule exécution, un seul modèle et un seul GPU. Les valeurs du modèle final sont dans le [rapport 17](17-modele-finetune.md).
 - Les configurations SDPA et eager ont été mesurées l'une après l'autre, sans alternance.
 - Les mesures utilisent Transformers. Le serveur llama.cpp du projet et vLLM n'ont pas été mesurés.
 - La quantification n'est pas étudiée ici.
@@ -85,4 +85,4 @@ Le lot de 8 est un compromis : passer à 16 ajoute 25 % de débit, mais 60 % d'a
 2. Lancer **Save & Run All**, puis placer `serving_a7.json` dans `experiments/results/`.
 3. Redessiner la figure : `pip install matplotlib`, puis `python scripts/plot_serving.py`.
 
-Pour un autre modèle, changer seulement `MODEL` et `REVISION`. L'exécution mesurée utilisait le code du notebook réuni dans une seule cellule.
+Pour un autre modèle, changer `MODEL` et `REVISION`, et remplir `ADAPTER` et `ADAPTER_REVISION` pour un adapter LoRA. L'exécution mesurée utilisait le code du notebook réuni dans une seule cellule.
