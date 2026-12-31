@@ -1,0 +1,60 @@
+{
+  "rows": {
+    "train": 6000,
+    "val": 500
+  },
+  "distinct_val_texts_also_in_train": 111,
+  "split_sha256": {
+    "train.jsonl": "a0bb1e95ad65943d8b47e16a93b4d793397a7d756d5c5d581ab222fcffa2a742",
+    "val.jsonl": "6824f79865b427abaa99b4a44888614cd17a2898f84482c33221456a7a47ac0c"
+  },
+  "prompt_sha256": "841d10fba6d0e74d1caaa933bf713909592387bd6cfa01eb4bf6143b19cb2eb9",
+  "dataset_revision": "d8fa231cf1f0ac40230582742d737c03956efb91",
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "base_model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "script_sha256": "9ed9265ecda7356d6c749e42c7abd416312f0cb1869581328db7352b2b0205f6",
+  "configuration": {
+    "data": "/tmp/qwen-guide-qlora-jg2jroop/guide_v1",
+    "prompt": "/tmp/qwen-guide-qlora-jg2jroop/triage_v1.json",
+    "validate_only": false,
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "dataset_revision": "d8fa231cf1f0ac40230582742d737c03956efb91",
+    "output_dir": "/tmp/qwen-guide-qlora-jg2jroop/qwen-full-20261225-010724-157784",
+    "max_length": 512,
+    "rank": 16,
+    "epochs": 1.0,
+    "max_steps": -1,
+    "learning_rate": 0.0002,
+    "seed": 42
+  },
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.3",
+    "trl": "0.26.2",
+    "datasets": "4.4.1",
+    "peft": "0.18.1",
+    "bitsandbytes": "0.49.0",
+    "accelerate": "1.12.0"
+  },
+  "gpu": "Tesla T4",
+  "compute_dtype": "torch.float16",
+  "train_metrics": {
+    "train_runtime": 4933.8684,
+    "train_samples_per_second": 1.216,
+    "train_steps_per_second": 0.152,
+    "total_flos": 2.356620553981133e+16,
+    "train_loss": 0.09286102970441182,
+    "epoch": 1.0
+  },
+  "validation_metrics": {
+    "eval_loss": 0.0849170833826065,
+    "eval_runtime": 116.1614,
+    "eval_samples_per_second": 4.304,
+    "eval_steps_per_second": 4.304,
+    "eval_entropy": 1.9109186825752258,
+    "eval_num_tokens": 1400396.0,
+    "eval_mean_token_accuracy": 0.9608545460700989,
+    "epoch": 1.0
+  }
+}
