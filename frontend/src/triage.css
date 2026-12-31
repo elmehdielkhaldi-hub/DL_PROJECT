@@ -10,7 +10,7 @@
   .notice { padding: .75rem 1rem; background: #172330; border-left: 3px solid #e3b96b; }
   .notice p { margin: 0 0 .5rem; }
   .notice p:last-child { margin: 0; }
-  .notice.error { border-color: #f08a8a; }
+  .notice.error { border-color: #f08a8a; margin-bottom: 1rem; }
 
   .triage { display: grid; grid-template-columns: minmax(13rem, 1fr) 3fr; gap: 1.5rem; align-items: start; }
   .queue, .actions { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
@@ -32,7 +32,7 @@
   .report .actions li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin: 0; padding: .9rem; background: #101822; }
   .actions p { margin: .3rem 0 0; }
   .buttons { display: flex; gap: .5rem; }
-  .status-pending { color: #e3b96b; }
+  .status-pending, .status-approved { color: #e3b96b; }
   .status-simulated { color: #88dbcc; }
   .status-rejected { color: #f08a8a; }
   details { margin-top: 1rem; }

@@ -40,7 +40,8 @@ Une action de blocage demande toujours deux avis `TruePositive` : celui du modè
 ## Sécurité
 
 - Une action reçoit une seule décision. Une deuxième demande est refusée.
-- Si le journal ne peut pas être écrit, l'action n'est pas exécutée.
+- Une décision est écrite dans le journal avant de prendre effet. Si l'écriture échoue, l'action reste en attente et l'analyste peut réessayer.
+- Si le journal tombe en panne juste après l'approbation, la page affiche « Approuvée » et propose de terminer l'exécution. L'action n'est jamais simulée deux fois.
 - Si une ligne du journal a été modifiée, la page refuse de l'afficher.
 - Relancer une analyse annule ses actions en attente. C'est impossible dès qu'une décision existe.
 - Les erreurs affichées ne citent ni l'alerte ni la cause technique.

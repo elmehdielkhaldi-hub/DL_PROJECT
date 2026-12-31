@@ -1,6 +1,7 @@
 """Check redaction, the audit chain and the audited action gate."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -101,6 +102,79 @@ def test_nothing_runs_when_the_log_is_unavailable(tmp_path):
     with pytest.raises(OSError):
         gate.execute(request)
     assert inner.execute(request).status == "simulated"  # still waiting, not consumed
+
+
+def break_log(monkeypatch, log, *, after=0):
+    """Fail every write after the given number of lines. Return the repair."""
+    write, left = log.append, [after]
+
+    def append(record):
+        if left[0] == 0:
+            raise OSError("disk full")
+        left[0] -= 1
+        write(record)
+
+    monkeypatch.setattr(log, "append", append)
+    return lambda: monkeypatch.setattr(log, "append", write)
+
+
+@pytest.mark.parametrize("decision", ["approve", "reject"])
+def test_a_decision_that_is_not_logged_has_no_effect(tmp_path, monkeypatch, decision):
+    log, inner = AuditLog(tmp_path / "audit.jsonl"), ActionGate()
+    gate = AuditedGate(inner, log)
+    request = gate.propose(PROPOSAL, alert_id="a")
+    repair = break_log(monkeypatch, log)
+    with pytest.raises(OSError):
+        getattr(gate, decision)(request, "Amine")
+    with pytest.raises(ActionRefused, match="not approved"):
+        inner.execute(request)
+    repair()
+    getattr(gate, decision)(request, "Amine")
+
+
+def test_a_retry_writes_the_last_line_without_a_second_execution(tmp_path, monkeypatch):
+    path = tmp_path / "audit.jsonl"
+    log, inner = AuditLog(path), ActionGate()
+    gate = AuditedGate(inner, log)
+    request = gate.propose(PROPOSAL, alert_id="a")
+    gate.approve(request, "Amine")
+    repair = break_log(monkeypatch, log, after=1)
+    with pytest.raises(OSError):
+        gate.execute(request)
+    repair()
+    assert gate.execute(request).approver == "Amine"
+    text = path.read_text(encoding="utf-8")
+    assert text.count("execution_requested") == text.count("action_executed") == 1
+    with pytest.raises(ActionRefused):
+        gate.execute(request)
+
+
+def test_a_half_written_line_is_removed(tmp_path, monkeypatch):
+    path = tmp_path / "audit.jsonl"
+    log = AuditLog(path)
+    record = AuditRecord(event="model_output", alert_id="a", actor="model")
+    log.append(record)
+    opened = Path.open
+
+    def half(self, *args, **kwargs):
+        stream = opened(self, *args, **kwargs)
+        write = stream.write
+
+        def fail(text):
+            write(text[:20])
+            stream.flush()
+            raise OSError("disk full")
+
+        stream.write = fail
+        return stream
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "open", half)
+        with pytest.raises(OSError):
+            log.append(record)
+    assert verify(path)[0] == 1
+    log.append(record)
+    assert verify(path)[0] == 2
 
 
 def filled_log(path):

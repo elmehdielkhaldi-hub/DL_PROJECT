@@ -94,9 +94,14 @@ class ActionGate:
         self._requests[request_id] = _Request(action, parameters)
         return request_id
 
-    def approve(self, request_id: str, approver: str) -> None:
-        if not approver.strip():
+    def check(self, request_id: str, approver: str | None = None) -> None:
+        """Raise if a decision would be refused. Nothing changes."""
+        self._get(request_id)
+        if approver is not None and not approver.strip():
             raise ActionRefused("An approval needs an approver name.")
+
+    def approve(self, request_id: str, approver: str) -> None:
+        self.check(request_id, approver)
         self._get(request_id).approver = approver.strip()
 
     def reject(self, request_id: str) -> None:

@@ -5,6 +5,7 @@ The workflow only proposes. `decide` is the human route: agents never reach it.
 
 import asyncio
 import json
+import logging
 import os
 from datetime import datetime
 from pathlib import Path
@@ -33,6 +34,7 @@ from app.security.audit import AuditedGate, AuditLog, verify
 from app.security.tools import ActionGate
 from app.threat_intel import ThreatCatalog
 
+logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
 QUEUE = Path(__file__).with_name("queue.json")
 Model = Literal["none", "simulated", "local"]
@@ -58,7 +60,10 @@ class Source(BaseModel):
 
 
 class DeskAction(PendingAction):
-    status: Literal["pending", "simulated", "rejected"] = "pending"
+    # "approved": the approval is in the log, the execution is still to finish.
+    status: Literal["pending", "approved", "simulated", "rejected", "cancelled"] = (
+        "pending"
+    )
     analyst: str | None = None
 
 
@@ -151,11 +156,14 @@ class Desk:
             return self.runs[alert_id]
 
     def _cancel(self, run: Run) -> None:
-        if any(item.status != "pending" for item in run.actions):
+        if any(item.status not in ("pending", "cancelled") for item in run.actions):
             raise DeskError("Une décision existe déjà pour cette alerte.")
-        del self.runs[run.alert.id]
+        # The run stays until the end, so a failed cancellation can be retried.
         for item in run.actions:
-            self.gate.reject(item.request_id, "system")
+            if item.status == "pending":
+                self.gate.reject(item.request_id, "system")
+                item.status = "cancelled"
+        del self.runs[run.alert.id]
 
     def _view(self, alert: Alert, state: dict) -> Run:
         found = [*state.get("graph_evidence", []), *state.get("threat_evidence", [])]
@@ -178,21 +186,36 @@ class Desk:
         )
 
     def decide(self, request_id: str, *, approve: bool, analyst: str) -> Run:
-        """Record the analyst's decision. An approved action is only simulated."""
+        """Record the analyst's decision. An approved action is only simulated.
+
+        If the log fails after the approval, the action stays "approved". Approving
+        it again finishes the execution and keeps the first analyst.
+        """
         for run in self.runs.values():
             for item in run.actions:
                 if item.request_id == request_id:
-                    if item.status != "pending":
-                        raise DeskError("Cette action a déjà reçu une décision.")
-                    if approve:
-                        self.gate.approve(request_id, analyst)
-                        self.gate.execute(request_id)
-                    else:
-                        self.gate.reject(request_id, analyst)
-                    item.status = "simulated" if approve else "rejected"
-                    item.analyst = analyst
+                    self._decide(item, approve, analyst)
                     return run
         raise KeyError(request_id)
+
+    def _decide(self, item: DeskAction, approve: bool, analyst: str) -> None:
+        # Each status changes only once its line is in the log.
+        if item.status == "pending":
+            if not approve:
+                self.gate.reject(item.request_id, analyst)
+                item.status, item.analyst = "rejected", analyst
+                return
+            self.gate.approve(item.request_id, analyst)
+            item.status, item.analyst = "approved", analyst
+        elif item.status != "approved" or not approve:
+            raise DeskError("Cette action a déjà reçu une décision.")
+        try:
+            self.gate.execute(item.request_id)
+        except OSError:
+            # The approval is recorded: report it instead of an undecided action.
+            logger.exception("Execution not finished")
+        else:
+            item.status = "simulated"
 
     def audit(self, alert_id: str) -> AuditView:
         """Check the whole log before showing any line of it."""

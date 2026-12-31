@@ -11,7 +11,7 @@ type Action = {
   parameters: Record<string, string>;
   reason: string;
   evidence_ids: string[];
-  status: "pending" | "simulated" | "rejected";
+  status: "pending" | "approved" | "simulated" | "rejected" | "cancelled";
   analyst: string | null;
 };
 type Run = {
@@ -109,7 +109,7 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
   const [analyst, setAnalyst] = useState("");
   const { triage } = run;
   const pending = run.actions.some((item) => item.status === "pending");
-  const undecided = run.actions.every((item) => item.status === "pending");
+  const undecided = run.actions.every((item) => ["pending", "cancelled"].includes(item.status));
   const ready = !busy && analyst.trim() !== "";
 
   return (
@@ -160,6 +160,8 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
               </p>
               <p className={`status-${item.status}`}>
                 {item.status === "pending" && "En attente de votre décision"}
+                {item.status === "approved" && `Approuvée par ${item.analyst}. Le journal est indisponible : l’exécution simulée n’est pas terminée.`}
+                {item.status === "cancelled" && "Annulée par une relance de l’analyse"}
                 {item.status === "simulated" && `Approuvée par ${item.analyst}, exécution simulée`}
                 {item.status === "rejected" && `Rejetée par ${item.analyst}`}
               </p>
@@ -169,6 +171,12 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
                 <button disabled={!ready} onClick={() => onDecide(item, "approve", analyst)}>Approuver</button>
                 <button className="secondary" disabled={!ready}
                   onClick={() => onDecide(item, "reject", analyst)}>Rejeter</button>
+              </div>
+            )}
+            {item.status === "approved" && (
+              <div className="buttons">
+                <button disabled={busy}
+                  onClick={() => onDecide(item, "approve", item.analyst ?? "")}>Terminer l’exécution</button>
               </div>
             )}
           </li>

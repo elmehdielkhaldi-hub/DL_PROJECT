@@ -2,9 +2,11 @@
 
 import hashlib
 import json
+import os
 import re
 import threading
 from collections.abc import Sequence
+from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -107,8 +109,15 @@ class AuditLog:
             }
             entry["hash"] = _digest(entry)
             self._path.parent.mkdir(parents=True, exist_ok=True)
-            with self._path.open("a", encoding="utf-8", newline="\n") as stream:
-                stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            size = self._path.stat().st_size if self._path.exists() else 0
+            try:
+                with self._path.open("a", encoding="utf-8", newline="\n") as stream:
+                    stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            except OSError:
+                # A half-written line would make the whole log unreadable.
+                with suppress(OSError):
+                    os.truncate(self._path, size)
+                raise
             self._last = entry["hash"]
 
 
@@ -139,12 +148,18 @@ def _verified_rows(path: Path) -> list[dict]:
 
 
 class AuditedGate:
-    """ActionGate that records every proposal, refusal, decision and execution."""
+    """ActionGate that records every proposal, refusal, decision and execution.
+
+    A decision is written before it takes effect. If the log fails, the gate has
+    not changed and the same call can be tried again.
+    """
 
     def __init__(self, gate: ActionGate, log: AuditLog) -> None:
         self._gate = gate
         self._log = log
         self._alerts: dict[str, str] = {}
+        # Simulated, but the last line is not written yet.
+        self._unlogged: dict[str, SimulatedResult] = {}
 
     def propose(
         self,
@@ -177,20 +192,28 @@ class AuditedGate:
         return request_id
 
     def approve(self, request_id: str, approver: str) -> None:
-        self._try("approve", request_id, approver, self._gate.approve, approver)
+        self._try("approve", request_id, approver, self._gate.check, approver)
         self._write("action_approved", request_id, approver)
+        self._gate.approve(request_id, approver)
 
     def reject(self, request_id: str, approver: str) -> None:
-        self._try("reject", request_id, approver, self._gate.reject)
+        self._try("reject", request_id, approver, self._gate.check)
         self._write("action_rejected", request_id, approver)
+        self._gate.reject(request_id)
 
     def execute(self, request_id: str) -> SimulatedResult:
-        # Logged first: if the log cannot be written, nothing is executed.
-        self._write("execution_requested", request_id, "system")
-        result = self._try("execute", request_id, "system", self._gate.execute)
+        if request_id not in self._unlogged:
+            # Logged first: if the log cannot be written, nothing is executed.
+            self._write("execution_requested", request_id, "system")
+            self._unlogged[request_id] = self._try(
+                "execute", request_id, "system", self._gate.execute
+            )
+        # A retry only writes the missing line: the action never runs twice.
+        result = self._unlogged[request_id]
         self._write(
             "action_executed", request_id, "system", result.action, result.status
         )
+        del self._unlogged[request_id]
         return result
 
     def _try(self, step, request_id, actor, function, *args):
