@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import Graph from "./pages/Graph";
+import Investigation from "./pages/Investigation";
+import { Icon } from "./graph/Icon";
 import "./style.css";
 
 type Alert = {
@@ -21,7 +24,7 @@ const severityLabels = {
   critical: "Critique",
 };
 
-function App() {
+function DemoAlerts() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -30,7 +33,9 @@ function App() {
 
     async function load() {
       try {
-        const response = await fetch("/api/alerts", { signal: controller.signal });
+        const response = await fetch("/api/alerts", {
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error("API indisponible");
         const alerts: Alert[] = await response.json();
         setState({ status: "ready", alerts });
@@ -44,44 +49,120 @@ function App() {
   }, [attempt]);
 
   return (
-    <main>
-      <header>
-        <h1>CyberSOC AI</h1>
-        <a href="#alertes">Alertes</a>
-      </header>
-      <section id="alertes" aria-labelledby="alertes-title">
-        <h2 id="alertes-title">Alertes de démonstration</h2>
-        {state.status === "loading" && <p role="status">Chargement des alertes…</p>}
-        {state.status === "error" && (
-          <div role="alert">
-            <p>L’API locale est indisponible.</p>
-            <button onClick={() => {
+    <section id="alertes" aria-labelledby="alertes-title">
+      <h2 id="alertes-title">Alertes de démonstration</h2>
+      {state.status === "loading" && (
+        <p role="status">Chargement des alertes…</p>
+      )}
+      {state.status === "error" && (
+        <div role="alert">
+          <p>L’API locale est indisponible.</p>
+          <button
+            onClick={() => {
               setState({ status: "loading" });
               setAttempt(attempt + 1);
-            }}>Réessayer</button>
-          </div>
-        )}
-        {state.status === "ready" && (state.alerts.length === 0 ? (
-          <p>Aucune alerte. Exécutez <code>make seed-demo</code> pour charger les exemples.</p>
+            }}
+          >
+            Réessayer
+          </button>
+        </div>
+      )}
+      {state.status === "ready" &&
+        (state.alerts.length === 0 ? (
+          <p>
+            Aucune alerte. Exécutez <code>make seed-demo</code> pour charger les
+            exemples.
+          </p>
         ) : (
           <div className="table-scroll">
             <table>
-              <thead><tr><th>Alerte</th><th>Poste</th><th>Gravité</th><th>Observée le</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Alerte</th>
+                  <th>Poste</th>
+                  <th>Gravité</th>
+                  <th>Observée le</th>
+                </tr>
+              </thead>
               <tbody>
                 {state.alerts.map((alert) => (
                   <tr key={alert.id}>
                     <th scope="row">{alert.title}</th>
                     <td>{alert.asset}</td>
                     <td>{severityLabels[alert.severity]}</td>
-                    <td><time dateTime={alert.observed_at}>{new Date(alert.observed_at).toLocaleString("fr")}</time></td>
+                    <td>
+                      <time dateTime={alert.observed_at}>
+                        {new Date(alert.observed_at).toLocaleString("fr")}
+                      </time>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ))}
-      </section>
-    </main>
+    </section>
+  );
+}
+
+function App() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const update = () => setHash(location.hash);
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  const [page, id] = hash.split("/");
+  const graph = page === "#graphe";
+  const investigating = page === "#investigation";
+  const activeId =
+    (graph || investigating) && id && /^[0-9]+-[0-9]+:[0-9]+$/.test(id)
+      ? id
+      : undefined;
+  return (
+    <>
+      <header className="topbar">
+        <div className="brand">
+          <Icon name="shield" size={28} />
+          CyberSOC <span>AI</span>
+        </div>
+        <nav>
+          <a
+            href="#alertes"
+            aria-current={!graph && !investigating ? "page" : undefined}
+          >
+            <Icon name="Alert" />
+            Alertes
+          </a>
+          <a
+            href={activeId ? "#graphe/" + activeId : "#graphe"}
+            aria-current={graph ? "page" : undefined}
+          >
+            <Icon name="network" />
+            Graphe
+          </a>
+          <a
+            href={"#investigation/" + (activeId || "0-130:1001559")}
+            aria-current={investigating ? "page" : undefined}
+          >
+            <Icon name="search" /> Investigation
+          </a>
+        </nav>
+        <span className="environment">
+          <Icon name="db" size={15} />
+          {graph || investigating ? "GUIDE / train" : "Démonstration"}
+        </span>
+      </header>
+      <main>
+        {investigating ? (
+          <Investigation key={id} id={id || "14-21517:670874"} />
+        ) : graph ? (
+          <Graph hash={hash} />
+        ) : (
+          <DemoAlerts />
+        )}
+      </main>
+    </>
   );
 }
 

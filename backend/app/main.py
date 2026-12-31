@@ -1,4 +1,4 @@
-"""Surface HTTP minimale pour le démarrage et les alertes synthétiques."""
+"""API CyberSOC pour les alertes de démonstration et le graphe GUIDE."""
 
 import psycopg
 from fastapi import FastAPI, HTTPException
@@ -6,8 +6,12 @@ from psycopg.rows import dict_row
 
 from app.contracts import Alert
 from app.db import connect
+from app.guide_api import router as guide_router
+from app.investigation_api import router as investigation_router
 
 app = FastAPI(title="CyberSOC AI", version="0.1.0")
+app.include_router(guide_router)
+app.include_router(investigation_router)
 
 
 @app.get("/health")
