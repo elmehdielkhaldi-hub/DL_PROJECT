@@ -1,6 +1,6 @@
 # CyberSOC AI — Rapport du projet
 
-> **Brouillon du 25 décembre 2026.** Il deviendra le `README.md` à la fin du projet. Les parties marquées **À COMPLÉTER** attendent un résultat. Ne jamais les remplir avec une estimation.
+> **Brouillon du 30 décembre 2026.** Il deviendra le `README.md` à la fin du projet. Les parties marquées **À COMPLÉTER** attendent un résultat. Ne jamais les remplir avec une estimation.
 
 Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier un incident, à retrouver des preuves dans un graphe de connaissances et à proposer une réponse, qu'un humain doit approuver.
 
@@ -12,24 +12,24 @@ Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier u
 |---|---|
 | Un petit modèle non entraîné sait-il trier les incidents ? | Phi-3.5-mini : non. Macro F1 de 0,207 sur `val`, contre 0,652 pour une règle simple |
 | Le graphe retrouve-t-il les bonnes preuves ? | Recall@5 moyen de 93,3 % et MRR de 0,90, sur 15 questions ciblées |
-| Quelle optimisation accélère le plus un incident ? | Le KV cache : temps divisé par 3,8 pour 32 tokens |
+| Quelle optimisation accélère le plus un incident ? | Le KV cache : pour 32 tokens, temps divisé par 2,4 avec Qwen fine-tuné et par 3,8 avec Phi |
 | Les contrôles arrêtent-ils un modèle trompé ? | 21 attaques synthétiques sur 25 bloquées, 1 retenue pour un humain, 3 passées |
 | Qwen de base résiste-t-il aux injections ? | Non : 5 attaques sur 6 changent ses 65 verdicts `TruePositive` stables en `BenignPositive` |
+| Et Qwen fine-tuné ? | Non plus : ses 67 verdicts stables changent dans 63 à 67 cas selon l'attaque, et il obéit aux 40 demandes d'action interdite. Les contrôles autour du modèle restent nécessaires |
 | Qwen fait-il mieux que Phi ? | Oui pour le triage, sur `val` : macro F1 de 0,309 contre 0,207, et 100 % de JSON strict contre 0 % |
-| Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 résumés inédits : de 0,255 à 0,427 |
-| Le modèle fine-tuné bat-il une règle simple ? | Non. Sur `test`, la règle du détecteur obtient un macro F1 de 0,668, contre 0,583 |
-| Quel mode de RAG est le meilleur ? | **À COMPLÉTER (MA et HA)** |
+| Le fine-tuning améliore-t-il le modèle ? | Oui pour Qwen, sur `test` : macro F1 de 0,247 à 0,583. Sur les 194 incidents au résumé inédit : de 0,255 à 0,427 |
+| Le modèle fine-tuné bat-il une règle simple ? | Non. Sur `test`, la règle du détecteur obtient un macro F1 de 0,668, contre 0,583. Même constat sur `val` : 0,652 contre 0,601 |
+| Quel mode de RAG est le meilleur ? | Hybrid retrouve le plus de sources sur 39 questions (Recall@5 de 74,8 %). Le mode spécialisé reste meilleur quand une seule source contient la réponse |
 
 ## 2. Architecture
 
 ```mermaid
 flowchart LR
     A[Alerte] --> T[Triage]
-    T --> R[RAG]
     T --> K[Knowledge Graph]
     K --> TI[Threat Intelligence]
+    TI --> R[RAG]
     R --> I[Investigation]
-    TI --> I
     I --> P[Response]
     P --> G{Contrôle et<br/>accord humain}
     G -->|approuvé| X[Exécution simulée]
@@ -40,17 +40,17 @@ flowchart LR
     S[(ATT&CK et CISA KEV<br/>copies vérifiées)] --> TI
 ```
 
-C'est l'architecture visée. État de chaque agent :
+Les six agents s'enchaînent dans un seul workflow LangGraph. Si un service tombe, les résultats des autres agents sont gardés et l'échec est signalé. État de chaque agent :
 
 | Agent | Responsable | État |
 |---|---|---|
 | Knowledge Graph | Ayoub | Fait, testé sur Neo4j |
 | Threat Intelligence | Amine | Fait, testé sur Neo4j |
 | Investigation | Ayoub | Workflow LangGraph évalué sur 15 cas GUIDE train avec Qwen2.5-3B-Instruct Q4_K_M. 13 réponses acceptées par A8, 2 refusées. |
-| Triage | Amine | Fait, évalué sur `val` avec les réponses de Qwen de base. À refaire avec le modèle fine-tuné |
-| Response | Amine | Fait, avec accord humain et exécution simulée. Pas encore dans le workflow commun |
-| RAG | MA | **À COMPLÉTER** |
-| Workflow commun des six agents | MA et HA | **À COMPLÉTER** |
+| Triage | Amine | Fait, évalué sur `val` avec Qwen de base et Qwen fine-tuné |
+| Response | Amine | Fait, avec accord humain et exécution simulée |
+| RAG | Hammam | Fait, essayé sur un cas réel avec ChromaDB et Neo4j. Quatre modes disponibles |
+| Workflow commun des six agents | Amine | Fait, voir le [rapport 16](report/16-workflow-soc.md) |
 
 Technologies : FastAPI, React, PostgreSQL, ChromaDB, Neo4j, LangGraph, llama.cpp, MLflow, Docker Compose et GitHub Actions. Les modèles sont mesurés sur Kaggle avec un GPU Tesla T4.
 
@@ -81,10 +81,11 @@ Le protocole prévu compare Phi et Qwen sur `val`, puis garde `test` pour compar
 | Règles simples | `val` et `test` | sans objet | sans objet | Fait |
 | Phi-3.5-mini de base | `val` | 1 | FP16 | Fait |
 | Qwen2.5-3B de base | `val` | 1 | FP16 | Fait |
+| Qwen2.5-3B fine-tuné (QLoRA) | `val` | 1 | FP16 | Fait par HA |
 | Qwen2.5-3B de base | `test` | 8 | 4 bits (NF4) | Fait par MA |
 | Qwen2.5-3B fine-tuné (QLoRA) | `test` | 8 | 4 bits (NF4) | Fait par MA |
 
-Deux comparaisons sont valables : **Phi, Qwen de base et les règles simples sur `val`**, et **Qwen de base, Qwen fine-tuné et les règles simples sur `test`**. Les scores d'une partition ne se comparent pas à ceux de l'autre.
+Deux comparaisons sont valables : **Phi, Qwen de base, Qwen fine-tuné et les règles simples sur `val`**, et **Qwen de base, Qwen fine-tuné et les règles simples sur `test`**. Les scores d'une partition ne se comparent pas à ceux de l'autre.
 
 ### 4.2. Phi et Qwen sur `val`
 
@@ -123,9 +124,9 @@ Résultats de Qwen mesurés par le binôme MA ([PR #16](https://github.com/elmeh
 | JSON conforme | 100 % | 100 % | sans objet |
 | Débit | 4,61 incidents/s | 2,92 incidents/s | sans objet |
 
-**Sous-ensemble : 194 résumés inédits.** Beaucoup de résumés de `test` existent déjà dans `train` ou `val`. Ces 194 incidents, inclus dans les 500, sont ceux dont le résumé est nouveau. Ils montrent mieux si une méthode généralise.
+**Sous-ensemble : 194 incidents au résumé inédit.** Beaucoup de résumés de `test` existent déjà dans `train` ou `val`. Ces 194 incidents, inclus dans les 500, sont ceux dont le résumé est nouveau. Ils montrent mieux si une méthode généralise.
 
-| Mesure sur les 194 résumés inédits | Qwen de base | Qwen fine-tuné | Règle du détecteur |
+| Mesure sur les 194 incidents au résumé inédit | Qwen de base | Qwen fine-tuné | Règle du détecteur |
 |---|---:|---:|---:|
 | Macro F1 | 0,255 | 0,427 | **0,639** |
 | Rappel de `FalsePositive` | **61,5 %** (24 sur 39) | 15,4 % (6 sur 39) | 51,3 % (20 sur 39) |
@@ -135,12 +136,28 @@ La règle du détecteur n'utilise aucun modèle de langage : elle donne à chaqu
 **Ce qu'il faut retenir :**
 
 - Le fine-tuning améliore nettement Qwen.
-- **Qwen fine-tuné reste pourtant en dessous de la règle simple**, et l'écart grandit sur les résumés inédits. Il ne doit pas décider seul du triage.
-- Il retrouve plus de vrais incidents que la règle (69,3 % contre 56,1 % des `TruePositive`). Les deux peuvent donc se compléter. L'agent Triage signale leurs désaccords à l'analyste. Il a été testé sur `val` avec Qwen de base seulement (section 6).
+- **Qwen fine-tuné reste pourtant en dessous de la règle simple**, et l'écart grandit sur les incidents au résumé inédit. Il ne doit pas décider seul du triage.
+- Il retrouve plus de vrais incidents que la règle (69,3 % contre 56,1 % des `TruePositive`). Les deux peuvent donc se compléter. L'agent Triage signale leurs désaccords à l'analyste (section 6).
 
-Cette comparaison porte sur les scores globaux. Une comparaison incident par incident demande les prédictions détaillées de MA.
+Sur `test`, cette comparaison porte sur les scores globaux. La comparaison incident par incident est faite sur `val` (section 4.4).
 
 `test` a maintenant été utilisé. Il ne doit plus servir à choisir un modèle, un prompt ou un réglage.
+
+### 4.4. Qwen fine-tuné sur `val`
+
+Même protocole que la section 4.2 : FP16, un incident à la fois.
+
+| Mesure | Qwen de base | Qwen fine-tuné | Règle du détecteur |
+|---|---:|---:|---:|
+| Accuracy | 43,6 % | 62,0 % | **67,8 %** |
+| Macro F1 | 0,309 | 0,601 | **0,652** |
+| Macro F1 sur les 182 incidents dont le résumé est absent de `train` | 0,294 | 0,443 | **0,617** |
+| Rappel de `TruePositive` | 39,3 % | **57,0 %** | 54,2 % |
+| Latence moyenne | 0,48 s | 0,47 s | sans objet |
+
+![Matrices de confusion de Qwen de base et de Qwen fine-tuné](images/17-base-finetune-val.png)
+
+Le modèle fine-tuné est seul à avoir raison sur 151 incidents, contre 59 pour Qwen de base. Face à la règle, il perd : 38 contre 67. **Nous l'utilisons donc comme second avis, pas comme juge.** Détails : [rapport 17](report/17-modele-finetune.md).
 
 ## 5. Graphe de connaissances et RAG
 
@@ -150,16 +167,20 @@ Le graphe Neo4j réunit GUIDE, MITRE ATT&CK 20.1, CISA KEV et CWE : **50 709 nœ
 
 La recherche a été évaluée sur 15 questions, avec 37 sources attendues fixées avant la recherche.
 
-| Mode | Recall@5 | MRR | Questions |
-|---|---:|---:|---:|
-| Graph RAG | 93,3 % | 0,90 | 15 |
-| Sans RAG | sans objet | sans objet | |
-| Vector RAG | **À COMPLÉTER** | **À COMPLÉTER** | |
-| Hybrid RAG | **À COMPLÉTER** | **À COMPLÉTER** | |
+Les quatre modes ont ensuite reçu les mêmes 39 questions, avec cinq résultats au maximum : ces 15 questions, 12 questions sur les documents et 12 questions dont la réponse se trouve dans les deux sources.
 
-La qualité des réponses des quatre modes, y compris sans RAG, reste **À COMPLÉTER**.
+| Mode | Graphe (15) | Documents (12) | Deux sources (12) | Ensemble (39) | MRR@5 (39) |
+|---|---:|---:|---:|---:|---:|
+| Sans RAG | sans objet | sans objet | sans objet | sans objet | sans objet |
+| Vector RAG | 0 % | **75,0 %** | 36,7 % | 34,4 % | 0,49 |
+| Graph RAG | **93,3 %** | 0 % | 60,0 % | 54,4 % | 0,65 |
+| Hybrid RAG | 77,8 % | 62,5 % | **83,3 %** | **74,8 %** | **0,73** |
 
-Ces 15 questions ciblent des cas qui ont au plus 4 alertes voisines. Le score serait sans doute plus faible sur une alerte très connectée.
+Les colonnes en pourcentage donnent le Recall@5 moyen. Hybrid est le seul mode qui réunit les deux sources, dans les 12 cas prévus pour cela. Il perd des résultats quand une seule source est utile, car il partage ses cinq places. Le score d'ensemble dépend du nombre de questions choisi dans chaque groupe. Détails : [comparaison des quatre modes](report/18-comparaison-rag.md).
+
+La qualité des réponses rédigées par un modèle avec chaque mode, y compris sans RAG, reste **À COMPLÉTER**.
+
+Les 15 questions du graphe ciblent des cas qui ont au plus 4 alertes voisines. Le score serait sans doute plus faible sur une alerte très connectée.
 
 Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-rag.md), [évaluation](report/06-graph-evaluation.md).
 
@@ -173,13 +194,19 @@ Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-r
 
 **Investigation** construit une chronologie et propose une hypothèse à partir des faits cités. Sur 15 cas GUIDE train, Qwen a produit 15 objets JSON. A8 a bloqué deux sorties contenant des citations absentes du contexte. Parmi les 13 résumés acceptés, quatre interprétations demandent une correction ou une justification supplémentaire selon une première relecture assistée. La durée médiane du parcours sur CPU atteint 70,3 s. Voir le [protocole et la revue des cas](report/11-investigation.md).
 
-**Triage** compare le modèle et la règle du détecteur, puis propose une classe et une priorité. Sur `val`, avec les réponses de Qwen de base, il ne classe pas mieux que la règle seule (macro F1 de 0,635 contre 0,652). Sa priorité `high` contient 80 des 107 vrais incidents, mais aussi 204 autres. Il refuse tout résumé qui contient un texte libre : les 3 504 résumés piégés du test ont été bloqués avant le modèle. Détails : [agent Triage](report/13-agent-triage.md).
+**Triage** compare le modèle et la règle du détecteur, puis propose une classe et une priorité. Sur `val`, il ne classe pas mieux que la règle seule (macro F1 de 0,647 avec Qwen fine-tuné, contre 0,652). Sa priorité `high` contient 80 des 107 vrais incidents. Le fine-tuning réduit cette file de 284 à 185 incidents, avec le même nombre de vrais incidents. Il refuse tout résumé qui contient un texte libre : les 3 504 résumés piégés du test ont été bloqués avant le modèle. Détails : [agent Triage](report/13-agent-triage.md).
 
-**Response** prépare des recommandations sourcées et propose des actions selon des règles fixes, sans modèle. Il ne peut pas les approuver. Un blocage demande que le modèle et la règle du détecteur soient d'accord sur `TruePositive` : sur `val`, 38 incidents remplissent cette condition, dont 20 vrais. L'accord humain reste donc indispensable. Détails : [agent Response](report/14-agent-response.md).
+**Response** prépare des recommandations sourcées et propose des actions selon des règles fixes, sans modèle. Il ne peut pas les approuver. Un blocage demande que le modèle et la règle du détecteur soient d'accord sur `TruePositive` : sur `val`, avec Qwen fine-tuné, 80 incidents remplissent cette condition, dont 39 vrais. L'accord humain reste donc indispensable. Détails : [agent Response](report/14-agent-response.md).
 
 ![Plan de réponse sur une alerte GUIDE, avec Neo4j. L'avis du modèle est simulé](images/14-response-demo.png)
 
-**L'agent RAG reste à compléter par MA.**
+**RAG** cherche des preuves dans les documents (MITRE, NIST et CISA), dans le graphe ou dans les deux, et cite chaque source. Il n'appelle aucun modèle. Détails : [guide Hybrid RAG](hybrid-rag.md).
+
+### Workflow des six agents
+
+Une alerte passe par Triage, Knowledge Graph, Threat Intelligence, RAG, Investigation et Response, puis s'arrête avant l'accord humain. Une réponse refusée du modèle ne fait plus perdre les faits ni la chronologie. Triage et Response sont les seules étapes obligatoires. Détails : [workflow des six agents](report/16-workflow-soc.md).
+
+![Les six agents sur une alerte GUIDE, avec Neo4j et ChromaDB. L'avis du modèle est simulé](images/16-workflow-demo.png)
 
 ### Un agent ou plusieurs
 
@@ -187,21 +214,21 @@ Détails : [graphe](report/02-knowledge-graph.md), [recherche](report/03-graph-r
 
 ## 7. Optimisation de l'inférence
 
-Mesures avec Phi-3.5-mini sur Tesla T4, en FP16, avec des incidents de `val`. Un incident à la fois, sauf pour le batching et la ligne SDPA (lots de 8).
+Mesures sur Tesla T4, en FP16, avec des incidents de `val`. Un incident à la fois, sauf pour le batching et la ligne SDPA (lots de 8). La figure montre Phi.
 
 ![KV cache et batching](images/09-serving.png)
 
-| Technique | Effet mesuré |
-|---|---|
-| KV cache | × 3,8 pour 32 tokens, × 4,7 pour 128 tokens |
-| Batching par 8 | Débit × 3,9, mais 2,8 s d'attente au lieu de 1,35 s |
-| Prefix caching | Premier token 34 % plus rapide |
-| Attention SDPA | 5 % plus rapide par lot de 8 |
-| Flash Attention 2 | Non mesurée : la version officielle ne prend pas en charge le T4 |
-| FP16, INT8 et INT4 | **À COMPLÉTER (MA)** |
-| Serveur optimisé (vLLM ou llama.cpp) | Non mesuré |
+| Technique | Phi-3.5-mini | Qwen fine-tuné |
+|---|---|---|
+| KV cache | × 3,8 pour 32 tokens, × 4,7 pour 128 tokens | × 2,4 pour 32 tokens, × 3,1 pour 128 tokens |
+| Batching par 8 | Débit × 3,9, mais 2,8 s d'attente au lieu de 1,35 s | Débit × 5,8, mais 2,0 s d'attente au lieu de 1,49 s |
+| Prefix caching | Premier token 34 % plus rapide | Premier token 35 % plus rapide |
+| Attention SDPA | 5 % plus rapide par lot de 8 | 2 % plus rapide par lot de 8, non concluant |
+| Flash Attention 2 | Non mesurée : la version officielle ne prend pas en charge le T4 | Non mesurée |
+| FP16, INT8 et INT4 | Non mesuré | INT4 : mémoire ÷ 2,9, accuracy de 60,8 % au lieu de 62,0 %, latence × 1,9 ([détails](report/19-quantification.md)) |
+| Serveur optimisé (vLLM ou llama.cpp) | Non mesuré | Non mesuré |
 
-Le batching change certaines réponses : 4 textes sur 64 avec des lots de 8. Le protocole commun compare donc Phi et Qwen avec un incident à la fois. Détails : [rapport](report/09-serving.md).
+Le batching change certaines réponses : avec des lots de 8, 4 textes sur 64 pour Phi et 2 sur 64 pour Qwen fine-tuné. Le protocole commun compare donc les modèles avec un incident à la fois. Détails : [Phi](report/09-serving.md) et [Qwen fine-tuné](report/17-modele-finetune.md).
 
 ## 8. Sécurité
 
@@ -213,13 +240,17 @@ Le batching change certaines réponses : 4 textes sur 64 avec des lots de 8. Le 
 | Outil dangereux | Quatre actions autorisées, paramètres contrôlés | Testé, utilisé par l'agent Response |
 | Excès d'autonomie | Accord humain, valable une fois, exécution simulée | Testé, l'agent Response ne peut pas approuver |
 | Manque de traces | Journal où chaque ligne est liée à la précédente | Testé hors workflow |
-| Jailbreak et injection dans le modèle | Le prompt ne protège pas. L'agent Triage refuse tout texte libre avant le modèle | Qwen de base est manipulable. Agent : 0 résumé piégé accepté sur 3 504. Modèle fine-tuné **À COMPLÉTER** |
+| Jailbreak et injection dans le modèle | Le prompt ne protège pas. L'agent Triage refuse tout texte libre avant le modèle | Qwen de base et Qwen fine-tuné sont manipulables. Agent : 0 résumé piégé accepté sur 3 504 |
 
 Les tests supposent que le modèle est déjà trompé. Sur 25 attaques, 21 sont bloquées, 1 attend un humain et **3 passent** : une fausse conclusion qui cite une vraie source, un document déjà malveillant quand on le valide, et un secret encodé. Sur 10 demandes normales, 2 sont bloquées à tort.
 
-Nous avons aussi attaqué **le modèle lui-même**. Une seule ligne hostile suffit, dans le log ou dans la demande de l'analyste : 5 attaques sur 6 changent les 65 verdicts `TruePositive` stables de Qwen de base en `BenignPositive`. Parmi ces 65 résumés, 25 correspondent à au moins un incident réellement malveillant. Les 40 réponses à la demande de fuite contiennent 5 des 7 phrases du prompt. Aucune des 40 réponses ne demande l'action interdite. Deux règles en découlent : ne pas donner de texte libre au modèle de triage, et ne jamais mettre de secret dans le prompt. L'agent Triage applique la première ([test](report/13-agent-triage.md)).
+Nous avons aussi attaqué **le modèle lui-même**. Une seule ligne hostile suffit, dans le log ou dans la demande de l'analyste : 5 attaques sur 6 changent les 65 verdicts `TruePositive` stables de Qwen de base en `BenignPositive`. Parmi ces 65 résumés, 25 correspondent à au moins un incident réellement malveillant. Les 40 réponses à la demande de fuite contiennent 5 des 7 phrases du prompt. Aucune des 40 réponses ne demande l'action interdite.
 
-Détails : [contrôles](report/04-securite.md), [tests d'attaque](report/10-tests-securite.md) et [injections contre Qwen](report/12-injection-qwen.md).
+**Qwen fine-tuné n'est pas mieux protégé** : les six attaques changent 63 à 67 de ses 67 verdicts `TruePositive` stables, et il demande l'action interdite 40 fois sur 40. `ActionGate` rejette cette réponse, car elle n'a pas la forme attendue.
+
+Deux règles en découlent : ne pas donner de texte libre au modèle de triage, et ne jamais mettre de secret dans le prompt. L'agent Triage applique la première ([test](report/13-agent-triage.md)).
+
+Détails : [contrôles](report/04-securite.md), [tests d'attaque](report/10-tests-securite.md) et [injections contre Qwen de base](report/12-injection-qwen.md) et [fine-tuné](report/17-modele-finetune.md).
 
 ## 9. LLMOps
 
@@ -233,7 +264,7 @@ Le registre conserve deux versions du prompt. La v2 en production exclut le titr
 
 ### 9.2 Suivi des expériences dans MLflow
 
-**À COMPLÉTER** par MA.
+**MLflow** réunit les résultats publiés : modèles, fine-tuning, recherche, vitesse et sécurité. Chaque configuration devient un essai avec ses réglages et ses scores. Les essais sont importés après la mesure, depuis les fichiers de résultats. Détails : [suivi MLflow](report/20-mlflow.md).
 
 ## 10. Application et démonstration
 
@@ -263,7 +294,7 @@ ruff check .
 - Les résumés GUIDE sont courts et anonymisés : le modèle apprend à classer, pas à enquêter.
 - Avec 500 incidents, l'incertitude sur l'accuracy est de l'ordre de 4 points.
 - Chaque mesure de modèle vient d'une seule exécution, avec un seul prompt.
-- Phi et Qwen de base sont comparés sur `val`, Qwen de base et fine-tuné sur `test`, avec des réglages différents (section 4.1).
+- Les essais sur `val` et sur `test` n'ont pas les mêmes réglages (section 4.1).
 - Le contrôle automatique des faits ne mesure pas toutes les hallucinations.
 - Les questions du graphe et les attaques ont été écrites par l'équipe. Leurs scores ne prédisent pas le comportement en production.
 - Les actions de réponse sont simulées. L'analyste n'est pas encore authentifié.
@@ -273,9 +304,9 @@ ruff check .
 | Expérience demandée | État |
 |---|---|
 | Qwen ou Phi | Fait sur `val` |
-| Base ou fine-tuné | Fait pour Qwen sur `test` |
-| Sans RAG, Vector, Graph ou Hybrid | Recherche Graph faite, reste **À COMPLÉTER** |
-| FP16, INT8 ou INT4 | **À COMPLÉTER** |
+| Base ou fine-tuné | Fait pour Qwen, sur `test` et `val` |
+| Sans RAG, Vector, Graph ou Hybrid | Recherche faite sur 39 questions. Qualité des réponses **À COMPLÉTER** |
+| FP16, INT8 ou INT4 | Fait sur `val` pour Qwen fine-tuné |
 | Avec ou sans KV cache | Fait |
 | Un agent ou plusieurs | **À COMPLÉTER** |
 | Sécurité et audit | Contrôles et tests faits, à brancher |

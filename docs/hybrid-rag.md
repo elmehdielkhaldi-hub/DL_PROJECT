@@ -90,8 +90,7 @@ Ces tests n’utilisent ni ChromaDB, ni Neo4j, ni modèle.
 
 ## Limites
 
-- Un seul cas a été essayé avec ChromaDB et Neo4j réels. Aucun score Hybrid RAG n’est publié.
+- La [comparaison des quatre modes](report/18-comparaison-rag.md) porte sur 39 questions et mesure la recherche, pas les réponses d’un modèle.
 - Les deux moteurs n’ont aujourd’hui aucun identifiant commun. La fusion alterne donc leurs résultats, le graphe en premier en cas d’égalité. Une correspondance entre une technique du graphe et sa fiche MITRE reste à valider par les deux binômes.
 - Le corpus documentaire est en anglais. Une question en français peut donner de moins bons passages, alors que le graphe reconnaît les deux langues.
-- La comparaison sans RAG, Vector, Graph et Hybrid attend un jeu de questions commun.
 - Dans le [workflow des six agents](report/16-workflow-soc.md), l’agent Investigation lit au plus deux passages documentaires.

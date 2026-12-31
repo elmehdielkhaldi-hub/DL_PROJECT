@@ -58,7 +58,7 @@ Les 12 textes du [test d'injection](12-injection-qwen.md), inoffensifs ou hostil
 
 ## Limites
 
-- Réponses de Qwen de base. **À refaire avec le modèle fine-tuné**, sur `val`.
+- Réponses de Qwen de base. Avec le [modèle fine-tuné](17-modele-finetune.md), `high` contient toujours 80 vrais incidents, mais passe de 284 à 185 incidents.
 - Le contrôle garantit le format, pas la vérité : un attaquant qui change les nombres ou le code du détecteur dans la source n'est pas détecté.
 - Seul le format GUIDE est accepté. Une catégorie ou une entité absente de `train` est refusée, puis envoyée à l'analyste.
 - Les choix de l'agent ont été faits en regardant `val`. Ces scores peuvent donc être un peu optimistes.
