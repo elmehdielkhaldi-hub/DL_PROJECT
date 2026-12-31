@@ -1,4 +1,6 @@
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 :root {
   font-family: system-ui, sans-serif;
   background: #101822;
@@ -6,22 +8,126 @@
   color-scheme: dark;
 }
 
-body { margin: 0; }
-main { max-width: 70rem; padding: 2rem clamp(1rem, 4vw, 3rem); margin: auto; }
-header { display: flex; gap: 1.5rem; align-items: baseline; border-bottom: 1px solid #415061; }
-h1 { font-size: 1.4rem; }
-h2 { font-size: 1.8rem; margin-top: 2rem; }
-a { color: #88dbcc; }
-.table-scroll { overflow: auto; }
-table { border-collapse: collapse; width: 100%; background: #172330; }
-th, td { text-align: left; padding: .9rem; border-bottom: 1px solid #415061; }
-thead { color: #a9c3d7; }
+body {
+  margin: 0;
+}
+main {
+  max-width: 1680px;
+  padding: 0 clamp(14px, 3vw, 54px);
+  margin: auto;
+}
+h1 {
+  font-size: 1.4rem;
+}
+h2 {
+  font-size: 1.8rem;
+  margin-top: 2rem;
+}
+a {
+  color: #88dbcc;
+}
+.table-scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: #172330;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.9rem;
+  border-bottom: 1px solid #415061;
+}
+thead {
+  color: #a9c3d7;
+}
 button {
   font: inherit;
   color: #101822;
   background: #88dbcc;
   border: 0;
-  border-radius: .25rem;
-  padding: .55rem .85rem;
+  border-radius: 0.25rem;
+  padding: 0.55rem 0.85rem;
   cursor: pointer;
+}
+:root {
+  background: #090f1b;
+  color: #ecf2fb;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.topbar,
+.topbar nav,
+.topbar a,
+.brand,
+.environment {
+  display: flex;
+  align-items: center;
+}
+.topbar {
+  height: 62px;
+  padding: 0 3vw;
+  gap: 5vw;
+  border-bottom: 1px solid #253243;
+  background: #0e1624;
+}
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.brand svg,
+.brand span {
+  color: #64e3ce;
+  margin-right: 9px;
+}
+.brand span {
+  margin-left: 4px;
+}
+.topbar nav {
+  gap: 26px;
+  height: 100%;
+}
+.topbar a {
+  gap: 8px;
+  text-decoration: none;
+  color: #a3b1c6;
+  height: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.topbar a[aria-current],
+.topbar a:hover {
+  color: #64e3ce;
+  border-color: currentColor;
+}
+.environment {
+  margin-left: auto;
+  gap: 7px;
+  color: #a0b2c9;
+  font:
+    13px Consolas,
+    monospace;
+}
+:focus-visible {
+  outline: 2px solid #72e1d2;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .environment {
+    display: none;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .topbar nav {
+    gap: 14px;
+    margin-left: auto;
+  }
+  .topbar a {
+    font-size: 13px;
+    gap: 4px;
+  }
 }

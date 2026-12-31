@@ -83,6 +83,14 @@ class AuditLog:
         self._lock = threading.Lock()
         self._last = verify(path)[1] if path.exists() else _START
 
+    def snapshot(self) -> list[dict]:
+        """Check the same bytes we return, including the current process tail."""
+        with self._lock:
+            rows = _verified_rows(self._path) if self._path.exists() else []
+            if (rows[-1]["hash"] if rows else _START) != self._last:
+                raise ValueError("Audit log changed outside this process")
+            return rows
+
     def append(self, record: AuditRecord) -> None:
         data = record.model_dump(exclude_none=True)
         # Every text field is masked, so a field added later is covered too.
@@ -109,7 +117,13 @@ def verify(path: Path) -> tuple[int, str]:
 
     Keep the last hash elsewhere to detect lines removed from the end.
     """
-    previous, count = _START, 0
+    rows = _verified_rows(path)
+    return len(rows), rows[-1]["hash"] if rows else _START
+
+
+def _verified_rows(path: Path) -> list[dict]:
+    previous = _START
+    rows = []
     for count, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         try:
             entry = json.loads(line)
@@ -120,7 +134,8 @@ def verify(path: Path) -> tuple[int, str]:
         if not valid:
             raise ValueError(f"Altered audit line {count}")
         previous = digest
-    return count, previous
+        rows.append({**entry, "hash": digest})
+    return rows
 
 
 class AuditedGate:

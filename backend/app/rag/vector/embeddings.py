@@ -35,7 +35,9 @@ class BgeEmbedder:
 
     identity = f"{MODEL_REPO}@{MODEL_REVISION}:retrieval-v1"
 
-    def __init__(self, cache_dir: Path, threads: int = 2) -> None:
+    def __init__(
+        self, cache_dir: Path, threads: int = 2, *, local_only: bool = False
+    ) -> None:
         """Resolve the model into the local cache and open one CPU session."""
         from fastembed import TextEmbedding
         from huggingface_hub import snapshot_download
@@ -48,6 +50,7 @@ class BgeEmbedder:
             allow_patterns=MODEL_FILES,
             cache_dir=cache_dir,
             token=False,
+            local_files_only=local_only,
         )
         self._model = TextEmbedding(
             model_name=MODEL_NAME,

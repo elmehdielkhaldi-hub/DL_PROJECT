@@ -270,7 +270,9 @@ Le registre conserve deux versions du prompt. La v2 en production exclut le titr
 
 Le socle affiche deux alertes de démonstration dans React, via FastAPI et PostgreSQL.
 
-**À COMPLÉTER** : page de triage et d'approbation (MA), pages Graphe et Investigation (Ayoub), captures et lien de la vidéo.
+Les pages Graphe et Investigation permettent de suivre une alerte GUIDE depuis Neo4j jusqu’à la revue des propositions de Response. Sur l’alerte `14-21517:670874`, le graphe affiche 12 nœuds et 14 relations. Le parcours hybride a été vérifié dans le navigateur avec les index locaux et deux réponses simulées. Le rejet d’un ticket fictif reste visible après rechargement. Aucune action externe n’est exécutée. Le [rapport Y8 avec captures](report/16-interface-cybersoc.md) détaille les tests et leurs limites.
+
+**À COMPLÉTER** — Page de triage et d’approbation de MA et lien de la vidéo.
 
 ## 11. Installation
 
