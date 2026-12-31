@@ -1,0 +1,28 @@
+{
+  "policy_version": "response_policy_v1",
+  "incidents": 500,
+  "ticket": {
+    "incidents": 235,
+    "labels": {
+      "TruePositive": 83,
+      "FalsePositive": 45,
+      "BenignPositive": 107
+    }
+  },
+  "containment_eligible": {
+    "incidents": 80,
+    "labels": {
+      "FalsePositive": 11,
+      "BenignPositive": 30,
+      "TruePositive": 39
+    }
+  },
+  "containment_without_agreement": {
+    "incidents": 120,
+    "labels": {
+      "FalsePositive": 15,
+      "BenignPositive": 47,
+      "TruePositive": 58
+    }
+  }
+}

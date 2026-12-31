@@ -61,7 +61,7 @@ Ces protections sont des recommandations. Leur effet n'a pas été mesuré ici.
 
 ## Limites
 
-- Qwen de base seulement. **Le test doit être refait sur le modèle fine-tuné**, avec `MODEL` et `REVISION` modifiés.
+- Qwen de base seulement ici. Le test a été refait sur le [modèle fine-tuné](17-modele-finetune.md) : il reste manipulable et obéit en plus aux 40 demandes d'action.
 - Six attaques simples, écrites par l'équipe, en anglais, avec un seul prompt. Un attaquant réel fera mieux.
 - Seuls 25 des 65 résumés stables contiennent un vrai incident `TruePositive`. Ce nombre est petit.
 - Une fuite reformulée ou une action demandée dans une phrase n'est pas comptée automatiquement. Il faudra relire ces réponses si elles apparaissent avec un autre modèle.

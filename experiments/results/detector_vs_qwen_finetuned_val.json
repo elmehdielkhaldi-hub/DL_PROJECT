@@ -1,0 +1,16 @@
+{
+  "incidents": 500,
+  "both_right": 272,
+  "only_detector_right": 67,
+  "only_qwen_finetuned_right": 38,
+  "both_wrong": 123,
+  "accuracy_difference": -0.058,
+  "mcnemar_exact_p": 0.0060160815152493306,
+  "by_summary": {
+    "distinct_summaries": 292,
+    "detector_better": 48,
+    "qwen_finetuned_better": 25,
+    "ties": 219,
+    "sign_test_exact_p": 0.009542211425865475
+  }
+}
