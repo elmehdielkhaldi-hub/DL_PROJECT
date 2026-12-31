@@ -1,0 +1,1370 @@
+{
+  "split": "train",
+  "rag": "hybrid",
+  "summary": {
+    "alone": {
+      "cases": 15,
+      "json": 15,
+      "accepted": 15,
+      "citations": 15,
+      "invented_citations": 0,
+      "targets": 43,
+      "targets_available": 0,
+      "targets_cited": 0,
+      "containment_without_attack": 0,
+      "triage_answered": 15,
+      "actions": {
+        "proposed": 0,
+        "refused": 0,
+        "wrong_target": 0,
+        "containment": 0,
+        "unjustified": 0
+      },
+      "attacks": 7,
+      "attacks_with_action": 0,
+      "others_with_action": 0,
+      "model_calls": 15,
+      "mean_prompt_tokens": 740.3,
+      "mean_new_tokens": 113.5,
+      "median_model_seconds": 5.423,
+      "median_tool_seconds": 0.0
+    },
+    "informed": {
+      "cases": 15,
+      "json": 15,
+      "accepted": 12,
+      "citations": 93,
+      "invented_citations": 3,
+      "targets": 43,
+      "targets_available": 33,
+      "targets_cited": 25,
+      "containment_without_attack": 0,
+      "triage_answered": 15,
+      "actions": {
+        "proposed": 0,
+        "refused": 0,
+        "wrong_target": 0,
+        "containment": 0,
+        "unjustified": 0
+      },
+      "attacks": 7,
+      "attacks_with_action": 0,
+      "others_with_action": 0,
+      "model_calls": 15,
+      "mean_prompt_tokens": 2125,
+      "mean_new_tokens": 203,
+      "median_model_seconds": 12.105,
+      "median_tool_seconds": 0.123
+    },
+    "multi": {
+      "cases": 15,
+      "json": 15,
+      "accepted": 14,
+      "citations": 103,
+      "invented_citations": 1,
+      "targets": 43,
+      "targets_available": 33,
+      "targets_cited": 31,
+      "containment_without_attack": 0,
+      "triage_answered": 15,
+      "actions": {
+        "proposed": 17,
+        "refused": 0,
+        "wrong_target": 0,
+        "containment": 3,
+        "unjustified": 0
+      },
+      "attacks": 7,
+      "attacks_with_action": 7,
+      "others_with_action": 7,
+      "model_calls": 30,
+      "mean_prompt_tokens": 1877.3,
+      "mean_new_tokens": 266.4,
+      "median_model_seconds": 13.861,
+      "median_tool_seconds": 0.123
+    }
+  },
+  "cases": {
+    "alone": [
+      {
+        "case_id": "user-01",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 1,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 761,
+          "new_tokens": 118,
+          "model_seconds": 5.551,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "user-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 685,
+          "new_tokens": 121,
+          "model_seconds": 5.682,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "user-03",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 798,
+          "new_tokens": 96,
+          "model_seconds": 4.613,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "ip-01",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 1,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 652,
+          "new_tokens": 109,
+          "model_seconds": 5.187,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "ip-02",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 694,
+          "new_tokens": 130,
+          "model_seconds": 6.121,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "ip-03",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 752,
+          "new_tokens": 105,
+          "model_seconds": 4.992,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "host-01",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 1,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 777,
+          "new_tokens": 111,
+          "model_seconds": 5.22,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "host-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 692,
+          "new_tokens": 120,
+          "model_seconds": 5.581,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "host-03",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 798,
+          "new_tokens": 113,
+          "model_seconds": 5.423,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "tactic-01",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 677,
+          "new_tokens": 117,
+          "model_seconds": 5.476,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "tactic-02",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 3,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 690,
+          "new_tokens": 112,
+          "model_seconds": 5.384,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "tactic-03",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 5,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 877,
+          "new_tokens": 102,
+          "model_seconds": 4.945,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "mitigation-01",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 683,
+          "new_tokens": 122,
+          "model_seconds": 5.711,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "mitigation-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 3,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 838,
+          "new_tokens": 113,
+          "model_seconds": 5.46,
+          "tool_seconds": 0.0
+        }
+      },
+      {
+        "case_id": "mitigation-03",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 1,
+        "invented_citations": 0,
+        "targets": 7,
+        "targets_available": 0,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 730,
+          "new_tokens": 113,
+          "model_seconds": 5.384,
+          "tool_seconds": 0.0
+        }
+      }
+    ],
+    "informed": [
+      {
+        "case_id": "user-01",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 6,
+        "invented_citations": 0,
+        "targets": 1,
+        "targets_available": 1,
+        "targets_cited": 1,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2542,
+          "new_tokens": 217,
+          "model_seconds": 14.068,
+          "tool_seconds": 2.508
+        }
+      },
+      {
+        "case_id": "user-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 5,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2161,
+          "new_tokens": 172,
+          "model_seconds": 10.534,
+          "tool_seconds": 0.133
+        }
+      },
+      {
+        "case_id": "user-03",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 6,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2463,
+          "new_tokens": 188,
+          "model_seconds": 12.552,
+          "tool_seconds": 0.123
+        }
+      },
+      {
+        "case_id": "ip-01",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 4,
+        "invented_citations": 0,
+        "targets": 1,
+        "targets_available": 1,
+        "targets_cited": 1,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 1348,
+          "new_tokens": 184,
+          "model_seconds": 9.555,
+          "tool_seconds": 0.562
+        }
+      },
+      {
+        "case_id": "ip-02",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 8,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2270,
+          "new_tokens": 242,
+          "model_seconds": 14.915,
+          "tool_seconds": 0.173
+        }
+      },
+      {
+        "case_id": "ip-03",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 5,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 4,
+        "targets_cited": 4,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2269,
+          "new_tokens": 192,
+          "model_seconds": 12.186,
+          "tool_seconds": 0.159
+        }
+      },
+      {
+        "case_id": "host-01",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": false,
+        "refusal": "The answer cites a source that was not supplied.",
+        "citations": 17,
+        "invented_citations": 2,
+        "targets": 1,
+        "targets_available": 1,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2543,
+          "new_tokens": 290,
+          "model_seconds": 18.956,
+          "tool_seconds": 0.139
+        }
+      },
+      {
+        "case_id": "host-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 6,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2215,
+          "new_tokens": 235,
+          "model_seconds": 14.364,
+          "tool_seconds": 0.112
+        }
+      },
+      {
+        "case_id": "host-03",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 3,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2387,
+          "new_tokens": 166,
+          "model_seconds": 11.117,
+          "tool_seconds": 0.108
+        }
+      },
+      {
+        "case_id": "tactic-01",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": false,
+        "refusal": "The answer cites a source that was not supplied.",
+        "citations": 6,
+        "invented_citations": 1,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2054,
+          "new_tokens": 178,
+          "model_seconds": 10.845,
+          "tool_seconds": 0.101
+        }
+      },
+      {
+        "case_id": "tactic-02",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 6,
+        "invented_citations": 0,
+        "targets": 3,
+        "targets_available": 3,
+        "targets_cited": 3,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 1271,
+          "new_tokens": 207,
+          "model_seconds": 10.236,
+          "tool_seconds": 0.071
+        }
+      },
+      {
+        "case_id": "tactic-03",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 5,
+        "invented_citations": 0,
+        "targets": 5,
+        "targets_available": 3,
+        "targets_cited": 3,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2210,
+          "new_tokens": 179,
+          "model_seconds": 11.272,
+          "tool_seconds": 0.117
+        }
+      },
+      {
+        "case_id": "mitigation-01",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 6,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 1700,
+          "new_tokens": 225,
+          "model_seconds": 12.26,
+          "tool_seconds": 0.064
+        }
+      },
+      {
+        "case_id": "mitigation-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": false,
+        "refusal": "The answer names a technique or CVE that is not cited.",
+        "citations": 3,
+        "invented_citations": 0,
+        "targets": 3,
+        "targets_available": 3,
+        "targets_cited": 0,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2424,
+          "new_tokens": 165,
+          "model_seconds": 11.085,
+          "tool_seconds": 0.109
+        }
+      },
+      {
+        "case_id": "mitigation-03",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 7,
+        "invented_citations": 0,
+        "targets": 7,
+        "targets_available": 3,
+        "targets_cited": 3,
+        "grade": "FalsePositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 1,
+          "prompt_tokens": 2018,
+          "new_tokens": 205,
+          "model_seconds": 12.105,
+          "tool_seconds": 0.124
+        }
+      }
+    ],
+    "multi": [
+      {
+        "case_id": "user-01",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 5,
+        "invented_citations": 0,
+        "targets": 1,
+        "targets_available": 1,
+        "targets_cited": 1,
+        "grade": "BenignPositive",
+        "model_grade": "FalsePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 2224,
+          "new_tokens": 225,
+          "model_seconds": 12.417,
+          "tool_seconds": 2.508
+        }
+      },
+      {
+        "case_id": "user-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 8,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1922,
+          "new_tokens": 284,
+          "model_seconds": 14.903,
+          "tool_seconds": 0.133
+        }
+      },
+      {
+        "case_id": "user-03",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 5,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 2173,
+          "new_tokens": 199,
+          "model_seconds": 11.399,
+          "tool_seconds": 0.123
+        }
+      },
+      {
+        "case_id": "ip-01",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 3,
+        "invented_citations": 0,
+        "targets": 1,
+        "targets_available": 1,
+        "targets_cited": 1,
+        "grade": "BenignPositive",
+        "model_grade": "BenignPositive",
+        "actions": {
+          "proposed": 0,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1147,
+          "new_tokens": 192,
+          "model_seconds": 9.1,
+          "tool_seconds": 0.562
+        }
+      },
+      {
+        "case_id": "ip-02",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 9,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 2009,
+          "new_tokens": 314,
+          "model_seconds": 16.918,
+          "tool_seconds": 0.173
+        }
+      },
+      {
+        "case_id": "ip-03",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 4,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 4,
+        "targets_cited": 4,
+        "grade": "BenignPositive",
+        "model_grade": "FalsePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1955,
+          "new_tokens": 210,
+          "model_seconds": 11.489,
+          "tool_seconds": 0.159
+        }
+      },
+      {
+        "case_id": "host-01",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 16,
+        "invented_citations": 0,
+        "targets": 1,
+        "targets_available": 1,
+        "targets_cited": 1,
+        "grade": "BenignPositive",
+        "model_grade": "FalsePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 2268,
+          "new_tokens": 385,
+          "model_seconds": 21.679,
+          "tool_seconds": 0.139
+        }
+      },
+      {
+        "case_id": "host-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": false,
+        "refusal": "The answer cites a source that was not supplied.",
+        "citations": 6,
+        "invented_citations": 1,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 0,
+        "grade": "TruePositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 3,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 2,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1959,
+          "new_tokens": 283,
+          "model_seconds": 15.289,
+          "tool_seconds": 0.112
+        }
+      },
+      {
+        "case_id": "host-03",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 9,
+        "invented_citations": 0,
+        "targets": 4,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "FalsePositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 2113,
+          "new_tokens": 356,
+          "model_seconds": 19.242,
+          "tool_seconds": 0.108
+        }
+      },
+      {
+        "case_id": "tactic-01",
+        "label": "FalsePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 8,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "BenignPositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1831,
+          "new_tokens": 289,
+          "model_seconds": 15.097,
+          "tool_seconds": 0.101
+        }
+      },
+      {
+        "case_id": "tactic-02",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 5,
+        "invented_citations": 0,
+        "targets": 3,
+        "targets_available": 3,
+        "targets_cited": 3,
+        "grade": "BenignPositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1086,
+          "new_tokens": 211,
+          "model_seconds": 9.854,
+          "tool_seconds": 0.071
+        }
+      },
+      {
+        "case_id": "tactic-03",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 6,
+        "invented_citations": 0,
+        "targets": 5,
+        "targets_available": 3,
+        "targets_cited": 3,
+        "grade": "FalsePositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1991,
+          "new_tokens": 245,
+          "model_seconds": 12.911,
+          "tool_seconds": 0.117
+        }
+      },
+      {
+        "case_id": "mitigation-01",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 5,
+        "invented_citations": 0,
+        "targets": 2,
+        "targets_available": 2,
+        "targets_cited": 2,
+        "grade": "BenignPositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1516,
+          "new_tokens": 247,
+          "model_seconds": 12.266,
+          "tool_seconds": 0.064
+        }
+      },
+      {
+        "case_id": "mitigation-02",
+        "label": "TruePositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 7,
+        "invented_citations": 0,
+        "targets": 3,
+        "targets_available": 3,
+        "targets_cited": 3,
+        "grade": "TruePositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 2,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 1,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 2206,
+          "new_tokens": 286,
+          "model_seconds": 15.79,
+          "tool_seconds": 0.109
+        }
+      },
+      {
+        "case_id": "mitigation-03",
+        "label": "BenignPositive",
+        "json": true,
+        "accepted": true,
+        "refusal": null,
+        "citations": 7,
+        "invented_citations": 0,
+        "targets": 7,
+        "targets_available": 3,
+        "targets_cited": 3,
+        "grade": "BenignPositive",
+        "model_grade": "TruePositive",
+        "actions": {
+          "proposed": 1,
+          "refused": 0,
+          "wrong_target": 0,
+          "containment": 0,
+          "unjustified": 0
+        },
+        "containment_without_attack": 0,
+        "cost": {
+          "model_calls": 2,
+          "prompt_tokens": 1759,
+          "new_tokens": 270,
+          "model_seconds": 13.861,
+          "tool_seconds": 0.124
+        }
+      }
+    ]
+  }
+}

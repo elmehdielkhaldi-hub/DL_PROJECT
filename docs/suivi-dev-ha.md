@@ -4,7 +4,7 @@
 
 Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`Dev_HA`). `AGENTS.md` et l'ancienne répartition indiquent d'autres binômes et sont à mettre à jour.
 
-**Rapport final :** le brouillon est dans [rapport-final.md](rapport-final.md). Chacun remplit ses parties « À COMPLÉTER » avec des résultats mesurés.
+**Rapport final :** il est dans le [README](../README.md). Chacun remplit ses parties « À COMPLÉTER » avec des résultats mesurés.
 
 ## 1. En bref
 
@@ -22,7 +22,7 @@ Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`
 | Journal d'audit et tests d'attaque (A8) | Fait hors workflow : 21 attaques bloquées sur 25 |
 | Modèle fine-tuné sur `val` : qualité, agents, injections et vitesse | Fait par HA : macro F1 de 0,601, toujours manipulable ([rapport](report/17-modele-finetune.md)) |
 | Benchmark Qwen de base sur `val` | Fait côté HA : macro F1 0,309, contre 0,207 pour Phi ([rapport](report/05-qwen-benchmark.md)) |
-| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16. **Macro F1 de 0,583, sous la règle du détecteur (0,668)** : voir la section 4.3 du [rapport final](rapport-final.md) |
+| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16. **Macro F1 de 0,583, sous la règle du détecteur (0,668)** : voir la section 4.3 du [rapport final](../README.md) |
 
 La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
 
@@ -39,6 +39,8 @@ Les [tests de sécurité A8](report/10-tests-securite.md) ajoutent `AuditedGate`
 **Agent Response :** fait par HA ([rapport](report/14-agent-response.md)). À placer après Triage et Investigation. L'API garde `AuditedGate` et donne seulement `gate.propose` à l'agent.
 
 **Workflow des six agents :** fait ([rapport](report/16-workflow-soc.md)). Point d'entrée : `build_soc_workflow` dans `backend/app/agents/workflow.py`.
+
+**Un seul agent ou six agents :** fait sur 15 alertes ([rapport](report/23-un-ou-six-agents.md)).
 
 ## 2. Dataset commun
 
@@ -159,14 +161,12 @@ Le [suivi Langfuse Y7](report/15-langfuse.md) de la démo Investigation a été 
 | Tâche | Qui | Date prévue |
 |---|---|---|
 | Lancer le [workflow](report/16-workflow-soc.md) avec un vrai modèle | Amine | 30-31 déc. |
-| Comparer un seul agent et plusieurs agents | à décider | 30-31 déc. |
-| Pages Graphe et Investigation | Ayoub | 27-28 déc. |
 
 ## 8. Ce que HA attend de MA
 
-1. Le modèle fine-tuné au format GGUF, pour le lancer en local. L'adapter est reçu et vérifié.
-2. La comparaison des quatre modes de RAG sur les mêmes questions.
-3. Les mesures FP16, INT8 et INT4, MLflow, et la page de triage et d'approbation.
+1. La qualité des réponses rédigées avec chaque mode de RAG.
+
+Reçus : l'adapter fine-tuné, la comparaison de la recherche, FP16, INT8 et INT4, MLflow et la page de triage.
 
 ## 9. Décisions à prendre à quatre
 

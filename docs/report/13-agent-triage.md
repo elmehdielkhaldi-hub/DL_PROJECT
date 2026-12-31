@@ -22,7 +22,7 @@ Réalisé par HA (Amine), alors qu'il était prévu côté MA.
 
 **Priorité :** `high` si un des deux avis est `TruePositive` ou si le résumé est refusé, `low` s'ils sont d'accord sur une autre classe, `medium` sinon.
 
-La règle passe avant le modèle parce qu'elle a un meilleur score que tous les modèles testés ([rapport final](../rapport-final.md), sections 4.2 et 4.3). Une panne du modèle ou une réponse HTTP interrompue n'arrête pas le workflow : l'erreur est écrite dans `model_error`.
+La règle passe avant le modèle parce qu'elle a un meilleur score que tous les modèles testés ([rapport final](../../README.md), sections 4.2 et 4.3). Une panne du modèle ou une réponse HTTP interrompue n'arrête pas le workflow : l'erreur est écrite dans `model_error`.
 
 ![Désaccord entre le modèle et la règle du détecteur](../images/13-triage-demo.png)
 
