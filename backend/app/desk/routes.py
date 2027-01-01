@@ -76,6 +76,14 @@ async def start(request: RunRequest, desk: CurrentDesk) -> Run:
         raise HTTPException(503, "Analyse impossible, aucune action proposée") from exc
 
 
+@router.get("/runs/{alert_id}")
+async def read_run(alert_id: str, desk: CurrentDesk) -> Run | None:
+    """Read an existing run without changing the workflow or the audit log."""
+    if alert_id not in desk.queue:
+        raise HTTPException(404, "Alerte absente de la file de triage")
+    return desk.runs.get(alert_id)
+
+
 @router.post("/actions/{request_id}")
 async def decide(request_id: str, body: Decision, desk: CurrentDesk) -> Run:
     try:

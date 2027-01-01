@@ -19,6 +19,7 @@
   .alert[aria-pressed="true"] { border-color: #88dbcc; }
   .report { min-width: 0; padding: 1.25rem; background: #172330; }
   .report .notice { background: #101822; }
+  .report-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1rem; }
   .report li { margin-bottom: .4rem; }
 
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1rem 0; }

@@ -69,6 +69,13 @@ le lien d'origine avec sa page si elle est disponible. Le classifieur QLoRA
 reste réservé au verdict. Pour comparer deux modes sur une même alerte,
 relancer l'analyse avant de statuer sur les actions proposées.
 
+Depuis le rapport Triage, **Voir le graphe** et **Ouvrir l’investigation**
+conservent l’identifiant GUIDE dans l’adresse. Le retour via l’onglet **Triage**
+ouvre le rapport et ses actions en attente si le serveur les a encore en
+mémoire. Une alerte absente de la file est signalée. Pour une alerte connue
+sans rapport, **Lancer l’analyse** déclenche le parcours explicitement.
+La consultation seule ne crée ni analyse ni action.
+
 L'API `POST /api/triage/runs` accepte `rag_mode` parmi `graph` (défaut),
 `no_rag`, `vector` et `hybrid`. Une consultation renvoie l'analyse existante.
 Une relance explicite avec `restart=true` annule les propositions en attente et

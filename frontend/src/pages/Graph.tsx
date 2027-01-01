@@ -1,5 +1,6 @@
 import { Picker } from "../graph/Picker";
 import { useState } from "react";
+import { DEFAULT_GRAPH_ALERT } from "../alertNavigation";
 import { Icon } from "../graph/Icon";
 import { Canvas } from "../graph/Canvas";
 import {
@@ -13,7 +14,6 @@ import {
 } from "../graph/guide";
 import "./graph.css";
 
-const example = "0-130:1001559";
 const href = (id: string) => "#graphe/" + id;
 
 function Details({
@@ -153,7 +153,7 @@ function Explorer({ graph }: { graph: Network }) {
 }
 
 export default function Graph({ hash }: { hash: string }) {
-  const id = hash.slice("#graphe/".length) || example;
+  const id = hash.slice("#graphe/".length) || DEFAULT_GRAPH_ALERT;
   const [limit, setLimit] = useState(40);
   const { data, error, retry } = useGuide<Network>(network(id, limit));
   return (

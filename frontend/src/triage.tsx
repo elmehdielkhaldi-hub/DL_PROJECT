@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { alertHref, isGuideAlert } from "./alertNavigation";
 import { sourceUrl } from "./investigation";
 import { describeEvidence, evidenceExcerpt, type Evidence } from "./triageEvidence";
 import "./triage.css";
@@ -82,11 +83,14 @@ const models: Record<Model, string> = {
   local: "Avis donné par le modèle local.",
 };
 
-async function call<T>(path: string, body?: object): Promise<T> {
-  const response = await fetch(`/api/triage/${path}`, body && {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+async function call<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`/api/triage/${path}`, {
+    signal,
+    ...(body && {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
   });
   if (response.ok) return response.json();
   const detail = (await response.json().catch(() => null))?.detail;
@@ -134,6 +138,12 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
         {" · "}{(run.duration_ms / 1000).toLocaleString("fr")} s
       </p>
       <p className="muted">{run.alert.id}, observée le {new Date(run.alert.observed_at).toLocaleString("fr")}</p>
+      {run.alert.source === "GUIDE" && isGuideAlert(run.alert.id) && (
+        <div className="report-links" aria-label="Explorer cette alerte">
+          <a href={alertHref("graphe", run.alert.id)}>Voir le graphe</a>
+          <a href={alertHref("investigation", run.alert.id)}>Ouvrir l’investigation</a>
+        </div>
+      )}
       {run.failures.length > 0 && (
         <div className="notice" role="status">
           <p>
@@ -272,24 +282,47 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
   );
 }
 
-export function TriagePage() {
+export function TriagePage({ alertId }: { alertId?: string }) {
   const [mode, setMode] = useState<Mode>("graph");
   const [queue, setQueue] = useState<Queue | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(alertId ?? null);
   const [runs, setRuns] = useState<Record<string, Run>>({});
   const [audits, setAudits] = useState<Record<string, Audit>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function load() {
-    setError(null);
-    try {
-      setQueue(await call<Queue>("queue"));
-    } catch (cause) {
-      setError(message(cause));
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function restore() {
+      setError(null);
+      setBusy(true);
+      try {
+        const available = await call<Queue>("queue", undefined, signal);
+        setQueue(available);
+        if (!alertId || !available.alerts.some((item) => item.id === alertId)) return;
+
+        // Opening a link only reads a previous run. An explicit click starts analysis.
+        const existing = await call<Run | null>(
+          `runs/${encodeURIComponent(alertId)}`, undefined, signal,
+        );
+        if (!existing) return;
+        setRuns({ [alertId]: existing });
+        setMode(existing.requested_rag);
+        const audit = await call<Audit>(
+          `audit?alert_id=${encodeURIComponent(alertId)}`, undefined, signal,
+        );
+        setAudits({ [alertId]: audit });
+      } catch (cause) {
+        if (!signal.aborted) setError(message(cause));
+      } finally {
+        if (!signal.aborted) setBusy(false);
+      }
     }
-  }
-  useEffect(() => { void load(); }, []);
+    void restore();
+    return () => controller.abort();
+  }, [alertId, loadAttempt]);
 
   async function update(id: string, request: () => Promise<Run>) {
     setBusy(true);
@@ -308,7 +341,14 @@ export function TriagePage() {
 
   function open(id: string, restart = false) {
     setSelected(id);
-    void update(id, () => call<Run>("runs", { alert_id: id, restart, rag_mode: mode }));
+    const currentHash = location.hash;
+    void update(id, async () => {
+      const result = await call<Run>("runs", { alert_id: id, restart, rag_mode: mode });
+      if (location.hash === currentHash && alertId !== id) {
+        location.hash = alertHref("triage", id);
+      }
+      return result;
+    });
   }
 
   const run = selected ? runs[selected] : undefined;
@@ -331,7 +371,11 @@ export function TriagePage() {
       {error && (
         <div className="notice error" role="alert">
           <p>{error}</p>
-          {!queue && <button onClick={() => void load()}>Réessayer</button>}
+          {(!queue || (alertId && !run)) && (
+            <button disabled={busy} onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+              Réessayer
+            </button>
+          )}
         </div>
       )}
       {!queue && !error && <p role="status">Chargement des alertes…</p>}
@@ -350,7 +394,17 @@ export function TriagePage() {
           </ul>
           <div className="report" aria-live="polite">
             {!selected && <p>Choisissez une alerte pour lancer l’analyse.</p>}
-            {selected && !run && busy && <p>Analyse en cours…</p>}
+            {selected && !run && busy && <p>Chargement du triage…</p>}
+            {selected && !run && !busy && !error && (
+              queue.alerts.some((item) => item.id === selected) ? (
+                <>
+                  <p>Aucune analyse enregistrée pour {selected}.</p>
+                  <button onClick={() => open(selected)}>Lancer l’analyse</button>
+                </>
+              ) : (
+                <p role="status">L’alerte {selected} ne figure pas dans la file de triage.</p>
+              )
+            )}
             {selected && run && (
               <Report key={selected} run={run} audit={audits[selected] ?? null} busy={busy}
                 onDecide={(item, decision, analyst) => void update(selected, () =>
