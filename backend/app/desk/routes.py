@@ -9,6 +9,7 @@ from pydantic import BaseModel, StringConstraints
 from app.contracts import Alert, RetrievalMode
 from app.security.tools import ActionRefused
 
+from .dashboard import Dashboard, service_status, snapshot
 from .service import AuditView, Desk, DeskError, Model, Run, open_desk
 
 logger = logging.getLogger(__name__)
@@ -51,6 +52,15 @@ class Decision(BaseModel):
             strip_whitespace=True, max_length=64, pattern=r"^[^\W\d_][\w .'’-]*$"
         ),
     ]
+
+
+router.add_api_route("/services", service_status, methods=["GET"])
+
+
+@router.get("/dashboard")
+async def dashboard(desk: CurrentDesk) -> Dashboard:
+    """Read the active queue and the latest report per alert."""
+    return snapshot(desk)
 
 
 @router.get("/queue")

@@ -66,6 +66,24 @@ def test_run_shows_the_proposals_and_executes_nothing(client, soc) -> None:
     assert set(events(soc)) == {"action_proposed"}
 
 
+def test_dashboard_is_read_only_and_tracks_the_current_decision(client, soc):
+    path = f"{PATH}/dashboard"
+    assert client.get(path).json()["rows"][0]["report"] is None
+    assert not soc.path.exists()
+    run = start(client)
+    journal = soc.path.read_bytes()
+    report = client.get(path).json()["rows"][0]["report"]
+    assert report["actions"] == ["pending", "pending"]
+    assert report["sources"] == len(run["rag_sources"])
+    assert report["duration_ms"] == run["duration_ms"]
+    assert soc.path.read_bytes() == journal
+    decide(client, run["actions"][0]["request_id"], "reject")
+    assert client.get(path).json()["rows"][0]["report"]["actions"] == [
+        "rejected",
+        "pending",
+    ]
+
+
 def test_read_run_reopens_the_same_pending_actions_without_writing(client, soc) -> None:
     path = f"{PATH}/runs/{ALERT}"
     initial = client.get(path)
