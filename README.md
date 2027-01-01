@@ -2,7 +2,16 @@
 
 Assistant pour les analystes d'un centre de sécurité (SOC). Il aide à trier un incident, à retrouver des preuves dans un graphe de connaissances et à proposer une réponse, qu'un humain doit approuver.
 
-**Équipe :** Mehdi et Hammam (binôme MA), Amine et Ayoub (binôme HA). **Remise :** 1er janvier 2027.
+**Remise le 1er janvier 2027.**
+
+## Équipe
+
+| Membre | Binôme | Contributions principales |
+|---|---|---|
+| [Mehdi](https://github.com/elmehdielkhaldi-hub) | MA | Pilotage, infrastructure, fine-tuning QLoRA et intégration de l’application |
+| [Hammam](https://github.com/KarmasHammam) | MA | Intégration et évaluation des modes RAG |
+| [Amine](https://github.com/MdAmine05) | HA | Agents Triage, Threat Intelligence et Response, orchestration des six agents |
+| [Ayoub](https://github.com/Ayoub-lah) | HA | Graphe de connaissances, agent Investigation et interface d’exploration |
 
 **Sommaire :** [Résultats](#1-résultats-principaux) · [Architecture](#2-architecture) · [Données](#3-données) · [Modèles](#4-benchmark-des-modèles) · [Graphe et RAG](#5-graphe-de-connaissances-et-rag) · [Agents](#6-agents) · [Inférence](#7-optimisation-de-linférence) · [Sécurité](#8-sécurité) · [LLMOps](#9-llmops) · [Application](#10-application-et-démonstration) · [Installation](#11-installation) · [Limites](#12-limites) · [Cahier des charges](#13-suivi-du-cahier-des-charges)
 
