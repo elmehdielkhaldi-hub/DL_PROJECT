@@ -25,7 +25,6 @@ CyberSOC AI aide un analyste à traiter une alerte de sécurité. Six agents cla
   <tr><td><b>Module</b></td><td>Deep Learning, Pr. Lotfi ELAACHAK</td></tr>
   <tr><td><b>Formation</b></td><td>Master Sécurité IT et Big Data, Département Génie Informatique<br>Faculté des Sciences et Techniques de Tanger, Université Abdelmalek Essaâdi</td></tr>
   <tr><td><b>Équipe</b></td><td>El Mehdi El Khaldi, Hammam Karmas, Mohamed Amine Bazza, Ayoub Lahlaibi (<a href="#équipe-et-contributions">contributions</a>)</td></tr>
-  <tr><td><b>Période</b></td><td>Du 16 décembre 2026 au 1er janvier 2027</td></tr>
 </table>
 
 ## Sommaire
@@ -97,7 +96,16 @@ Un modèle de langage peut l'aider à lire et à résumer ces informations. Mais
 | Recall@5 | Part des sources attendues présentes dans les cinq premiers résultats |
 | LLMOps | Suivi des versions, des expériences, des traces et des tests d'un système avec modèle de langage |
 
-</details>
+**Remise le 1er janvier 2027.**
+
+## Équipe
+
+| Membre | Binôme | Contributions principales |
+|---|---|---|
+| [Mehdi](https://github.com/elmehdielkhaldi-hub) | MA | Pilotage, infrastructure, fine-tuning QLoRA et intégration de l’application |
+| [Hammam](https://github.com/KarmasHammam) | MA | Intégration et évaluation des modes RAG |
+| [Amine](https://github.com/MdAmine05) | HA | Agents Triage, Threat Intelligence et Response, orchestration des six agents |
+| [Ayoub](https://github.com/Ayoub-lah) | HA | Graphe de connaissances, agent Investigation et interface d’exploration |
 
 ### Objectifs
 
