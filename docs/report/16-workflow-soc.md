@@ -81,7 +81,7 @@ state["assessment"], state["response"].pending_actions, state["failures"]
 ## Limites
 
 - Les tests automatiques remplacent Neo4j, ChromaDB et le modèle par des simulations.
-- **Aucune mesure de qualité ici.** Il reste à comparer un seul agent et plusieurs agents, et les quatre modes de RAG.
+- **Aucune mesure de qualité ici.** Voir la comparaison [un ou six agents](23-un-ou-six-agents.md) et celle des [quatre modes de RAG](18-comparaison-rag.md).
 - Les 15 cas de l'[agent Investigation](11-investigation.md) ont été mesurés sans passage du RAG. Leurs résultats ne s'appliquent pas à ce parcours.
 - Les passages du RAG allongent le prompt. Avec llama.cpp, le contexte par défaut de 2 048 tokens peut être trop court : augmenter `MODEL_CONTEXT_SIZE`.
 - Le corpus documentaire est en anglais.

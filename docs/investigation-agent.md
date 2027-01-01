@@ -15,7 +15,7 @@ Depuis la racine du dépôt, démarrer le conteneur Neo4j qui contient GUIDE tra
 
 Sur l’exemple, la démo donne quatre événements et six faits. Le client simulé fournit une phrase prédéfinie sur la première alerte voisine. Sans voisin, la démo ne propose aucune hypothèse. La validation des références ne prouve pas le bien-fondé de l’hypothèse.
 
-Le parcours Y6.4 couvre les trois agents Y5, A5 et Y6. Le raccordement à l’orchestrateur des six agents reste à faire. L’[évaluation Y6.6](report/11-investigation.md) a porté sur 15 cas GUIDE train avec Qwen2.5-3B-Instruct et le prompt `investigation_v1`. A8 a accepté 13 réponses et en a refusé deux. Ces mesures précèdent la suppression du titre.
+Le parcours Y6.4 couvre les trois agents Y5, A5 et Y6. L’agent fait aussi partie du [workflow des six agents](report/16-workflow-soc.md). L’[évaluation Y6.6](report/11-investigation.md) a porté sur 15 cas GUIDE train avec Qwen2.5-3B-Instruct et le prompt `investigation_v1`. A8 a accepté 13 réponses et en a refusé deux. Ces mesures précèdent la suppression du titre.
 
 ## Y6.2 — Lire les corrélations
 

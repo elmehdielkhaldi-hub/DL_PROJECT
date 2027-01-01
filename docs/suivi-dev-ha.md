@@ -1,30 +1,27 @@
 # Suivi Dev_HA (Amine et Ayoub)
 
-État au **25 décembre 2026**. À lire par les quatre membres. Ce fichier explique ce qui est fait côté HA, comment le reproduire, ce qui reste et ce qu'il faut décider ensemble.
+**Suivi terminé le 1er janvier 2027.** Ce fichier résume le travail du binôme HA et explique comment le reproduire. Le résultat complet est dans le [rapport final](../README.md).
 
-Binômes actuels : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`Dev_HA`). `AGENTS.md` et l'ancienne répartition indiquent d'autres binômes et sont à mettre à jour.
-
-**Rapport final :** il est dans le [README](../README.md). Chacun remplit ses parties « À COMPLÉTER » avec des résultats mesurés.
+Binômes : **MA = Mehdi + Hammam** (`Dev_MA`), **HA = Amine + Ayoub** (`Dev_HA`).
 
 ## 1. En bref
 
 | Élément | État |
 |---|---|
-| Dataset commun `guide_v1` | Fait, dans `Dev_HA` et sur Hugging Face |
+| Dataset commun `guide_v1` | Fait ([rapport](report/01-dataset.md)) |
 | Script d'évaluation commun (A2) | Fait, hallucination et mémoire GPU comprises |
 | Références simples | Faites |
-| Benchmark Phi | Fait, dans `Dev_HA` |
-| Schéma du graphe | Fait, dans `Dev_HA` |
-| Import Neo4j | Fait, dans `Dev_HA` |
-| Permissions et intégrité du RAG | Fait, dans `Dev_HA`. Intégrité utilisée par l'agent Threat Intelligence, permissions pas encore branchées |
-| Agent Threat Intelligence (A5) | Fait, en pull request vers `Dev_HA` |
+| Benchmark Phi | Fait ([rapport](report/03-phi-benchmark.md)) |
+| Schéma du graphe et import Neo4j | Faits ([rapport](report/02-knowledge-graph.md)) |
+| Permissions et intégrité du RAG | Fait. Utilisées par les agents Response et Threat Intelligence |
+| Agent Threat Intelligence (A5) | Fait ([rapport](report/08-threat-intelligence.md)) |
 | KV cache, batching, prefix caching (A7) | Fait avec Phi et avec Qwen fine-tuné |
-| Journal d'audit et tests d'attaque (A8) | Fait hors workflow : 21 attaques bloquées sur 25 |
+| Journal d'audit et tests d'attaque (A8) | Fait : 21 attaques bloquées sur 25. Contrôles utilisés par le workflow |
 | Modèle fine-tuné sur `val` : qualité, agents, injections et vitesse | Fait par HA : macro F1 de 0,601, toujours manipulable ([rapport](report/17-modele-finetune.md)) |
 | Benchmark Qwen de base sur `val` | Fait côté HA : macro F1 0,309, contre 0,207 pour Phi ([rapport](report/05-qwen-benchmark.md)) |
-| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16. **Macro F1 de 0,583, sous la règle du détecteur (0,668)** : voir la section 4.3 du [rapport final](../README.md) |
+| Fine-tuning Qwen (QLoRA) et évaluation sur `test` | Fait par MA, PR #16. **Macro F1 de 0,583, sous la règle du détecteur (0,668)** : voir l'[étape 3 du rapport final](../README.md#étape-3-spécialiser-qwen-avec-qlora) |
 
-La recherche dans le graphe (Y3) et son [évaluation Y4](report/06-graph-evaluation.md) sont dans `Dev_HA`. L’[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé localement sur 15 questions dans un workflow LangGraph autonome. Le raccordement au workflow commun reste à coordonner avec MA.
+La recherche dans le graphe (Y3) a son [évaluation Y4](report/06-graph-evaluation.md). L'[agent Knowledge Graph Y5](report/07-knowledge-graph-agent.md) a été validé sur 15 questions, puis ajouté au workflow des six agents.
 
 L'[agent Threat Intelligence A5](report/08-threat-intelligence.md) ajoute les groupes, les logiciels malveillants et les failles exploitées liés à une alerte, à partir de copies locales vérifiées. Guide : [threat-intelligence-agent.md](threat-intelligence-agent.md).
 
@@ -115,7 +112,7 @@ Fichiers (branche `feature/ha-phi-benchmark`) : `models/benchmark/phi/phi_benchm
 
 ## 5. Graphe de connaissances (Ayoub)
 
-- **Schéma** : `docs/graph-schema.md`, fusionné dans `Dev_HA`.
+- **Schéma** : `docs/graph-schema.md`.
 - **Import** (PR #4, branche `feature/ha-graph-import`) : GUIDE, MITRE ATT&CK et CISA KEV/CWE vers Neo4j.
 - Comptages du `train` vérifiés par Amine sur le CSV : 6 000 incidents, 20 159 alertes, 8 435 comptes, 10 859 IP, 1 675 machines, 48 298 liens `INVOLVES`.
 - Liens `USES` : 18 286 importés contre 18 338 dans le CSV. Les 52 paires en moins portent des codes absents d'ATT&CK, conservés dans la propriété `technique_ids`.
@@ -126,7 +123,7 @@ Code écrit avec un assistant IA, relu en pull request. Les 28 tests passent.
 
 `backend/app/security/tools.py` :
 
-- Actions autorisées : `isolate_host`, `disable_account`, `block_ip`, `open_ticket` (noms à valider ensemble).
+- Actions autorisées : `isolate_host`, `disable_account`, `block_ip`, `open_ticket`.
 - Tout le reste est refusé : action inconnue, champ en trop, identifiant avec espace ou caractère de shell.
 - Le modèle propose (`propose`), l'analyste approuve (`approve`), puis l'exécution est **simulée** (`execute`). Une approbation ne sert qu'une fois.
 
@@ -139,7 +136,7 @@ Code écrit avec un assistant IA, relu en pull request. Les 28 tests passent.
 pytest -q backend/tests/test_security_tools.py backend/tests/test_rag_integrity.py
 ```
 
-**À brancher** : MA doit passer ses documents Vector RAG par `load_document` avant indexation, et l'agent Response doit passer par `ActionGate.propose`. Exemple :
+Exemple d'utilisation :
 
 ```python
 manifest = load_manifest(Path("manifest.json"))
@@ -154,24 +151,8 @@ result = gate.execute(request_id)
 
 Limites : demandes gardées en mémoire, analyste non authentifié, et un document déjà malveillant au moment de créer le manifeste n'est pas détecté.
 
-## 7. Ce qu'il reste côté HA
+## 7. Clôture
 
-Le [suivi Langfuse Y7](report/15-langfuse.md) de la démo Investigation a été validé localement le 28 décembre. Le [guide](langfuse-local.md) décrit les contrôles à reproduire avant intégration.
+Les tâches prévues pour HA sont terminées. Le [suivi Langfuse Y7](report/15-langfuse.md) a été validé localement le 28 décembre, et son [guide](langfuse-local.md) permet de refaire les contrôles.
 
-| Tâche | Qui | Date prévue |
-|---|---|---|
-| Lancer le [workflow](report/16-workflow-soc.md) avec un vrai modèle | Amine | 30-31 déc. |
-
-## 8. Ce que HA attend de MA
-
-1. La qualité des réponses rédigées avec chaque mode de RAG.
-
-Reçus : l'adapter fine-tuné, la comparaison de la recherche, FP16, INT8 et INT4, MLflow et la page de triage.
-
-## 9. Décisions à prendre à quatre
-
-- **Contrats partagés** (`contracts.py`) : ajouter `threat_intel` à `Evidence.kind`, les champs de l'alerte (incident, techniques MITRE, comptes, IP) et une classe pour l'action proposée.
-- Qui assemble le README et qui monte la démo.
-- Confirmer avec le professeur l'équipe de 4 (le cahier des charges demande 5) et le fine-tuning d'un seul modèle.
-
-Remise : **1er janvier 2027** (GitHub, rapport Markdown, démo de 5 minutes maximum).
+Les limites et les suites possibles sont dans le [bilan du rapport final](../README.md#bilan).

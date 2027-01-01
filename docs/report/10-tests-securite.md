@@ -56,11 +56,11 @@ Les secrets de format connu sont masqués dans tous les champs de texte. Modifie
 ## Limites
 
 - Les cas ont été écrits par la même équipe que les contrôles. **Ces taux ne prédisent pas la résistance à un attaquant réel.**
-- La résistance du modèle lui-même est mesurée séparément sur [Qwen de base](12-injection-qwen.md). Elle reste à mesurer sur le modèle fine-tuné.
+- La résistance du modèle lui-même est mesurée séparément sur [Qwen de base](12-injection-qwen.md) et sur [Qwen fine-tuné](17-modele-finetune.md#3-injections-et-jailbreaks).
 - Une personne qui peut écrire dans le journal peut recalculer toute la chaîne ou supprimer les dernières lignes. Il faut garder la dernière empreinte ailleurs.
 - Le journal est prévu pour un seul processus.
 - L'analyste n'est pas authentifié : son nom est déclaré.
-- Les contrôles ne sont pas encore branchés au workflow commun.
+- Ces tests appellent les contrôles directement. Le [workflow des six agents](16-workflow-soc.md) utilise les mêmes contrôles.
 
 ## Reproduire
 
