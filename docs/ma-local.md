@@ -1,5 +1,23 @@
 # Triage MA en local
 
+## Tableau de bord SOC
+
+Après le démarrage de l’application, ouvrir [le tableau de bord](http://127.0.0.1:3000/#dashboard).
+La page lit `GET /api/triage/dashboard` et `GET /api/triage/services` toutes les
+30 secondes lorsqu’elle est visible. Les cartes filtrent la file. Le titre d’une
+alerte ouvre son triage et les icônes GUIDE donnent accès au graphe et à l’investigation.
+
+Les indicateurs couvrent le dernier rapport par alerte conservé en mémoire par
+le serveur Triage. Après un redémarrage, la file reste disponible et les rapports
+sont à recréer. La médiane mesure le parcours complet, rapports partiels compris,
+par mode demandé. La disponibilité des services mesure la connectivité.
+Le journal des actions peut couvrir plusieurs sessions. Les résultats d’évaluation
+sont ceux de la révision `23fe85b`. Les exemples PostgreSQL restent consultables à part.
+
+Pour vérifier le parcours, ouvrir une alerte GUIDE, lancer une analyse, puis revenir
+au tableau de bord. Le nombre de rapports, les preuves et les actions doivent
+correspondre à l’analyse. Une relance remplace le rapport de la même alerte.
+
 Utiliser Python 3.12 et Docker Compose depuis la racine. Les commandes Bash
 fonctionnent sous WSL2. Les poids, les index et GUIDE restent hors de Git.
 
