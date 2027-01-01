@@ -1,0 +1,24 @@
+# Optional overlay. Resolve paths against the main Compose file at repository root.
+services:
+  backend:
+    image: cybersoc-ma-backend:local
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.ma
+    environment:
+      HF_HUB_OFFLINE: "1"
+      SOC_MODEL_NAME: cybersoc-qwen-triage
+      SOC_TRIAGE_ONLY: "1"
+    volumes:
+      - ./scripts:/workspace/scripts:ro
+      - ./datasets/rag:/workspace/datasets/rag:ro
+      - ./datasets/processed:/workspace/datasets/processed:ro
+      - ./.local/models/vector:/workspace/.local/models/vector:ro
+      - ./.local/indexes/vector:/workspace/.local/indexes/vector:ro
+  inference:
+    command: ["--model", "/ma/base.gguf", "--lora", "/ma/adapter.gguf",
+              "--alias", "cybersoc-qwen-triage", "--host", "0.0.0.0",
+              "--port", "8080", "--ctx-size", "2048", "--parallel", "1",
+              "--n-gpu-layers", "0", "--threads", "2"]
+    volumes:
+      - ./.local/models/ma:/ma:ro
