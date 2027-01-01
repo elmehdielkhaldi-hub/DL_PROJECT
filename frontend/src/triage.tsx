@@ -5,7 +5,7 @@ import { describeEvidence, evidenceExcerpt, type Evidence } from "./triageEviden
 import "./triage.css";
 
 type Model = "none" | "simulated" | "local";
-const modes = {
+export const modes = {
   graph: "Graph RAG",
   vector: "Vector RAG",
   hybrid: "Hybrid RAG",
@@ -49,12 +49,12 @@ type Audit = {
   entries: { at: string; event: string; actor: string; result: string | null }[];
 };
 
-const grades: Record<Grade, string> = {
+export const grades: Record<Grade, string> = {
   TruePositive: "Attaque réelle",
   BenignPositive: "Activité réelle mais légitime",
   FalsePositive: "Fausse alerte",
 };
-const priorities = { low: "Faible", medium: "Moyenne", high: "Haute" };
+export const priorities = { low: "Faible", medium: "Moyenne", high: "Haute" };
 const actions: Record<string, string> = {
   open_ticket: "Ouvrir un ticket",
   disable_account: "Désactiver le compte",
@@ -69,7 +69,7 @@ const steps: Record<string, string> = {
   investigate: "investigation",
   read_entities: "entités partagées",
 };
-const events: Record<string, string> = {
+export const events: Record<string, string> = {
   action_proposed: "Action proposée",
   action_refused: "Action refusée par le contrôle",
   action_approved: "Action approuvée",
