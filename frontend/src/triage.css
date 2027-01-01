@@ -28,7 +28,7 @@
   .priority-medium { color: #e3b96b; }
 
   .analyst { display: grid; gap: .3rem; max-width: 20rem; margin-bottom: 1rem; }
-  .analyst input { font: inherit; padding: .5rem; color: inherit; background: #101822; border: 1px solid #415061; border-radius: .25rem; }
+  .analyst input, .analyst select { font: inherit; padding: .5rem; color: inherit; background: #101822; border: 1px solid #415061; border-radius: .25rem; }
   .report .actions li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin: 0; padding: .9rem; background: #101822; }
   .actions p { margin: .3rem 0 0; }
   .buttons { display: flex; gap: .5rem; }

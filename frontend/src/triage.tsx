@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import "./triage.css";
 
 type Model = "none" | "simulated" | "local";
+const modes = {
+  graph: "Graph RAG",
+  vector: "Vector RAG",
+  hybrid: "Hybrid RAG",
+  no_rag: "Sans RAG",
+};
+type Mode = keyof typeof modes;
 type Grade = "TruePositive" | "BenignPositive" | "FalsePositive";
 type Alert = { id: string; title: string; source: string; observed_at: string };
 type Queue = { model: Model; alerts: Alert[] };
@@ -17,6 +24,10 @@ type Action = {
 type Run = {
   alert: Alert;
   model: Model;
+  requested_rag: Mode;
+  rag_mode: Mode | null;
+  rag_sources: string[];
+  duration_ms: number;
   triage: {
     grade: Grade | null;
     model_grade: Grade | null;
@@ -115,6 +126,11 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
   return (
     <>
       <h3>{run.alert.title}</h3>
+      <p>
+        {run.rag_mode ? modes[run.rag_mode] : `${modes[run.requested_rag]} indisponible`}
+        {" · "}{(run.duration_ms / 1000).toLocaleString("fr")} s
+      </p>
+      <Sources ids={run.rag_sources} />
       <p className="muted">{run.alert.id}, observée le {new Date(run.alert.observed_at).toLocaleString("fr")}</p>
       {run.failures.length > 0 && (
         <div className="notice" role="status">
@@ -123,8 +139,12 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
               [...new Set(run.failures.map((item) => steps[item.step] ?? item.step))].join(", ")
             }. Les autres résultats restent valables.
           </p>
-          {undecided && <button disabled={busy} onClick={onRestart}>Relancer l’analyse</button>}
         </div>
+      )}
+      {undecided && (
+        <button disabled={busy} onClick={onRestart}>
+          {pending ? "Annuler les propositions en attente et relancer" : "Relancer l’analyse"}
+        </button>
       )}
       <dl className="facts">
         <div><dt>Classe proposée</dt><dd>{grade(triage.grade)}</dd></div>
@@ -135,6 +155,7 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
           <dd>{grade(triage.model_grade)}</dd>
         </div>
       </dl>
+      <p>{triage.reason}</p>
 
       <h4>Actions à valider</h4>
       {run.actions.length === 0 && <p>Aucune action proposée.</p>}
@@ -219,6 +240,7 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
 }
 
 export function TriagePage() {
+  const [mode, setMode] = useState<Mode>("graph");
   const [queue, setQueue] = useState<Queue | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [runs, setRuns] = useState<Record<string, Run>>({});
@@ -253,7 +275,7 @@ export function TriagePage() {
 
   function open(id: string, restart = false) {
     setSelected(id);
-    void update(id, () => call<Run>("runs", { alert_id: id, restart }));
+    void update(id, () => call<Run>("runs", { alert_id: id, restart, rag_mode: mode }));
   }
 
   const run = selected ? runs[selected] : undefined;
@@ -262,6 +284,17 @@ export function TriagePage() {
       <h2 id="triage-title">Triage et approbation</h2>
       <p>Les agents analysent l’alerte et proposent des actions. Rien n’est exécuté sans votre accord, et l’exécution est toujours simulée.</p>
       {queue && <p className="notice">{models[queue.model]}</p>}
+      <label className="analyst">
+        Recherche pour la prochaine analyse
+        <select disabled={busy} value={mode} onChange={(event) => setMode(event.target.value as Mode)}>
+          {Object.entries(modes).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      </label>
+      {run && run.requested_rag !== mode && (
+        <p role="status">Résultat existant en mode {modes[run.requested_rag]}. Le choix s’applique aux nouvelles analyses.</p>
+      )}
       {error && (
         <div className="notice error" role="alert">
           <p>{error}</p>
