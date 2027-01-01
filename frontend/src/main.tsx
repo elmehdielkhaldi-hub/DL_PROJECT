@@ -4,6 +4,7 @@ import Graph from "./pages/Graph";
 import Investigation from "./pages/Investigation";
 import { TriagePage } from "./triage";
 import { Icon } from "./graph/Icon";
+import { alertHref, DEFAULT_GRAPH_ALERT, DEFAULT_INVESTIGATION_ALERT } from "./alertNavigation";
 import "./style.css";
 
 type Alert = {
@@ -117,10 +118,9 @@ function App() {
   const graph = page === "#graphe";
   const investigating = page === "#investigation";
   const triage = page === "#triage";
-  const activeId =
-    (graph || investigating) && id && /^[0-9]+-[0-9]+:[0-9]+$/.test(id)
-      ? id
-      : undefined;
+  const activeId = graph ? id || DEFAULT_GRAPH_ALERT
+    : investigating ? id || DEFAULT_INVESTIGATION_ALERT
+      : triage ? id : undefined;
   return (
     <>
       <header className="topbar">
@@ -138,19 +138,19 @@ function App() {
             <Icon name="Alert" />
             Alertes
           </a>
-          <a href="#triage" aria-current={triage ? "page" : undefined}>
+          <a href={alertHref("triage", activeId)} aria-current={triage ? "page" : undefined}>
             <Icon name="shield" />
             Triage
           </a>
           <a
-            href={activeId ? "#graphe/" + activeId : "#graphe"}
+            href={alertHref("graphe", activeId)}
             aria-current={graph ? "page" : undefined}
           >
             <Icon name="network" />
             Graphe
           </a>
           <a
-            href={"#investigation/" + (activeId || "14-21517:670874")}
+            href={alertHref("investigation", activeId)}
             aria-current={investigating ? "page" : undefined}
           >
             <Icon name="search" /> Investigation
@@ -163,11 +163,11 @@ function App() {
       </header>
       <main>
         {investigating ? (
-          <Investigation key={id} id={id || "14-21517:670874"} />
+          <Investigation key={activeId} id={activeId ?? DEFAULT_INVESTIGATION_ALERT} />
         ) : graph ? (
           <Graph hash={hash} />
         ) : triage ? (
-          <TriagePage />
+          <TriagePage key={id} alertId={id} />
         ) : (
           <DemoAlerts />
         )}

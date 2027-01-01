@@ -271,3 +271,15 @@ def test_no_partial_report_on_integrity_failure(setup, monkeypatch):
     status, body = launch()
     assert status == 503 and "private" not in str(body)
     setup[2].assert_not_awaited()
+
+
+def test_ma_inference_keeps_generation_and_classification_separate(monkeypatch):
+    monkeypatch.setenv("INVESTIGATION_MA_INFERENCE", "1")
+    monkeypatch.setenv("SOC_MODEL", "local")
+    monkeypatch.setenv("INFERENCE_URL", "http://inference:8080/v1")
+    monkeypatch.setenv("SOC_MODEL_NAME", "cybersoc-qwen-triage")
+    assert api._clients("facts") == (None, None)
+    hypothesis, triage = api._clients("soc")
+    assert hypothesis is not None and triage is not None
+    assert hypothesis.host == triage.host == "inference"
+    assert hypothesis.without_lora and not triage.without_lora

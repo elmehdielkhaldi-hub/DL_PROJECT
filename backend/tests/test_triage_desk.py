@@ -66,6 +66,23 @@ def test_run_shows_the_proposals_and_executes_nothing(client, soc) -> None:
     assert set(events(soc)) == {"action_proposed"}
 
 
+def test_read_run_reopens_the_same_pending_actions_without_writing(client, soc) -> None:
+    path = f"{PATH}/runs/{ALERT}"
+    initial = client.get(path)
+    assert initial.status_code == 200
+    assert initial.json() is None
+    assert not soc.path.exists()
+    assert client.get(f"{PATH}/runs/0-130:1001559").status_code == 404
+
+    original = start(client)
+    journal = soc.path.read_bytes()
+    restored = client.get(path)
+    assert restored.status_code == 200
+    assert restored.json() == original
+    assert {a["status"] for a in restored.json()["actions"]} == {"pending"}
+    assert soc.path.read_bytes() == journal
+
+
 @pytest.mark.parametrize("mode", ["no_rag", "vector", "hybrid"])
 def test_search_is_scoped_to_an_explicit_run(client, soc, mode):
     desk = app.dependency_overrides[routes.get_desk]()

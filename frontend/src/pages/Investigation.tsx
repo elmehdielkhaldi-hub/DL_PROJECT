@@ -284,6 +284,7 @@ export default function Investigation({ id }: { id: string }) {
     return () => current.current?.abort();
   }, [id]);
   const hypothesis = data && citedHypothesis(data);
+  const hypothesisFailed = data && ["unavailable", "timeout", "refused"].includes(data.hypothesis_status);
   const soc = data?.soc;
   const evidence = data ? displayEvidence(data) : [];
   return (
@@ -500,7 +501,7 @@ export default function Investigation({ id }: { id: string }) {
                       </p>
                     </>
                   ) : (
-                    <p>{messages[data.hypothesis_status]}</p>
+                    <p role={hypothesisFailed ? "alert" : undefined}>{messages[data.hypothesis_status]}</p>
                   )}
                 </div>
                 <div className="generate">
@@ -511,7 +512,7 @@ export default function Investigation({ id }: { id: string }) {
                     >
                       {busy === "qwen"
                         ? "Génération…"
-                        : error
+                        : error || hypothesisFailed
                           ? "Réessayer avec Qwen"
                           : hypothesis
                             ? "Régénérer l’hypothèse"
