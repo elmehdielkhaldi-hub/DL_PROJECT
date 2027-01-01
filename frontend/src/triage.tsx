@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { sourceUrl } from "./investigation";
+import { describeEvidence, evidenceExcerpt, type Evidence } from "./triageEvidence";
 import "./triage.css";
 
 type Model = "none" | "simulated" | "local";
@@ -36,7 +38,7 @@ type Run = {
     reason: string;
   };
   assessment: { summary: string; recommendation: string };
-  evidence: { source_id: string; kind: string; content: string }[];
+  evidence: Evidence[];
   recommendations: { text: string; evidence_ids: string[] }[];
   actions: Action[];
   failures: { step: string; reason: string }[];
@@ -104,6 +106,7 @@ function Sources({ ids }: { ids: string[] }) {
         event.preventDefault();
         const target = document.getElementById(`source-${id}`);
         target?.closest("details")?.setAttribute("open", "");
+        target?.querySelector("details")?.setAttribute("open", "");
         target?.scrollIntoView({ block: "center" });
       }}>{id}</a></span>
     ))}</span>
@@ -130,7 +133,6 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
         {run.rag_mode ? modes[run.rag_mode] : `${modes[run.requested_rag]} indisponible`}
         {" · "}{(run.duration_ms / 1000).toLocaleString("fr")} s
       </p>
-      <Sources ids={run.rag_sources} />
       <p className="muted">{run.alert.id}, observée le {new Date(run.alert.observed_at).toLocaleString("fr")}</p>
       {run.failures.length > 0 && (
         <div className="notice" role="status">
@@ -155,7 +157,28 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
           <dd>{grade(triage.model_grade)}</dd>
         </div>
       </dl>
-      <p>{triage.reason}</p>
+      <p className={triage.model_grade && triage.rule_grade && triage.model_grade !== triage.rule_grade
+        ? "notice" : undefined}>{triage.reason}</p>
+
+      <h4>Synthèse des preuves RAG</h4>
+      {run.rag_mode === "no_rag" && <p>Recherche RAG désactivée pour cette analyse.</p>}
+      {run.rag_mode && run.rag_mode !== "no_rag" && run.rag_sources.length === 0 && (
+        <p>Aucune preuve retrouvée pour cette alerte.</p>
+      )}
+      <ul className="evidence-list">
+        {run.rag_sources.map((id) => {
+          const item = run.evidence.find((source) => source.source_id === id);
+          if (!item) return null;
+          const source = describeEvidence(item);
+          return (
+            <li key={id}>
+              <strong>{source.title}</strong>
+              <p>« {evidenceExcerpt(source.text, run.alert.title)} »</p>
+              <Sources ids={[id]} />
+            </li>
+          );
+        })}
+      </ul>
 
       <h4>Actions à valider</h4>
       {run.actions.length === 0 && <p>Aucune action proposée.</p>}
@@ -213,13 +236,23 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
 
       <details>
         <summary>Preuves ({run.evidence.length})</summary>
-        <ul>
-          {run.evidence.map((item) => (
-            <li key={item.source_id} id={`source-${item.source_id}`}>
-              <code>{item.source_id}</code>
-              <p className="content">{item.content}</p>
-            </li>
-          ))}
+        <ul className="evidence-list">
+          {run.evidence.map((item) => {
+            const source = describeEvidence(item);
+            const url = sourceUrl(source.address ?? undefined);
+            return (
+              <li key={item.source_id} id={`source-${item.source_id}`}>
+                <details>
+                  <summary>{item.kind === "vector" && "Document · "}{source.title}</summary>
+                  <code>{item.source_id}</code>
+                  <p className="content">{source.text}</p>
+                  {url
+                    ? <a href={url} target="_blank" rel="noreferrer">Ouvrir la source</a>
+                    : source.citation && <p>{source.citation}</p>}
+                </details>
+              </li>
+            );
+          })}
         </ul>
       </details>
       {audit && (

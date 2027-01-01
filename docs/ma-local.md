@@ -62,6 +62,13 @@ de choisir une alerte. Le réglage porte uniquement sur l'agent RAG. Knowledge
 Graph et Threat Intelligence restent actifs dans les quatre modes. Vector combine
 BGE et BM25 par RRF. Hybrid combine ce classement et les résultats Neo4j.
 
+La section **Synthèse des preuves RAG** présente les résultats dans l'ordre du
+classement. Elle sélectionne des extraits du texte source en fonction du titre
+de l'alerte. Chaque citation ouvre la preuve complète et, pour un document,
+le lien d'origine avec sa page si elle est disponible. Le classifieur QLoRA
+reste réservé au verdict. Pour comparer deux modes sur une même alerte,
+relancer l'analyse avant de statuer sur les actions proposées.
+
 L'API `POST /api/triage/runs` accepte `rag_mode` parmi `graph` (défaut),
 `no_rag`, `vector` et `hybrid`. Une consultation renvoie l'analyse existante.
 Une relance explicite avec `restart=true` annule les propositions en attente et

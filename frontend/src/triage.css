@@ -38,6 +38,10 @@
   details { margin-top: 1rem; }
   summary { cursor: pointer; }
   .content { margin: .2rem 0 0; white-space: pre-line; }
+  .evidence-list { display: grid; gap: .5rem; list-style: none; padding: 0; }
+  .evidence-list li { padding: .75rem 1rem; background: #101822; overflow-wrap: anywhere; }
+  .evidence-list p { margin: .4rem 0; }
+  .evidence-list details { margin: 0; }
 
   @media (max-width: 45rem) {
     .triage { grid-template-columns: 1fr; }
