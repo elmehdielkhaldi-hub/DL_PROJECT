@@ -179,7 +179,7 @@ Les quatre modes ont ensuite reçu les mêmes 39 questions, avec cinq résultats
 
 Les colonnes en pourcentage donnent le Recall@5 moyen. Hybrid est le seul mode qui réunit les deux sources, dans les 12 cas prévus pour cela. Il perd des résultats quand une seule source est utile, car il partage ses cinq places. Le score d'ensemble dépend du nombre de questions choisi dans chaque groupe. Détails : [comparaison des quatre modes](docs/report/18-comparaison-rag.md).
 
-La qualité des réponses rédigées par un modèle avec chaque mode, y compris sans RAG, reste **À COMPLÉTER**.
+Un [pilote de génération sur trois questions](docs/ma-local.md#résultats-du-pilote-du-1er-janvier-2027) a comparé les quatre modes avec Qwen2.5-3B-Instruct sans adaptateur sur CPU. L’essai couvre une question par groupe et une seule exécution complète, avec des caches partagés. Une réponse Graph a été rejetée et les huit réponses acceptées avec recherche ont omis les numéros de citation demandés. L’évaluation de la qualité et des citations sur les 39 questions reste à compléter.
 
 Les 15 questions du graphe ciblent des cas qui ont au plus 4 alertes voisines. Le score serait sans doute plus faible sur une alerte très connectée.
 
@@ -332,6 +332,8 @@ La recherche documentaire demande aussi un [index ChromaDB](docs/vector-rag.md).
 python -m pytest -q
 ruff check .
 ```
+
+Le [guide Triage MA en local](docs/ma-local.md) explique comment charger l’adaptateur QLoRA, préparer les index et reproduire les quatre modes dans Triage.
 
 Services, ports, commandes et organisation du dépôt : [guide de démarrage](docs/demarrage.md).
 

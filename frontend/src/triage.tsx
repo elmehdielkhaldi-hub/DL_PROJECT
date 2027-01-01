@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
+import { sourceUrl } from "./investigation";
+import { describeEvidence, evidenceExcerpt, type Evidence } from "./triageEvidence";
 import "./triage.css";
 
 type Model = "none" | "simulated" | "local";
+const modes = {
+  graph: "Graph RAG",
+  vector: "Vector RAG",
+  hybrid: "Hybrid RAG",
+  no_rag: "Sans RAG",
+};
+type Mode = keyof typeof modes;
 type Grade = "TruePositive" | "BenignPositive" | "FalsePositive";
 type Alert = { id: string; title: string; source: string; observed_at: string };
 type Queue = { model: Model; alerts: Alert[] };
@@ -17,6 +26,10 @@ type Action = {
 type Run = {
   alert: Alert;
   model: Model;
+  requested_rag: Mode;
+  rag_mode: Mode | null;
+  rag_sources: string[];
+  duration_ms: number;
   triage: {
     grade: Grade | null;
     model_grade: Grade | null;
@@ -25,7 +38,7 @@ type Run = {
     reason: string;
   };
   assessment: { summary: string; recommendation: string };
-  evidence: { source_id: string; kind: string; content: string }[];
+  evidence: Evidence[];
   recommendations: { text: string; evidence_ids: string[] }[];
   actions: Action[];
   failures: { step: string; reason: string }[];
@@ -93,6 +106,7 @@ function Sources({ ids }: { ids: string[] }) {
         event.preventDefault();
         const target = document.getElementById(`source-${id}`);
         target?.closest("details")?.setAttribute("open", "");
+        target?.querySelector("details")?.setAttribute("open", "");
         target?.scrollIntoView({ block: "center" });
       }}>{id}</a></span>
     ))}</span>
@@ -115,6 +129,10 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
   return (
     <>
       <h3>{run.alert.title}</h3>
+      <p>
+        {run.rag_mode ? modes[run.rag_mode] : `${modes[run.requested_rag]} indisponible`}
+        {" · "}{(run.duration_ms / 1000).toLocaleString("fr")} s
+      </p>
       <p className="muted">{run.alert.id}, observée le {new Date(run.alert.observed_at).toLocaleString("fr")}</p>
       {run.failures.length > 0 && (
         <div className="notice" role="status">
@@ -123,8 +141,12 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
               [...new Set(run.failures.map((item) => steps[item.step] ?? item.step))].join(", ")
             }. Les autres résultats restent valables.
           </p>
-          {undecided && <button disabled={busy} onClick={onRestart}>Relancer l’analyse</button>}
         </div>
+      )}
+      {undecided && (
+        <button disabled={busy} onClick={onRestart}>
+          {pending ? "Annuler les propositions en attente et relancer" : "Relancer l’analyse"}
+        </button>
       )}
       <dl className="facts">
         <div><dt>Classe proposée</dt><dd>{grade(triage.grade)}</dd></div>
@@ -135,6 +157,28 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
           <dd>{grade(triage.model_grade)}</dd>
         </div>
       </dl>
+      <p className={triage.model_grade && triage.rule_grade && triage.model_grade !== triage.rule_grade
+        ? "notice" : undefined}>{triage.reason}</p>
+
+      <h4>Synthèse des preuves RAG</h4>
+      {run.rag_mode === "no_rag" && <p>Recherche RAG désactivée pour cette analyse.</p>}
+      {run.rag_mode && run.rag_mode !== "no_rag" && run.rag_sources.length === 0 && (
+        <p>Aucune preuve retrouvée pour cette alerte.</p>
+      )}
+      <ul className="evidence-list">
+        {run.rag_sources.map((id) => {
+          const item = run.evidence.find((source) => source.source_id === id);
+          if (!item) return null;
+          const source = describeEvidence(item);
+          return (
+            <li key={id}>
+              <strong>{source.title}</strong>
+              <p>« {evidenceExcerpt(source.text, run.alert.title)} »</p>
+              <Sources ids={[id]} />
+            </li>
+          );
+        })}
+      </ul>
 
       <h4>Actions à valider</h4>
       {run.actions.length === 0 && <p>Aucune action proposée.</p>}
@@ -192,13 +236,23 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
 
       <details>
         <summary>Preuves ({run.evidence.length})</summary>
-        <ul>
-          {run.evidence.map((item) => (
-            <li key={item.source_id} id={`source-${item.source_id}`}>
-              <code>{item.source_id}</code>
-              <p className="content">{item.content}</p>
-            </li>
-          ))}
+        <ul className="evidence-list">
+          {run.evidence.map((item) => {
+            const source = describeEvidence(item);
+            const url = sourceUrl(source.address ?? undefined);
+            return (
+              <li key={item.source_id} id={`source-${item.source_id}`}>
+                <details>
+                  <summary>{item.kind === "vector" && "Document · "}{source.title}</summary>
+                  <code>{item.source_id}</code>
+                  <p className="content">{source.text}</p>
+                  {url
+                    ? <a href={url} target="_blank" rel="noreferrer">Ouvrir la source</a>
+                    : source.citation && <p>{source.citation}</p>}
+                </details>
+              </li>
+            );
+          })}
         </ul>
       </details>
       {audit && (
@@ -219,6 +273,7 @@ function Report({ run, audit, busy, onDecide, onRestart }: {
 }
 
 export function TriagePage() {
+  const [mode, setMode] = useState<Mode>("graph");
   const [queue, setQueue] = useState<Queue | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [runs, setRuns] = useState<Record<string, Run>>({});
@@ -253,7 +308,7 @@ export function TriagePage() {
 
   function open(id: string, restart = false) {
     setSelected(id);
-    void update(id, () => call<Run>("runs", { alert_id: id, restart }));
+    void update(id, () => call<Run>("runs", { alert_id: id, restart, rag_mode: mode }));
   }
 
   const run = selected ? runs[selected] : undefined;
@@ -262,6 +317,17 @@ export function TriagePage() {
       <h2 id="triage-title">Triage et approbation</h2>
       <p>Les agents analysent l’alerte et proposent des actions. Rien n’est exécuté sans votre accord, et l’exécution est toujours simulée.</p>
       {queue && <p className="notice">{models[queue.model]}</p>}
+      <label className="analyst">
+        Recherche pour la prochaine analyse
+        <select disabled={busy} value={mode} onChange={(event) => setMode(event.target.value as Mode)}>
+          {Object.entries(modes).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      </label>
+      {run && run.requested_rag !== mode && (
+        <p role="status">Résultat existant en mode {modes[run.requested_rag]}. Le choix s’applique aux nouvelles analyses.</p>
+      )}
       {error && (
         <div className="notice error" role="alert">
           <p>{error}</p>

@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, StringConstraints
 
-from app.contracts import Alert
+from app.contracts import Alert, RetrievalMode
 from app.security.tools import ActionRefused
 
 from .service import AuditView, Desk, DeskError, Model, Run, open_desk
@@ -39,6 +39,7 @@ class QueueView(BaseModel):
 class RunRequest(BaseModel):
     alert_id: str
     restart: bool = False
+    rag_mode: RetrievalMode = "graph"
 
 
 class Decision(BaseModel):
@@ -64,7 +65,9 @@ async def start(request: RunRequest, desk: CurrentDesk) -> Run:
     if request.alert_id not in desk.queue:
         raise HTTPException(404, "Alerte inconnue")
     try:
-        return await desk.run(request.alert_id, restart=request.restart)
+        return await desk.run(
+            request.alert_id, restart=request.restart, rag_mode=request.rag_mode
+        )
     except DeskError as exc:
         raise HTTPException(409, str(exc)) from exc
     except Exception as exc:
