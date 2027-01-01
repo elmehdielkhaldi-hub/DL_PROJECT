@@ -14,7 +14,9 @@
   <img src="https://img.shields.io/badge/tests-560%2B-0f9b8e?style=flat-square&labelColor=101a29&logo=pytest&logoColor=white" alt="Plus de 560 tests">
 </p>
 
-<!-- LIEN_VIDEO -->
+<p align="center">
+  <a href="https://1drv.ms/v/c/ca4758f7aed805ab/IQCZXLGnTaZjS6pY3gnxZ5r0AeFw_zZJ0QRd_ZYwBX_zO-I?e=uZxxc7"><img src="https://img.shields.io/badge/%E2%96%B6_D%C3%A9monstration-Voir_la_vid%C3%A9o-d9822b?style=for-the-badge&labelColor=101a29" alt="Voir la démonstration en vidéo"></a>
+</p>
 
 # CyberSOC AI : rapport de projet
 
@@ -24,9 +26,48 @@ CyberSOC AI aide un analyste à traiter une alerte de sécurité. Six agents cla
   <tr><td><b>Sujet</b></td><td>Intelligent Cybersecurity SOC Assistant Using SLMs, Hybrid RAG, Agentic AI and LLMOps</td></tr>
   <tr><td><b>Module</b></td><td>Deep Learning, Pr. Lotfi ELAACHAK</td></tr>
   <tr><td><b>Formation</b></td><td>Master Sécurité IT et Big Data, Département Génie Informatique<br>Faculté des Sciences et Techniques de Tanger, Université Abdelmalek Essaâdi</td></tr>
-  <tr><td><b>Équipe</b></td><td>El Mehdi El Khaldi, Hammam Karmas, Mohamed Amine Bazza, Ayoub Lahlaibi (<a href="#équipe-et-contributions">contributions</a>)</td></tr>
   <tr><td><b>Période</b></td><td>Du 16 décembre 2026 au 1er janvier 2027</td></tr>
 </table>
+
+## Équipe et contributions
+
+Le projet a été réalisé par deux binômes : **MA** (Mehdi et Hammam) et **HA** (Amine et Ayoub).
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <a href="https://github.com/elmehdielkhaldi-hub"><img src="https://github.com/elmehdielkhaldi-hub.png?size=400" width="180" alt="El Mehdi El Khaldi"></a><br><br>
+      <b>El Mehdi El Khaldi</b><br>
+      <sub>Chef de projet (MA)</sub><br><br>
+      <a href="https://github.com/elmehdielkhaldi-hub"><img src="https://img.shields.io/badge/elmehdielkhaldi--hub-101a29?style=flat-square&logo=github&logoColor=white" alt="Profil GitHub de El Mehdi El Khaldi"></a>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="https://github.com/KarmasHammam"><img src="https://github.com/KarmasHammam.png?size=400" width="180" alt="Hammam Karmas"></a><br><br>
+      <b>Hammam Karmas</b><br>
+      <sub>Binôme MA</sub><br><br>
+      <a href="https://github.com/KarmasHammam"><img src="https://img.shields.io/badge/KarmasHammam-101a29?style=flat-square&logo=github&logoColor=white" alt="Profil GitHub de Hammam Karmas"></a>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="https://github.com/MdAmine05"><img src="https://github.com/MdAmine05.png?size=400" width="180" alt="Mohamed Amine Bazza"></a><br><br>
+      <b>Mohamed Amine Bazza</b><br>
+      <sub>Binôme HA</sub><br><br>
+      <a href="https://github.com/MdAmine05"><img src="https://img.shields.io/badge/MdAmine05-101a29?style=flat-square&logo=github&logoColor=white" alt="Profil GitHub de Mohamed Amine Bazza"></a>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="https://github.com/Ayoub-lah"><img src="https://github.com/Ayoub-lah.png?size=400" width="180" alt="Ayoub Lahlaibi"></a><br><br>
+      <b>Ayoub Lahlaibi</b><br>
+      <sub>Binôme HA</sub><br><br>
+      <a href="https://github.com/Ayoub-lah"><img src="https://img.shields.io/badge/Ayoub--lah-101a29?style=flat-square&logo=github&logoColor=white" alt="Profil GitHub de Ayoub Lahlaibi"></a>
+    </td>
+  </tr>
+</table>
+
+| Membre | Contributions principales |
+|---|---|
+| [**El Mehdi El Khaldi**](https://github.com/elmehdielkhaldi-hub) | **Socle :** Docker Compose, intégration continue, interfaces communes, organisation GitHub et Hugging Face<br>**Modèle :** fine-tuning QLoRA, comparaison finale sur `test`, conversion pour processeur<br>**RAG :** corpus documentaire, ChromaDB, BM25, fusion, pilote de réponses<br>**Application :** choix du mode de RAG dans Triage, tableau de bord |
+| [**Hammam Karmas**](https://github.com/KarmasHammam) | **RAG :** Hybrid RAG, agent RAG, comparaison des quatre modes<br>**Inférence :** comparaison FP16, INT8 et INT4<br>**LLMOps :** suivi des expériences dans MLflow<br>**Application :** page Triage et approbation, fiabilité du journal d'audit |
+| [**Mohamed Amine Bazza**](https://github.com/MdAmine05) | **Données et modèles :** dataset GUIDE, script de score, benchmarks Phi et Qwen, évaluation du modèle fine-tuné, KV cache et batching<br>**Agents :** Threat Intelligence, Triage, Response, workflow des six agents, comparaison avec un seul agent<br>**Sécurité :** actions autorisées, intégrité des documents, journal d'audit, tests d'attaque et d'injection<br>**Rapport :** rédaction du rapport final |
+| [**Ayoub Lahlaibi**](https://github.com/Ayoub-lah) | **Graphe :** schéma Neo4j, import de GUIDE, MITRE ATT&CK, CISA KEV et CWE<br>**RAG :** Graph RAG et son évaluation<br>**Agents :** Knowledge Graph et Investigation<br>**LLMOps et application :** traces Langfuse, pages Graphe et Investigation, validation humaine |
 
 ## Sommaire
 
@@ -34,6 +75,7 @@ CyberSOC AI aide un analyste à traiter une alerte de sécurité. Six agents cla
   <tr><th width="230" align="left">Comprendre le projet</th><th width="330" align="left">Les dix étapes</th><th width="270" align="left">Conclure et utiliser</th></tr>
   <tr>
     <td valign="top">
+      <a href="#équipe-et-contributions">Équipe et contributions</a><br>
       <a href="#résumé">Résumé</a><br>
       <a href="#introduction">Introduction</a><br>
       <a href="#architecture">Architecture</a>
@@ -54,7 +96,6 @@ CyberSOC AI aide un analyste à traiter une alerte de sécurité. Six agents cla
       <a href="#bilan">Bilan et limites</a><br>
       <a href="#installation-et-utilisation">Installation et utilisation</a><br>
       <a href="#organisation-du-dépôt">Organisation du dépôt</a><br>
-      <a href="#équipe-et-contributions">Équipe et contributions</a><br>
       <a href="#références">Références</a>
     </td>
   </tr>
@@ -444,7 +485,9 @@ Les trois attaques qui passent sont une fausse conclusion qui cite une vraie sou
 
 > **Objectif :** donner à l'analyste une seule interface, de la file d'alertes jusqu'à la décision.
 
-<!-- LIEN_VIDEO -->
+<p align="center">
+  <a href="https://1drv.ms/v/c/ca4758f7aed805ab/IQCZXLGnTaZjS6pY3gnxZ5r0AeFw_zZJ0QRd_ZYwBX_zO-I?e=uZxxc7"><img src="docs/images/24-video.png" alt="Voir la démonstration de CyberSOC AI en vidéo, 3 minutes 42" width="100%"></a>
+</p>
 
 **1. Tableau de bord.** La file de triage, les actions à valider et l'état des services.
 
@@ -479,23 +522,6 @@ La page **Graphe** est montrée à l'[étape 5](#étape-5-construire-le-graphe-d
 | Quel mode de RAG ? | **Hybrid**, ou le mode spécialisé si la source est connue | 74,8 % des sources sur 39 questions |
 | Un ou six agents ? | **Six, avec une relecture humaine** | 31 sources citées sur 43 contre 25, 7 attaques signalées sur 7, 7 tickets sur 8 autres alertes |
 | Le système résiste-t-il aux attaques ? | **Mieux protégé, pas invulnérable** | 21 attaques bloquées sur 25, mais le modèle reste manipulable |
-
-### Couverture du cahier des charges
-
-| Exigence | État | Étape |
-|---|---|---|
-| Benchmark : accuracy, précision, rappel, F1, hallucination, TTFT, débit, mémoire | ✅ Fait | [2](#étape-2-choisir-le-modèle) |
-| Modèle de base ou fine-tuné | ✅ Fait | [3](#étape-3-spécialiser-qwen-avec-qlora) |
-| FP16, INT8, INT4, KV cache, batching, prefix caching | ✅ Fait | [4](#étape-4-accélérer-et-alléger-linférence) |
-| Knowledge Graph avec Neo4j | ✅ Fait | [5](#étape-5-construire-le-graphe-de-connaissances) |
-| Sans RAG, Vector, Graph et Hybrid : recherche | ✅ Fait sur 39 questions | [6](#étape-6-comparer-quatre-modes-de-rag) |
-| Sans RAG, Vector, Graph et Hybrid : réponses rédigées | ✅ Pilote sur 3 questions | [6](#étape-6-comparer-quatre-modes-de-rag) |
-| Six agents dans LangGraph | ✅ Fait | [7](#étape-7-organiser-six-agents) |
-| Un agent ou plusieurs, justesse des actions | ✅ Fait sur 15 alertes | [7](#étape-7-organiser-six-agents) |
-| Réponse contrôlée avec accord humain | ✅ Fait, exécution simulée | [7](#étape-7-organiser-six-agents), [10](#étape-10-construire-lapplication) |
-| Les neuf risques de sécurité des LLM | ✅ Fait | [8](#étape-8-sécuriser-le-système) |
-| LLMOps : modèles, prompts, données, recherche et agents | ✅ Fait | [9](#étape-9-suivre-les-modèles-et-les-expériences) |
-| Application React et FastAPI | ✅ Fait | [10](#étape-10-construire-lapplication) |
 
 ### Limites
 
@@ -577,17 +603,6 @@ datasets/         Exemples et manifestes. Les données GUIDE restent hors de Git
 docs/             Rapports détaillés, guides et images
 compose.yaml      Services Docker
 ```
-
-## Équipe et contributions
-
-Le projet a été réalisé par deux binômes : **MA** (Mehdi et Hammam) et **HA** (Amine et Ayoub).
-
-| Membre | Contributions principales |
-|---|---|
-| <p align="center"><a href="https://github.com/elmehdielkhaldi-hub"><img src="https://github.com/elmehdielkhaldi-hub.png?size=160" width="96" alt="El Mehdi El Khaldi"></a><br><b><a href="https://github.com/elmehdielkhaldi-hub">El Mehdi El Khaldi</a></b><br><sub>Chef de projet (MA)</sub></p> | **Socle :** Docker Compose, intégration continue, interfaces communes, organisation GitHub et Hugging Face<br>**Modèle :** fine-tuning QLoRA, comparaison finale sur `test`, conversion pour processeur<br>**RAG :** corpus documentaire, ChromaDB, BM25, fusion, pilote de réponses<br>**Application :** choix du mode de RAG dans Triage, tableau de bord |
-| <p align="center"><a href="https://github.com/KarmasHammam"><img src="https://github.com/KarmasHammam.png?size=160" width="96" alt="Hammam Karmas"></a><br><b><a href="https://github.com/KarmasHammam">Hammam Karmas</a></b><br><sub>Binôme MA</sub></p> | **RAG :** Hybrid RAG, agent RAG, comparaison des quatre modes<br>**Inférence :** comparaison FP16, INT8 et INT4<br>**LLMOps :** suivi des expériences dans MLflow<br>**Application :** page Triage et approbation, fiabilité du journal d'audit |
-| <p align="center"><a href="https://github.com/MdAmine05"><img src="https://github.com/MdAmine05.png?size=160" width="96" alt="Mohamed Amine Bazza"></a><br><b><a href="https://github.com/MdAmine05">Mohamed Amine Bazza</a></b><br><sub>Binôme HA</sub></p> | **Données et modèles :** dataset GUIDE, script de score, benchmarks Phi et Qwen, évaluation du modèle fine-tuné, KV cache et batching<br>**Agents :** Threat Intelligence, Triage, Response, workflow des six agents, comparaison avec un seul agent<br>**Sécurité :** actions autorisées, intégrité des documents, journal d'audit, tests d'attaque et d'injection<br>**Rapport :** rédaction du rapport final |
-| <p align="center"><a href="https://github.com/Ayoub-lah"><img src="https://github.com/Ayoub-lah.png?size=160" width="96" alt="Ayoub Lahlaibi"></a><br><b><a href="https://github.com/Ayoub-lah">Ayoub Lahlaibi</a></b><br><sub>Binôme HA</sub></p> | **Graphe :** schéma Neo4j, import de GUIDE, MITRE ATT&CK, CISA KEV et CWE<br>**RAG :** Graph RAG et son évaluation<br>**Agents :** Knowledge Graph et Investigation<br>**LLMOps et application :** traces Langfuse, pages Graphe et Investigation, validation humaine |
 
 ## Références
 
