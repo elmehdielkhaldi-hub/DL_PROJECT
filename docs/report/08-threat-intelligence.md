@@ -58,6 +58,6 @@ Ces versions sont celles du graphe. Les fichiers sont chargés avec `load_docume
 - Une CVE absente de CISA KEV peut être dangereuse. L'agent le rappelle dans son résumé.
 - Un groupe qui utilise une technique n'est pas l'auteur de l'alerte. L'agent ne fait aucune attribution. Le groupe cité en exemple est le premier par identifiant, pas le plus probable.
 - Ces résultats mesurent la couverture et la fidélité aux sources, pas l'utilité pour un analyste.
-- Le type `threat_intel` est défini localement. Son ajout à `contracts.py` et le workflow commun restent à valider avec Dev_MA.
+- Le type `threat_intel` est défini localement, hors de `contracts.py`. L'agent fait partie du [workflow des six agents](16-workflow-soc.md).
 
 Commandes : [guide de l'agent](../threat-intelligence-agent.md).

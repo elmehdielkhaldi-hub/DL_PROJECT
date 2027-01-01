@@ -29,6 +29,6 @@ pytest -q backend/tests/test_security_tools.py backend/tests/test_rag_integrity.
 - Les demandes sont gardées en mémoire : elles sont perdues au redémarrage.
 - L'identité de l'analyste n'est pas encore authentifiée.
 - L'intégrité protège déjà les sources de l'[agent Threat Intelligence](08-threat-intelligence.md).
-  Les actions sont utilisées par l'[agent Response](14-agent-response.md). L'indexation RAG n'est pas encore branchée.
+  Les actions sont utilisées par l'[agent Response](14-agent-response.md). L'index documentaire vérifie les empreintes avec [son propre manifeste](../vector-rag.md).
 - L'empreinte détecte une modification après relecture, pas un document déjà
   malveillant au moment où le manifeste est créé.

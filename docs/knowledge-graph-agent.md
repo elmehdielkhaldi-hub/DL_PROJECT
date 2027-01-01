@@ -50,7 +50,7 @@ Le nœud renvoie seulement les champs à remplacer. Le futur orchestrateur devra
 | `graph_evidence` | Liste ordonnée des preuves avec leurs identifiants, textes et scores |
 | `graph_summary` | Jusqu’à trois observations citées, ou un message indiquant l’absence de relation |
 
-Les deux champs sont facultatifs dans l’extension locale `KnowledgeGraphState`. Le raccordement au schéma LangGraph commun reste à coordonner avec MA. Aucun client ni mot de passe ne circule dans l’état.
+Les deux champs sont facultatifs dans l’extension locale `KnowledgeGraphState`. Le [workflow des six agents](report/16-workflow-soc.md) transmet `graph_evidence` aux agents suivants. Aucun client ni mot de passe ne circule dans l’état.
 
 ## 3. Comprendre les limites
 
