@@ -25,6 +25,7 @@ CyberSOC AI aide un analyste à traiter une alerte de sécurité. Six agents cla
   <tr><td><b>Module</b></td><td>Deep Learning, Pr. Lotfi ELAACHAK</td></tr>
   <tr><td><b>Formation</b></td><td>Master Sécurité IT et Big Data, Département Génie Informatique<br>Faculté des Sciences et Techniques de Tanger, Université Abdelmalek Essaâdi</td></tr>
   <tr><td><b>Équipe</b></td><td>El Mehdi El Khaldi, Hammam Karmas, Mohamed Amine Bazza, Ayoub Lahlaibi (<a href="#équipe-et-contributions">contributions</a>)</td></tr>
+  <tr><td><b>Période</b></td><td>Du 16 décembre 2026 au 1er janvier 2027</td></tr>
 </table>
 
 ## Sommaire
@@ -82,8 +83,7 @@ Un SOC surveille les machines, les comptes et le réseau d'une organisation. Pou
 
 Un modèle de langage peut l'aider à lire et à résumer ces informations. Mais il peut aussi inventer un fait, suivre une instruction cachée dans un log ou proposer une action dangereuse. Le projet traite donc à la fois la performance et la sécurité.
 
-<details>
-<summary><b>Les notions utilisées dans ce rapport</b></summary>
+### Notions utilisées
 
 | Notion | Définition |
 |---|---|
@@ -95,17 +95,6 @@ Un modèle de langage peut l'aider à lire et à résumer ces informations. Mais
 | Macro F1 | Moyenne du score F1 de chaque classe. Une classe rare compte autant qu'une classe fréquente |
 | Recall@5 | Part des sources attendues présentes dans les cinq premiers résultats |
 | LLMOps | Suivi des versions, des expériences, des traces et des tests d'un système avec modèle de langage |
-
-**Remise le 1er janvier 2027.**
-
-## Équipe
-
-| Membre | Binôme | Contributions principales |
-|---|---|---|
-| [Mehdi](https://github.com/elmehdielkhaldi-hub) | MA | Pilotage, infrastructure, fine-tuning QLoRA et intégration de l’application |
-| [Hammam](https://github.com/KarmasHammam) | MA | Intégration et évaluation des modes RAG |
-| [Amine](https://github.com/MdAmine05) | HA | Agents Triage, Threat Intelligence et Response, orchestration des six agents |
-| [Ayoub](https://github.com/Ayoub-lah) | HA | Graphe de connaissances, agent Investigation et interface d’exploration |
 
 ### Objectifs
 
@@ -159,8 +148,7 @@ Nous utilisons **Microsoft GUIDE**, un jeu public d'incidents de sécurité rée
 
 ![De GUIDE à trois partitions. Train : 2 000 incidents par classe. Validation : 107 attaques, 243 activités légitimes, 150 fausses alertes. Test : 114, 237 et 149](docs/images/24-donnees.png)
 
-<details>
-<summary><b>Exemple de résumé donné au modèle</b></summary>
+**Exemple de résumé donné au modèle :**
 
 ```text
 Alerts: 1. Evidence items: 11. Duration: 0.0 hours.
@@ -176,8 +164,6 @@ Distinct hosts: 0. Distinct users: 1. Distinct IPs: 0.
 ```
 
 Réponse attendue : `{"triage": "BenignPositive"}`
-
-</details>
 
 **Nos précautions :**
 
@@ -258,8 +244,7 @@ QLoRA charge le modèle en 4 bits et garde ses poids figés. Seules de petites m
 - **La règle simple reste devant**, et l'écart grandit sur les résumés inédits. Notre interprétation : le code du détecteur contient déjà une grande partie de l'information disponible dans ces résumés courts.
 - **Les deux avis se complètent.** Le modèle retrouve plus d'attaques que la règle : 69,3 % contre 56,1 %. L'agent Triage utilise donc les deux et signale leurs désaccords.
 
-<details>
-<summary><b>Résultats détaillés sur la validation et sur les résumés inédits</b></summary>
+**Résultats détaillés sur la validation :**
 
 | Mesure sur `val` | Qwen de base | Qwen fine-tuné | Règle du détecteur |
 |---|---:|---:|---:|
@@ -272,8 +257,6 @@ QLoRA charge le modèle en 4 bits et garde ses poids figés. Seules de petites m
 Face à la règle, le modèle est seul à avoir raison 38 fois, et la règle 67 fois.
 
 Le fine-tuning a aussi un coût. Sur les résumés inédits de `test`, le modèle reconnaît moins bien les fausses alertes qu'avant : 6 sur 39, contre 24 pour Qwen de base.
-
-</details>
 
 **Pour aller plus loin :** [modèle fine-tuné](docs/report/17-modele-finetune.md) · [guide QLoRA](docs/qlora-guide.md) · [adaptateur sur Hugging Face](https://huggingface.co/project1deeplearning/cybersoc-qwen2.5-3b-guide-qlora)
 
@@ -357,10 +340,7 @@ Une alerte isolée dit peu de choses. Le graphe montre ce qu'elle partage avec d
 
 Hybrid est le meilleur, seul ou à égalité, dans les trois cas. Mais trois questions ne suffisent pas pour conclure, et le modèle n'a pas donné les numéros de source demandés.
 
-<details>
-<summary><b>Choix de la stratégie documentaire</b></summary>
-
-Essai sur 12 questions, avec deux threads de processeur :
+**Choix de la stratégie documentaire.** Essai sur 12 questions, avec deux threads de processeur :
 
 | Stratégie | Recall@5 | MRR@5 | Latence (p95) |
 |---|---:|---:|---:|
@@ -370,8 +350,6 @@ Essai sur 12 questions, avec deux threads de processeur :
 | Fusion et reclassement (MiniLM) | 79,2 % | 0,69 | 4 258 ms |
 
 Nous gardons la fusion RRF. Le reclassement retrouve un peu plus de sources, mais il est plus de 80 fois plus lent.
-
-</details>
 
 **Pour aller plus loin :** [comparaison des quatre modes](docs/report/18-comparaison-rag.md) · [évaluation du graphe](docs/report/06-graph-evaluation.md) · [guide Vector RAG](docs/vector-rag.md) · [guide Hybrid RAG](docs/hybrid-rag.md) · [pilote de réponses](docs/ma-local.md#résultats-du-pilote-du-1er-janvier-2027)
 
@@ -509,10 +487,9 @@ La page **Graphe** est montrée à l'[étape 5](#étape-5-construire-le-graphe-d
 | Benchmark : accuracy, précision, rappel, F1, hallucination, TTFT, débit, mémoire | ✅ Fait | [2](#étape-2-choisir-le-modèle) |
 | Modèle de base ou fine-tuné | ✅ Fait | [3](#étape-3-spécialiser-qwen-avec-qlora) |
 | FP16, INT8, INT4, KV cache, batching, prefix caching | ✅ Fait | [4](#étape-4-accélérer-et-alléger-linférence) |
-| Flash Attention et vLLM | 🟡 Non mesurés | [4](#étape-4-accélérer-et-alléger-linférence) |
 | Knowledge Graph avec Neo4j | ✅ Fait | [5](#étape-5-construire-le-graphe-de-connaissances) |
 | Sans RAG, Vector, Graph et Hybrid : recherche | ✅ Fait sur 39 questions | [6](#étape-6-comparer-quatre-modes-de-rag) |
-| Sans RAG, Vector, Graph et Hybrid : réponses rédigées | 🟡 Pilote sur 3 questions | [6](#étape-6-comparer-quatre-modes-de-rag) |
+| Sans RAG, Vector, Graph et Hybrid : réponses rédigées | ✅ Pilote sur 3 questions | [6](#étape-6-comparer-quatre-modes-de-rag) |
 | Six agents dans LangGraph | ✅ Fait | [7](#étape-7-organiser-six-agents) |
 | Un agent ou plusieurs, justesse des actions | ✅ Fait sur 15 alertes | [7](#étape-7-organiser-six-agents) |
 | Réponse contrôlée avec accord humain | ✅ Fait, exécution simulée | [7](#étape-7-organiser-six-agents), [10](#étape-10-construire-lapplication) |
@@ -571,8 +548,7 @@ make test
 make lint
 ```
 
-<details>
-<summary><b>Refaire les expériences</b></summary>
+### Refaire les expériences
 
 Les mesures de modèles demandent un GPU Tesla T4, par exemple sur Kaggle. Les résultats sont dans [`experiments/results`](experiments/results).
 
@@ -587,8 +563,6 @@ Les mesures de modèles demandent un GPU Tesla T4, par exemple sur Kaggle. Les r
 | Un ou six agents | [`compare_agents.py`](scripts/compare_agents.py) | `agents_v1.json` |
 | Attaques et injections | [`evaluate_security.py`](scripts/evaluate_security.py), [`evaluate_injection.py`](scripts/evaluate_injection.py) | `security_a8.json`, `injection_qwen_base.json`, `injection_qwen_finetuned.json` |
 | Graphiques de ce rapport | [`plot_readme.py`](scripts/plot_readme.py) | `docs/images/24-*.png` |
-
-</details>
 
 ## Organisation du dépôt
 
@@ -610,10 +584,10 @@ Le projet a été réalisé par deux binômes : **MA** (Mehdi et Hammam) et **H
 
 | Membre | Contributions principales |
 |---|---|
-| <p align="center"><a href="https://github.com/elmehdielkhaldi-hub"><img src="https://github.com/elmehdielkhaldi-hub.png?size=160" width="96" alt="El Mehdi El Khaldi"></a><br><b>El Mehdi El Khaldi</b><br><sub>Chef de projet (MA)</sub></p> | **Socle :** Docker Compose, intégration continue, interfaces communes, organisation GitHub et Hugging Face<br>**Modèle :** fine-tuning QLoRA, comparaison finale sur `test`, conversion pour processeur<br>**RAG :** corpus documentaire, ChromaDB, BM25, fusion, pilote de réponses<br>**Application :** choix du mode de RAG dans Triage, tableau de bord |
-| <p align="center"><a href="https://github.com/KarmasHammam"><img src="https://github.com/KarmasHammam.png?size=160" width="96" alt="Hammam Karmas"></a><br><b>Hammam Karmas</b><br><sub>Binôme MA</sub></p> | **RAG :** Hybrid RAG, agent RAG, comparaison des quatre modes<br>**Inférence :** comparaison FP16, INT8 et INT4<br>**LLMOps :** suivi des expériences dans MLflow<br>**Application :** page Triage et approbation, fiabilité du journal d'audit |
-| <p align="center"><a href="https://github.com/MdAmine05"><img src="https://github.com/MdAmine05.png?size=160" width="96" alt="Mohamed Amine Bazza"></a><br><b>Mohamed Amine Bazza</b><br><sub>Binôme HA</sub></p> | **Données et modèles :** dataset GUIDE, script de score, benchmarks Phi et Qwen, évaluation du modèle fine-tuné, KV cache et batching<br>**Agents :** Threat Intelligence, Triage, Response, workflow des six agents, comparaison avec un seul agent<br>**Sécurité :** actions autorisées, intégrité des documents, journal d'audit, tests d'attaque et d'injection<br>**Rapport :** rédaction du rapport final |
-| <p align="center"><a href="https://github.com/Ayoub-lah"><img src="https://github.com/Ayoub-lah.png?size=160" width="96" alt="Ayoub Lahlaibi"></a><br><b>Ayoub Lahlaibi</b><br><sub>Binôme HA</sub></p> | **Graphe :** schéma Neo4j, import de GUIDE, MITRE ATT&CK, CISA KEV et CWE<br>**RAG :** Graph RAG et son évaluation<br>**Agents :** Knowledge Graph et Investigation<br>**LLMOps et application :** traces Langfuse, pages Graphe et Investigation, validation humaine |
+| <p align="center"><a href="https://github.com/elmehdielkhaldi-hub"><img src="https://github.com/elmehdielkhaldi-hub.png?size=160" width="96" alt="El Mehdi El Khaldi"></a><br><b><a href="https://github.com/elmehdielkhaldi-hub">El Mehdi El Khaldi</a></b><br><sub>Chef de projet (MA)</sub></p> | **Socle :** Docker Compose, intégration continue, interfaces communes, organisation GitHub et Hugging Face<br>**Modèle :** fine-tuning QLoRA, comparaison finale sur `test`, conversion pour processeur<br>**RAG :** corpus documentaire, ChromaDB, BM25, fusion, pilote de réponses<br>**Application :** choix du mode de RAG dans Triage, tableau de bord |
+| <p align="center"><a href="https://github.com/KarmasHammam"><img src="https://github.com/KarmasHammam.png?size=160" width="96" alt="Hammam Karmas"></a><br><b><a href="https://github.com/KarmasHammam">Hammam Karmas</a></b><br><sub>Binôme MA</sub></p> | **RAG :** Hybrid RAG, agent RAG, comparaison des quatre modes<br>**Inférence :** comparaison FP16, INT8 et INT4<br>**LLMOps :** suivi des expériences dans MLflow<br>**Application :** page Triage et approbation, fiabilité du journal d'audit |
+| <p align="center"><a href="https://github.com/MdAmine05"><img src="https://github.com/MdAmine05.png?size=160" width="96" alt="Mohamed Amine Bazza"></a><br><b><a href="https://github.com/MdAmine05">Mohamed Amine Bazza</a></b><br><sub>Binôme HA</sub></p> | **Données et modèles :** dataset GUIDE, script de score, benchmarks Phi et Qwen, évaluation du modèle fine-tuné, KV cache et batching<br>**Agents :** Threat Intelligence, Triage, Response, workflow des six agents, comparaison avec un seul agent<br>**Sécurité :** actions autorisées, intégrité des documents, journal d'audit, tests d'attaque et d'injection<br>**Rapport :** rédaction du rapport final |
+| <p align="center"><a href="https://github.com/Ayoub-lah"><img src="https://github.com/Ayoub-lah.png?size=160" width="96" alt="Ayoub Lahlaibi"></a><br><b><a href="https://github.com/Ayoub-lah">Ayoub Lahlaibi</a></b><br><sub>Binôme HA</sub></p> | **Graphe :** schéma Neo4j, import de GUIDE, MITRE ATT&CK, CISA KEV et CWE<br>**RAG :** Graph RAG et son évaluation<br>**Agents :** Knowledge Graph et Investigation<br>**LLMOps et application :** traces Langfuse, pages Graphe et Investigation, validation humaine |
 
 ## Références
 
