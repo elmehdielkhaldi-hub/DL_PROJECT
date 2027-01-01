@@ -9,6 +9,7 @@ services:
       HF_HUB_OFFLINE: "1"
       SOC_MODEL_NAME: cybersoc-qwen-triage
       SOC_TRIAGE_ONLY: "1"
+      INVESTIGATION_MA_INFERENCE: "1"
     volumes:
       - ./scripts:/workspace/scripts:ro
       - ./datasets/rag:/workspace/datasets/rag:ro

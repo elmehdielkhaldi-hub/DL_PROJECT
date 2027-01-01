@@ -93,6 +93,22 @@ def test_local_messages_and_preview_agree():
     assert context["facts"][0]["evidence_ids"] == ["guide:alert:7-42:102"]
 
 
+def test_base_generation_disables_lora_only_on_its_request():
+    model = "cybersoc-qwen-triage"
+    base = LocalChatClient(model, without_lora=True)
+    adapted = LocalChatClient(model)
+    with patch("app.inference.local_chat.HTTPConnection") as conn:
+        response(conn, "test response")
+        asyncio.run(base.generate("test"))
+        asyncio.run(adapted.generate("test"))
+        first, second = [
+            json.loads(call.args[2])
+            for call in conn.return_value.request.call_args_list
+        ]
+    assert first["lora"] == [{"id": 0, "scale": 0.0}]
+    assert "lora" not in second
+
+
 @pytest.mark.parametrize("reason", ["length", "error", None])
 def test_incomplete_generation_rejected(reason):
     with patch("app.inference.local_chat.HTTPConnection") as conn:

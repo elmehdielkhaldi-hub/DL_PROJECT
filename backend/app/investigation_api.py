@@ -147,7 +147,7 @@ def _catalog() -> ThreatCatalog:
 
 
 async def _soc(
-    request, alert, initial, catalog, client, rag_mode: RetrievalMode
+    request, alert, initial, catalog, client, rag_mode: RetrievalMode, *, triage_client
 ) -> InvestigationResult:
     driver = request.app.state.guide_driver
     summaries = await asyncio.to_thread(_summaries)
@@ -157,7 +157,9 @@ async def _soc(
     gate = await asyncio.to_thread(_gate)
     search = LocalSearch(rag_mode, driver)
     workflow = build_soc_workflow(
-        triage=TriageAgent(DetectorRule.load(), client=client, timeout_s=TIMEOUT),
+        triage=TriageAgent(
+            DetectorRule.load(), client=triage_client, timeout_s=TIMEOUT
+        ),
         knowledge_graph=KnowledgeGraphAgent(GraphRetriever(driver)),
         threat_intelligence=ThreatIntelligenceAgent(catalog, top_k=20),
         rag=RagAgent(search, timeout_s=60),
@@ -218,6 +220,29 @@ async def _soc(
     )
 
 
+def _clients(mode: Mode) -> tuple[LocalChatClient | None, LocalChatClient | None]:
+    """Select the investigation and triage clients without changing global LoRA state."""
+    if mode == "facts":
+        return None, None
+    if (
+        os.getenv("INVESTIGATION_MA_INFERENCE") != "1"
+        or os.getenv("SOC_MODEL") != "local"
+    ):
+        client = LocalChatClient(MODEL, port=11434, timeout_s=TIMEOUT)
+        return client, client
+    url = os.getenv("INFERENCE_URL", "http://inference:8080/v1")
+    alias = os.getenv("SOC_MODEL_NAME", "cybersoc-qwen-triage")
+    hypothesis = LocalChatClient.from_url(
+        url, alias, timeout_s=TIMEOUT, without_lora=True
+    )
+    classifier = (
+        LocalChatClient.from_url(url, alias, timeout_s=TIMEOUT)
+        if mode == "soc"
+        else None
+    )
+    return hypothesis, classifier
+
+
 async def _run(
     request: Request, alert: GuideAlert, mode: Mode, rag_mode: RetrievalMode = "graph"
 ) -> InvestigationResult:
@@ -238,13 +263,17 @@ async def _run(
         "threat_indicators": alert.technique_ids,
     }
     catalog = await asyncio.to_thread(_catalog)
-    client = (
-        LocalChatClient(MODEL, port=11434, timeout_s=TIMEOUT)
-        if mode != "facts"
-        else None
-    )
+    client, triage_client = _clients(mode)
     if mode == "soc":
-        return await _soc(request, alert, state, catalog, client, rag_mode)
+        return await _soc(
+            request,
+            alert,
+            state,
+            catalog,
+            client,
+            rag_mode,
+            triage_client=triage_client,
+        )
     workflow = build_investigation(
         KnowledgeGraphAgent(GraphRetriever(request.app.state.guide_driver)),
         ThreatIntelligenceAgent(catalog, top_k=20),
@@ -309,7 +338,7 @@ async def investigate(
     mode: Mode = "facts",
     rag_mode: RetrievalMode | None = None,
 ) -> InvestigationResult:
-    """Return cited facts and optionally an A8-checked hypothesis from local Ollama."""
+    """Return cited facts and optionally an A8-checked hypothesis from a local model."""
     response.headers["Cache-Control"] = "no-store"
     if rag_mode is not None and mode != "soc":
         raise HTTPException(422, "Le choix RAG nécessite le mode SOC.")

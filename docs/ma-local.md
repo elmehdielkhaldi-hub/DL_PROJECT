@@ -76,6 +76,12 @@ mémoire. Une alerte absente de la file est signalée. Pour une alerte connue
 sans rapport, **Lancer l’analyse** déclenche le parcours explicitement.
 La consultation seule ne crée ni analyse ni action.
 
+Avec `INVESTIGATION_MA_INFERENCE=1` et `SOC_MODEL=local`, les hypothèses
+d’Investigation utilisent le modèle de base via le même serveur llama.cpp.
+Chaque requête de génération met le LoRA à zéro pour cette requête uniquement.
+La classification conserve l’adaptateur. En dehors de cette configuration,
+Investigation garde son accès Ollama local sur le port 11434.
+
 L'API `POST /api/triage/runs` accepte `rag_mode` parmi `graph` (défaut),
 `no_rag`, `vector` et `hybrid`. Une consultation renvoie l'analyse existante.
 Une relance explicite avec `restart=true` annule les propositions en attente et
