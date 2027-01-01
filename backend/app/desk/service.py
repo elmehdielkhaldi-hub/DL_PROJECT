@@ -7,8 +7,10 @@ import asyncio
 import json
 import logging
 import os
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
+from time import perf_counter
 from typing import Literal
 
 from langgraph.graph.state import CompiledStateGraph
@@ -26,10 +28,11 @@ from app.agents.triage import TriageAgent
 from app.agents.triage.agent import Triage
 from app.agents.triage.rule import DetectorRule
 from app.agents.workflow import StepFailure, build_soc_workflow
-from app.contracts import Alert, Assessment
+from app.contracts import Alert, Assessment, RetrievalMode
 from app.inference.fake import FakeInferenceClient
 from app.inference.local_chat import LocalChatClient
 from app.rag.graph import GraphRetriever
+from app.rag.local_search import LocalSearch
 from app.security.audit import AuditedGate, AuditLog, verify
 from app.security.tools import ActionGate
 from app.threat_intel import ThreatCatalog
@@ -72,6 +75,10 @@ class Run(BaseModel):
 
     alert: Alert
     model: Model
+    requested_rag: RetrievalMode
+    rag_mode: RetrievalMode | None
+    rag_sources: list[str]
+    duration_ms: int
     triage: Triage
     assessment: Assessment
     evidence: list[Source]
@@ -125,8 +132,10 @@ class Desk:
         queue: dict[str, QueueItem],
         train: Path,
         model: Model = "none",
+        workflow_for: Callable[[RetrievalMode], CompiledStateGraph] | None = None,
     ) -> None:
         self.workflow = workflow
+        self.workflow_for = workflow_for
         self.gate = gate
         self.audit_path = audit
         self.queue = queue
@@ -135,14 +144,23 @@ class Desk:
         self.runs: dict[str, Run] = {}
         self._locks = {key: asyncio.Lock() for key in queue}
 
-    async def run(self, alert_id: str, *, restart: bool = False) -> Run:
+    async def run(
+        self, alert_id: str, *, restart: bool = False, rag_mode: RetrievalMode = "graph"
+    ) -> Run:
         """Return the known run, or start one. A restart cancels pending actions."""
         item = self.queue[alert_id]
         async with self._locks[alert_id]:
-            if previous := self.runs.get(alert_id):
-                if not restart:
-                    return previous
+            previous = self.runs.get(alert_id)
+            if previous and not restart:
+                return previous
+            workflow = self.workflow
+            if rag_mode != "graph":
+                if self.workflow_for is None:
+                    raise DeskError("Mode de recherche indisponible.")
+                workflow = self.workflow_for(rag_mode)
+            if previous:
                 self._cancel(previous)
+            started = perf_counter()
             state = {
                 "alert": item.alert,
                 "threat_indicators": item.techniques,
@@ -151,8 +169,9 @@ class Desk:
             summary = await asyncio.to_thread(read_summary, item, self.train)
             if summary:
                 state["incident_summary"] = summary
-            result = await self.workflow.ainvoke(state)
-            self.runs[alert_id] = self._view(item.alert, result)
+            result = await workflow.ainvoke(state)
+            elapsed = round((perf_counter() - started) * 1000)
+            self.runs[alert_id] = self._view(item.alert, result, rag_mode, elapsed)
             return self.runs[alert_id]
 
     def _cancel(self, run: Run) -> None:
@@ -165,7 +184,9 @@ class Desk:
                 item.status = "cancelled"
         del self.runs[run.alert.id]
 
-    def _view(self, alert: Alert, state: dict) -> Run:
+    def _view(
+        self, alert: Alert, state: dict, requested: RetrievalMode, elapsed: int
+    ) -> Run:
         found = [*state.get("graph_evidence", []), *state.get("threat_evidence", [])]
         if retrieval := state.get("retrieval"):
             found += retrieval.evidence
@@ -177,6 +198,10 @@ class Desk:
         return Run(
             alert=alert,
             model=self.model,
+            requested_rag=requested,
+            rag_mode=retrieval.mode if retrieval else None,
+            rag_sources=[e.source_id for e in retrieval.evidence] if retrieval else [],
+            duration_ms=elapsed,
             triage=state["triage"],
             assessment=state["assessment"],
             evidence=list(sources.values()),
@@ -259,17 +284,36 @@ def open_desk() -> Desk:
     audit = Path(env.get("AUDIT_LOG", ROOT.parent / ".local/audit/web.jsonl"))
     gate = AuditedGate(ActionGate(), AuditLog(audit))
     graph = GraphRetriever(driver)
-    workflow = build_soc_workflow(
-        triage=TriageAgent(DetectorRule.load(), client=client),
-        knowledge_graph=KnowledgeGraphAgent(graph),
-        threat_intelligence=ThreatIntelligenceAgent(ThreatCatalog.load()),
-        rag=RagAgent(graph),
-        # The simulated answer is a triage grade: it cannot serve as a hypothesis.
-        investigation=InvestigationAgent(client if model == "local" else None),
-        response=ResponseAgent(gate.propose),
-        driver=driver,
-    )
+    # A classifier trained on GUIDE verdicts cannot supply free-text hypotheses.
+    investigate = model == "local" and env.get("SOC_TRIAGE_ONLY") != "1"
+    rule = DetectorRule.load()
+    catalog = ThreatCatalog.load()
+
+    def workflow_for(mode: RetrievalMode) -> CompiledStateGraph:
+        """Isolate each search's mutable citation metadata, sharing the audit gate."""
+        return build_soc_workflow(
+            triage=TriageAgent(rule, client=client),
+            knowledge_graph=KnowledgeGraphAgent(graph),
+            threat_intelligence=ThreatIntelligenceAgent(catalog),
+            # The first documentary query opens the CPU embedding session.
+            rag=RagAgent(
+                graph if mode == "graph" else LocalSearch(mode, driver),
+                timeout_s=45 if mode in ("vector", "hybrid") else 15,
+            ),
+            investigation=InvestigationAgent(client if investigate else None),
+            response=ResponseAgent(gate.propose),
+            driver=driver,
+        )
+
     train = Path(
         env.get("GUIDE_TRAIN", ROOT.parent / "datasets/processed/guide_v1/train.jsonl")
     )
-    return Desk(workflow, gate, audit, queue=load_queue(), train=train, model=model)
+    return Desk(
+        workflow_for("graph"),
+        gate,
+        audit,
+        queue=load_queue(),
+        train=train,
+        model=model,
+        workflow_for=workflow_for,
+    )

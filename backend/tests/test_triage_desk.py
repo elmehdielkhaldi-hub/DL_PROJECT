@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.agents.triage.summary import check_summary
+from app.contracts import RetrievalResult
 from app.desk import routes
 from app.desk.service import Desk, QueueItem, load_queue, open_desk, read_summary
 from app.inference.local_chat import LocalChatClient
@@ -63,6 +64,35 @@ def test_run_shows_the_proposals_and_executes_nothing(client, soc) -> None:
     cited = set(run["actions"][1]["evidence_ids"])
     assert cited and cited <= {item["source_id"] for item in run["evidence"]}
     assert set(events(soc)) == {"action_proposed"}
+
+
+@pytest.mark.parametrize("mode", ["no_rag", "vector", "hybrid"])
+def test_search_is_scoped_to_an_explicit_run(client, soc, mode):
+    desk = app.dependency_overrides[routes.get_desk]()
+    desk.workflow_for = MagicMock(return_value=soc.build())
+    soc.documents.retrieve.return_value = RetrievalResult(mode=mode)
+    first = start(client, rag_mode=mode)
+    assert first["requested_rag"] == first["rag_mode"] == mode
+    assert first["rag_sources"] == []
+    assert start(client, rag_mode="graph") == first
+    desk.workflow_for.assert_called_once_with(mode)
+    soc.documents.retrieve.return_value = RetrievalResult(mode="graph")
+    assert start(client, restart=True)["rag_mode"] == "graph"
+
+
+def test_invalid_mode_cannot_cancel_pending_actions(client):
+    first = start(client)
+    body = {"alert_id": ALERT, "rag_mode": "unknown", "restart": True}
+    assert client.post(f"{PATH}/runs", json=body).status_code == 422
+    assert start(client) == first
+
+
+def test_retrieval_failure_is_distinct_from_no_rag(client, soc):
+    soc.documents.retrieve.side_effect = TimeoutError()
+    run = start(client)
+    assert run["requested_rag"] == "graph"
+    assert run["rag_mode"] is None
+    assert any(failure["step"] == "rag" for failure in run["failures"])
 
 
 def test_each_action_gets_one_decision(client, soc) -> None:
